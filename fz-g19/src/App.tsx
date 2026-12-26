@@ -1210,12 +1210,28 @@ export function App() {
         setAlertQueue((prev) => prev.concat(fresh));
     };
 
+    // إشعار ملخص التوقعات: بيتقال مرة واحدة لكل ماتش، حتى لو التصحيح اتعمل قبل كده وهو ساكت.
+    const announcePred = (matchId: string, g: Grade) => {
+        const home = CLUB_NAME[g.home] || g.home;
+        const away = CLUB_NAME[g.away] || g.away;
+        pushAlerts([{
+            id: `pr-${matchId}`, kind: 'pred', label: 'توقعاتك',
+            teams: `${home} × ${away}`,
+            score: `${g.correct} من ${g.counted}`,
+            line: `صح ${g.correct} من ${g.counted} محسوبين`, at: Date.now(),
+        }]);
+    };
+
     // تصحيح توقع ماتش خلص: النتيجة والهدافين وأول هداف من البث، والباقي «—».
     const gradeMatch = async (matchId: string, announce: boolean) => {
         const gameId = matchId.replace(/^fx-/, '');
         const p = picksRef.current[matchId];
         if (!p) return;
-        if (gradesRef.current[matchId]) return;
+        const done = gradesRef.current[matchId];
+        if (done) {
+            if (announce) announcePred(matchId, done);
+            return;
+        }
         let f = factsRef.current[gameId];
         if (!f || !f.ended) {
             const fresh = await fetchFacts(gameId);
@@ -1230,14 +1246,7 @@ export function App() {
         const g: Grade = { ...gradePick(p, f), home: homeApp, away: awayApp };
         gradesRef.current = { ...gradesRef.current, [matchId]: g };
         setGrades((prev) => ({ ...prev, [matchId]: g }));
-        if (announce) {
-            pushAlerts([{
-                id: `pr-${matchId}`, kind: 'pred', label: 'توقعاتك',
-                teams: `${CLUB_NAME[homeApp] || f.home} × ${CLUB_NAME[awayApp] || f.away}`,
-                score: `${g.correct} من ${g.counted}`,
-                line: `صح ${g.correct} من ${g.counted} محسوبين`, at: Date.now(),
-            }]);
-        }
+        if (announce) announcePred(matchId, g);
     };
 
     // كل دورة: ماتشات إمبارح والنهاردة من المصدر. تغيّر النتيجة = جون جديد، ونهاية الماتش = تصحيح.
