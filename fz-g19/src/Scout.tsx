@@ -798,7 +798,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                 {view.draft.pos ? ` · ${POS_LABEL[view.draft.pos]}` : ''}
                 {view.draft.from ? ` · ${view.draft.from}` : ''}
             </p>
-            {mine
+            {mine && !isBigThree(view.draft.clubId, view.draft.from)
                 ? <button type="button" className="fz-scout-last" onClick={() => save(view.draft, mine.name)}>
                     <span className="fz-scout-last-label">آخر نادي</span>
                     <Crest club={mine} />
