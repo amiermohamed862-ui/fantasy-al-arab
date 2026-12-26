@@ -97,7 +97,10 @@ jobs:
           git push
 
       # 6) النشر على Netlify
+      # لو Netlify رفض النشر (حساب/اعتمادات) مايوقفش اللي بعده: GitHub Pages لازم ينشر
+      # حتى لو نتليفاي وقع، والداتا اليومية توصل للناس.
       - name: deploy to Netlify
+        continue-on-error: true
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: 199af96b-efeb-42bb-9aea-3164291d6c85
