@@ -304,9 +304,10 @@ export function Bench({ bench, points, captain, vice, onOpenPlayer, onOpenSlot, 
     </div>;
 }
 
-// السحب: بنمسك النقطة الصغيرة على الكارت، الكارت يتحرك مع الصباع، ولما نسيب فوق سلوت تاني بيتم التبديل.
-// touch-action:none على النقطة بس، فالتمرير في باقي الصفحة زي ما هو.
-// الكود هنا مرة واحدة عشان تاب «فريقي» وتاب «نقاطي» يسحبوا بنفس السلوك بالظبط.
+// السحب: في «انتقالات» بنمسك النقطة الصغيرة على الكارت. في «فريقي» مفيش نقطة —
+// بنمسك تيشيرت اللاعب نفسه، والنقل بيبدأ بعد ما الصباع يتحرك ٩ بكسل، فالدوسة العادية
+// (والصباع اللي واقف مكانه) تفضل تفتح اللاعب وتطلّع صورته.
+// touch-action:none على التيشيرت بس في «فريقي»، فالتمرير في باقي الصفحة زي ما هو.
 export function attachTeamDrag(root: HTMLElement, opts: {
     byId: Map<string, Player>;
     onSwap?: (starterId: string, benchId: string) => void;
@@ -314,8 +315,13 @@ export function attachTeamDrag(root: HTMLElement, opts: {
     onDemote?: (starterId: string) => void;
     onMessage: (msg: string | null) => void;
     onDone?: () => void;
+    // فريقي: التيشيرت هو المقبض، والنقل بيبدأ بعد حركة واضحة مش من أول لمسة.
+    shirt?: boolean;
 }): () => void {
-    const { byId, onSwap, onPromote, onDemote, onMessage, onDone } = opts;
+    const { byId, onSwap, onPromote, onDemote, onMessage, onDone, shirt } = opts;
+    // نفس عتبة الضغطة المطوّلة في App (٩ بكسل): حركة أكبر = سحب، أقل = دوسة/ضغطة مطوّلة.
+    const DRAG_THRESHOLD = 9;
+    let pending: { id: string; card: HTMLElement; x: number; y: number } | null = null;
     let ghost: HTMLElement | null = null;
     let srcId: string | null = null;
     let srcEl: HTMLElement | null = null;
@@ -324,12 +330,33 @@ export function attachTeamDrag(root: HTMLElement, opts: {
     const cleanup = () => {
         if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
         if (srcEl) srcEl.classList.remove('is-dragging');
-        ghost = null; srcId = null; srcEl = null;
+        ghost = null; srcId = null; srcEl = null; pending = null;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onCancel);
     };
+    // بيبدأ النقل من التيشيرت: أول ما الصباع يتحرك أكتر من العتبة بنطلّع نسخة من الكارت.
+    const startGhost = (card: HTMLElement, x: number, y: number) => {
+        const r = card.getBoundingClientRect();
+        w = r.width; h = r.height;
+        ghost = card.cloneNode(true) as HTMLElement;
+        ghost.classList.add('fz-drag-ghost');
+        ghost.style.width = `${w}px`; ghost.style.height = `${h}px`;
+        ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`;
+        document.body.appendChild(ghost);
+        card.classList.add('is-dragging');
+        if (ghost) { ghost.style.left = `${x - w / 2}px`; ghost.style.top = `${y - h / 2}px`; }
+    };
     const onMove = (ev: PointerEvent) => {
+        if (pending && !ghost) {
+            const dx = ev.clientX - pending.x;
+            const dy = ev.clientY - pending.y;
+            if (Math.abs(dx) <= DRAG_THRESHOLD && Math.abs(dy) <= DRAG_THRESHOLD) return;
+            srcId = pending.id;
+            srcEl = pending.card;
+            startGhost(pending.card, ev.clientX, ev.clientY);
+            pending = null;
+        }
         if (!ghost) return;
         ghost.style.left = `${ev.clientX - w / 2}px`;
         ghost.style.top = `${ev.clientY - h / 2}px`;
@@ -337,6 +364,8 @@ export function attachTeamDrag(root: HTMLElement, opts: {
     const onCancel = () => cleanup();
     const onUp = (ev: PointerEvent) => {
         if (!ghost || !srcId) { cleanup(); return; }
+        // السحب خلص: بنمنع الدوسة اللي جاية بعد رفع الصباع إنها تفتح اللاعب كمان.
+        suppressClick();
         const dragged = srcId;
         const under = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
         const targetCard = under ? under.closest('[data-pid]') as HTMLElement | null : null;
@@ -377,7 +406,25 @@ export function attachTeamDrag(root: HTMLElement, opts: {
         }
         onMessage(null);
     };
+    const suppressClick = () => {
+        const stop = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
+        window.addEventListener('click', stop, { capture: true, once: true });
+        window.setTimeout(() => window.removeEventListener('click', stop, true), 350);
+    };
     const onDown = (ev: PointerEvent) => {
+        if (shirt) {
+            // فريقي: التيشيرت هو المقبض. بنستنى الحركة، فالدوسة والضغطة المطوّلة زي ما هما.
+            const kit = (ev.target as HTMLElement).closest('.fz-kit-wrap, .fz-bench-kit') as HTMLElement | null;
+            if (!kit) return;
+            const card = kit.closest('[data-pid]') as HTMLElement | null;
+            const id = card ? card.getAttribute('data-pid') || '' : '';
+            if (!card || !id) return;
+            pending = { id, card, x: ev.clientX, y: ev.clientY };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onCancel);
+            return;
+        }
         const handle = (ev.target as HTMLElement).closest('[data-drag-id]') as HTMLElement | null;
         if (!handle) return;
         const id = handle.getAttribute('data-drag-id') || '';
@@ -385,14 +432,7 @@ export function attachTeamDrag(root: HTMLElement, opts: {
         if (!id || !card) return;
         ev.preventDefault();
         srcId = id; srcEl = card;
-        const r = card.getBoundingClientRect();
-        w = r.width; h = r.height;
-        ghost = card.cloneNode(true) as HTMLElement;
-        ghost.classList.add('fz-drag-ghost');
-        ghost.style.width = `${w}px`; ghost.style.height = `${h}px`;
-        ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`;
-        document.body.appendChild(ghost);
-        card.classList.add('is-dragging');
+        startGhost(card, ev.clientX, ev.clientY);
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onCancel);

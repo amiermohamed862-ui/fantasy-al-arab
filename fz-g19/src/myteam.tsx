@@ -63,7 +63,7 @@ export function MyTeam({ ids, captain, vice, bench, formation, byId, onSwap, onP
     useEffect(() => {
         const root = winRef.current;
         if (!root) return;
-        return attachTeamDrag(root, { byId, onSwap, onPromote, onDemote, onMessage: setSwapMsg, onDone: () => setSelBench(null) });
+        return attachTeamDrag(root, { byId, onSwap, onPromote, onDemote, onMessage: setSwapMsg, onDone: () => setSelBench(null), shirt: true });
     }, [byId, onSwap, onPromote, onDemote, JSON.stringify(ids), JSON.stringify(bench)]);
 
     const saveTeam = () => {
@@ -99,15 +99,16 @@ export function MyTeam({ ids, captain, vice, bench, formation, byId, onSwap, onP
                     <span className="fz-cv12-state">{gw ? GW_STATE_LABEL[gwSt] : ''}</span>
                 </div>
                 <div className="fz-cv12-win" ref={winRef}>
-                    <Pitch picked={xi} need={need} captain={captain} vice={vice}
-                        drag onOpenPlayer={pickStarter} onOpenSlot={emptySlot} />
+                    {/* فريقي: من غير سعر ومن غير كورة ليموني — السحب من التيشيرت نفسه. */}
+                    <Pitch picked={xi} need={need} captain={captain} vice={vice} plain
+                        onOpenPlayer={pickStarter} onOpenSlot={emptySlot} />
                     {benchPlayers.length > 0
-                        ? <Bench drag bench={benchPlayers} captain={captain} vice={vice} onOpenPlayer={pickBench} onOpenSlot={emptySlot} />
+                        ? <Bench plain bench={benchPlayers} captain={captain} vice={vice} onOpenPlayer={pickBench} onOpenSlot={emptySlot} />
                         : null}
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}
                     </span>
-                    <p className="fz-team-hint">للتبديل: امسك النقطة الصغيرة على الكارت واسحب اللاعب لحد ما يبقى فوق اللاعب التاني، وسيب — لازم نفس المركز.</p>
+                    <p className="fz-team-hint">للتبديل: امسك تيشيرت اللاعب واسحب لحد ما يبقى فوق اللاعب التاني، وسيب — لازم نفس المركز. الضغطة المطوّلة على اللاعب بتطلّع صورته.</p>
                     {swapMsg ? <p className="fz-team-swap-msg">{swapMsg}</p> : null}
                     <button type="button" className={saveOk ? 'fz-team-save is-ok' : 'fz-team-save'} onClick={saveTeam}>
                         {saveOk ? 'اتحفظت ✓' : 'حفظ التشكيلة'}

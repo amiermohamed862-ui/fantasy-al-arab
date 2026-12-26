@@ -2218,6 +2218,9 @@ img {
     from { transform: scaleX(1); }
     to { transform: scaleX(0); }
 }
+/* فريقي: السحب من التيشيرت، فالمتصفح مايسحبش الصفحة من نقطة بداية التيشيرت. */
+.fz-mine .fz-kit-wrap,
+.fz-mine .fz-bench-kit { touch-action: none; }
 .fz-bench-cap {
     position: absolute;
     inset-inline-end: -3px;
