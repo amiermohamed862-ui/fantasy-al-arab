@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CLUB_RANK, Player, Pos, CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { ClubCrest, Kit, POS_LABEL, ShirtMark, millions, posText } from './pitchkit';
@@ -20,13 +20,17 @@ type Props = {
     onPosChange: (pos: Pos | 'all') => void;
     query: string;
     onQuery: (q: string) => void;
-    limit: number;
-    onMore: () => void;
+    limit?: number;
+    onMore?: () => void;
     points?: Map<string, { value: number | null; reason: string }>;
     pointsRound?: number;
 };
 
 const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
+
+// القايمة بتترسم على دفعات أثناء التمرير، مش مرة واحدة: ٣٦ صف أول مرة
+// وبعدهم ٣٦ كل ما تقرب من آخر القايمة — كل اللاعيبة موجودين، مفيش حد مقصوص.
+const STEP = 36;
 
 export function PickerSheet(p: Props) {
     const [pos, setPos] = useState<Pos | 'all'>(p.pos);
@@ -34,6 +38,8 @@ export function PickerSheet(p: Props) {
     const [sort, setSort] = useState<PickerSort>('table');
     const [team, setTeam] = useState<string>('all');
     const [draftQuery, setDraftQuery] = useState(p.query);
+    const [visible, setVisible] = useState(STEP);
+    const sentinelRef = useRef<HTMLDivElement | null>(null);
 
     const clubOf = useMemo(() => {
         const m = new Map<string, string>();
@@ -81,16 +87,32 @@ export function PickerSheet(p: Props) {
         });
     }, [p.players, p.points, pos, p.query, team, sort]);
 
-    // A position view shows every player in that position; only the mixed view pages.
-    const shown = pos === 'all' ? rows.slice(0, p.limit) : rows;
+    // كل اللاعيبة بتترسم بالتدريج أثناء التمرير، مفيش سقف على عددهم.
+    const shown = rows.slice(0, visible);
+
+    useEffect(() => { setVisible(STEP); }, [pos, team, sort, p.query]);
+
+    useEffect(() => {
+        const el = sentinelRef.current;
+        if (!el || visible >= rows.length) return;
+        const io = new IntersectionObserver((es) => {
+            if (es.some((e) => e.isIntersecting)) setVisible((v) => Math.min(v + STEP, rows.length));
+        }, { rootMargin: '320px' });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [visible, rows.length]);
     const posName = pos === 'all' ? 'كل المراكز' : POS_LABEL[pos];
     const bench = p.target === 'bench';
 
     // Grouped by position so the list reads as four squads, not one long list.
     const groups = useMemo(() => {
         const order = pos === 'all' ? POS_ORDER : [pos as Pos];
-        return order.map((pos) => ({ pos, list: shown.filter((x) => x.pos === pos) })).filter((g) => g.list.length > 0);
-    }, [shown, pos]);
+        return order.map((pos) => ({
+            pos,
+            list: shown.filter((x) => x.pos === pos),
+            total: rows.filter((x) => x.pos === pos).length,
+        })).filter((g) => g.list.length > 0);
+    }, [shown, rows, pos]);
 
     const row = (x: Player, i: number) => {
         const club = CLUB_COLOR[x.club] || '#585254';
@@ -183,7 +205,7 @@ export function PickerSheet(p: Props) {
         {(() => {
             const hasAny = Boolean(p.points && p.points.size > 0);
             if (!hasAny) return <p className="fz-pk-note">
-                {`${rows.length} لاعب${pos === 'all' ? '' : ' في المركز'}، ومعروض منهم ${Math.min(p.limit, rows.length)}. مفيش إحصائيات ماتشات للجولة ${p.pointsRound ?? ''} لسه، فمكان النقاط «—».`}
+                {`${rows.length} لاعب${pos === 'all' ? '' : ' في المركز'}. مفيش إحصائيات ماتشات للجولة ${p.pointsRound ?? ''} لسه، فمكان النقاط «—».`}
             </p>;
             const withPts = p.points ? shown.filter((x) => { const v = p.points!.get(x.id); return v && v.value !== null; }).length : 0;
             const dash = p.points ? shown.filter((x) => { const v = p.points!.get(x.id); return !v || v.value === null; }) : [];
@@ -197,7 +219,7 @@ export function PickerSheet(p: Props) {
             if (noPlay > 0) parts.push(`${noPlay} ملعبش في الجولة (صفر)`);
             if (other > 0) parts.push(`${other} فيه خانة في إحصائياته لسه من غير مصدر`);
             return <p className="fz-pk-note">
-                {`${rows.length} لاعب${pos === 'all' ? '' : ' في المركز'}، ومعروض منهم ${Math.min(p.limit, rows.length)}.`}
+                {`${rows.length} لاعب${pos === 'all' ? '' : ' في المركز'}.`}
                 {p.points ? ` النقاط دي نقاط الجولة ${p.pointsRound ?? ''} من إحصائيات الماتشات (${withPts} لاعب ليه رقم).` : ''}
                 {parts.length > 0 ? ` «—» عند ${parts.join('، و')}.` : ''}
             </p>;
@@ -210,14 +232,16 @@ export function PickerSheet(p: Props) {
                     {pos === 'all' ? <div className="fz-pk-group-head">
                         <span className="fz-pk-group-name">{POS_LABEL[g.pos]}</span>
                         <span className="fz-pk-group-line" />
-                        <span className="fz-pk-group-count">{`${g.list.length}`}</span>
+                        <span className="fz-pk-group-count">{`${g.total}`}</span>
                     </div> : null}
                     <ul className="fz-pk-rows">{g.list.map((x) => row(x, counter++))}</ul>
                 </div>)}
             </div>}
 
-        {rows.length > p.limit
-            ? <button type="button" className="fz-pk-more" onClick={p.onMore}>{`اعرض ١٢ لاعب كمان (${rows.length - p.limit} فاضلين)`}</button>
+        <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />
+
+        {visible < rows.length
+            ? <button type="button" className="fz-pk-more" onClick={() => setVisible((v) => Math.min(v + STEP, rows.length))}>{`اعرض الباقي (${rows.length - visible} فاضلين)`}</button>
             : null}
 
     </div>;
