@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: daily-refresh
@@ -71,6 +73,18 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: 199af96b-efeb-42bb-9aea-3164291d6c85
         run: npx --yes netlify-cli@17 deploy --dir=dist --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
+
+      # 7) النشر على GitHub Pages — نفس البيلد بس تحت /fantasy-al-arab/
+      - name: build for GitHub Pages
+        run: BASE_PATH=/fantasy-al-arab/ npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - uses: actions/deploy-pages@v4
 
       - name: check the live site answers
         run: |

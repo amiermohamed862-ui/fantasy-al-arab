@@ -1,6 +1,6 @@
 // Static build: bundles src/ into dist/ with code splitting, then writes index.html.
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -65,6 +65,10 @@ const liveRaw = readFileSync(path.join(root, 'fz-g19/src/liveData.json'), 'utf8'
 mkdirSync(path.join(dist, 'data'), { recursive: true });
 writeFileSync(path.join(dist, 'data/liveData.js'), `window.__LIVE__=JSON.parse(${JSON.stringify(liveRaw)});`);
 
+// مسار النشر: GitHub Pages بيخدم المشروع تحت /<repo>/، فكل مسار مطلق بيتحول للمسار ده.
+// على Netlify BASE_PATH فاضي فكل حاجة زي ما هي.
+const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
+
 // index.html + static assets (crests, photos, leagues, fonts, icons, manifest)
 // الـCSS بيتحط جوه الـHTML: طلب أقل قبل أول رسم، والملف نفسه مش بيتغير مع كل بيلد
 // (الـindex.html بيتحقق من السيرفر كل مرة فمش بيتنزّل تاني لو مش متغير).
@@ -79,4 +83,25 @@ cpSync(path.join(root, 'web/sw.js'), path.join(dist, 'sw.js'));
 cpSync(path.join(root, 'web/icons'), path.join(dist, 'icons'), { recursive: true });
 cpSync(path.join(root, 'fz-g19/public'), dist, { recursive: true });
 
-console.log('built ->', dist, path.basename(entryJs), path.basename(entryCss), 'chunks:', outputs.filter((f) => f.includes('chunk.')).length);
+// تحويل المسارات المطلقة لمسارات تحت مجلد المشروع (Pages) — في الـHTML والـJS والـCSS
+if (BASE) {
+    const prefixes = ['/main.', '/chunk.', '/data/', '/crests/', '/photos/', '/leagues/', '/fonts/', '/icons/', '/sw.js', '/manifest.webmanifest'];
+    const fix = (text) => {
+        let out = text;
+        for (const pre of prefixes) {
+            out = out.split('"' + pre).join('"' + BASE + pre);
+            out = out.split("'" + pre).join("'" + BASE + pre);
+            out = out.split('`' + pre).join('`' + BASE + pre);
+            out = out.split('url(' + pre).join('url(' + BASE + pre);
+        }
+        return out;
+    };
+    const jsFiles = readdirSync(dist).filter((f) => f.endsWith('.js'));
+    for (const f of jsFiles) {
+        const full = path.join(dist, f);
+        writeFileSync(full, fix(readFileSync(full, 'utf8')));
+    }
+    writeFileSync(path.join(dist, 'index.html'), fix(readFileSync(path.join(dist, 'index.html'), 'utf8')));
+}
+
+console.log('built ->', dist, path.basename(entryJs), path.basename(entryCss), 'chunks:', outputs.filter((f) => f.includes('chunk.')).length, 'base:', BASE || '(none)');

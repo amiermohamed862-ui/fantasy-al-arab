@@ -17,8 +17,11 @@ self.addEventListener('activate', (event) => {
     })());
 });
 
-const isImmutable = (p) => /^\/(main|chunk|asset)\.[A-Za-z0-9]+\.(js|css)$/.test(p)
-    || /^\/(crests|photos|leagues|fonts|icons)\//.test(p);
+// المسار ممكن يكون تحت مجلد المشروع (GitHub Pages) — بنشيل البادئة قبل المطابقة
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const strip = (p) => (BASE && p.indexOf(BASE) === 0 ? p.slice(BASE.length) || '/' : p);
+const isImmutable = (p) => /^\/(main|chunk|asset)\.[A-Za-z0-9]+\.(js|css)$/.test(strip(p))
+    || /^\/(crests|photos|leagues|fonts|icons)\//.test(strip(p));
 
 self.addEventListener('fetch', (event) => {
     const req = event.request;
@@ -31,7 +34,7 @@ self.addEventListener('fetch', (event) => {
 
     const safe = (p) => p.catch(() => new Response('', { status: 504, statusText: 'offline' }));
 
-    if (url.pathname.indexOf('/data/') === 0) {
+    if (strip(url.pathname).indexOf('/data/') === 0) {
         event.respondWith(safe((async () => {
             try {
                 const fresh = await fetch(url.href, { credentials: 'same-origin' });
