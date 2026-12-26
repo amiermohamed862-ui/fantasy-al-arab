@@ -20,13 +20,15 @@ function make(league: string): HTMLAudioElement | null {
     try {
         const a = new Audio(src + Q);
         a.preload = 'auto';
-        a.volume = 0.9;
+        a.volume = 1;
         return a;
     } catch (e) {
         return null;
     }
 }
 
+// الصوت كامل من غير أي fade أو قطع: الملف نفسه فيه الفيد في آخر ٦٠ مللي،
+// والموسيقى بتكمل لحد آخره (ended) — مفيش مؤقت بيوقفها ولا تنقل بين التابات بيقطعها.
 // تحميل هادي بعد أول رسم: كل ملف ~٢٠٠ كيلوبايت، فمش بيأثر على الفتحة الأولى.
 export function preloadLeagueIntro(league: string) {
     if (typeof window === 'undefined' || !league || cache[league]) return;
