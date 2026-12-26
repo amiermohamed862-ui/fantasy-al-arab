@@ -131,7 +131,7 @@ def arabize(rows):
 
 
 OLD_EXPORT = 'export-egypt-a6253cda.json'
-MERGED = {'egypt': 'merged-egypt-76179ee1.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
+MERGED = {'egypt': 'merged-egypt-79c13682.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
 DATA = {'egypt': 'data-egypt-786a4e4f.json', 'saudi': 'data-saudi-20ef56e8.json', 'morocco': 'data-morocco-0c44a518.json'}
 LIVE_PATH = 'fz-g19/src/liveData.json'
 AGES_PATH = 'fz-g19/src/ages.json'
@@ -313,10 +313,46 @@ def drop_unknown_positions(rows):
     return out
 
 
+def dedupe_arabic(rows):
+    """نفس اللاعب مرتين بنفس النادي بعد التعريب (اسمين لاتينيين مختلفين بيقفلوا على نفس الاسم العربي).
+    بنشيل الصف الأقل بيانات بس لو: نفس رقم القميص، أو الصف الجديد جاي من FotMob بس ومفيش له
+    tmId ولا 365 id، أو الصف التاني مش قابل للاختيار أصلاً.
+    الأسماء اللي رقمها ومركزها مختلفين بتفضل زي ما هي (ممكن يكونوا لاعبين مختلفين)."""
+    groups = collections.defaultdict(list)
+    for r in rows:
+        groups[(r['clubName'], r['name'])].append(r)
+    dropped = []
+    for key, g in groups.items():
+        if len(g) < 2:
+            continue
+        keep = max(g, key=lambda r: ((r.get('price') is not None) + (r.get('num') is not None)
+                                     + (r.get('mv') is not None) + (not r['pid'].startswith('fm'))
+                                     + (r.get('posSelectable') is not False)))
+        for r in g:
+            if r is keep:
+                continue
+            same_num = r.get('num') is not None and r.get('num') == keep.get('num')
+            synth = r['pid'].startswith('fm')
+            if same_num or synth or r.get('posSelectable') is False:
+                dropped.append((r['name'], r['clubName'], r['pid'], r.get('pos'), r.get('num'), r.get('price')))
+            else:
+                keep = keep  # مختلفين: بيفضلوا الاتنين
+                dropped.append(None)
+    gone = [d for d in dropped if d]
+    for d in gone:
+        for i, r in enumerate(rows):
+            if r['pid'] == d[2]:
+                rows.pop(i)
+                break
+    print('duplicate arabic names removed:', len(gone), gone)
+    return rows
+
+
 rows = drop_coaches(rows)
 rows = apply_positions(rows)
 rows = drop_unknown_positions(rows)
 rows = arabize(rows)
+rows = dedupe_arabic(rows)
 arabize_stats(rows)
 missing_names = sum(1 for r in rows if not r['nameEn'] == r['name'])
 
