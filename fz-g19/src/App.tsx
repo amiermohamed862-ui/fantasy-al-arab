@@ -1531,7 +1531,15 @@ export function App() {
     const inSquad = (id: string) => squad.ids.indexOf(id) >= 0 || benchIds.indexOf(id) >= 0;
     const roomInPos = (pos: Pos) => countPos(pos) < need[pos];
 
-    const ready = saved.ready;
+    // التخزين على بعض الاستضافات (معاينة الملف في sandbox) مابيوصلش لحالة «جاهز» أبدًا،
+    // فكل ضغطة على لاعب كانت بترجع برسالة «استنى» ومفيش حاجة بتتضاف.
+    // لو التخزين اتأخر أكتر من ثانية ونص، بنشتغل بستيت في الذاكرة بدل ما نقفل التطبيق.
+    const [storageGrace, setStorageGrace] = useState(false);
+    useEffect(() => {
+        const t = window.setTimeout(() => setStorageGrace(true), 1500);
+        return () => window.clearTimeout(t);
+    }, []);
+    const ready = saved.ready || storageGrace;
     const wait = () => setStatus('استنى لحظة لحد ما التخزين على جهازك يجهز، وبعدها جرّب تاني.');
 
     const openPicker = (pos: Pos | 'all', target: 'xi' | 'bench' = 'xi') => {
