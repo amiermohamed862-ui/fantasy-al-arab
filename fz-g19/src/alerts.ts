@@ -1,14 +1,18 @@
 // In-app match alerts for فانتزي العرب.
 //
-// A static page can only alert while it is open, and only about what it already loads:
-// the kickoff time of every fixture and the final score of every finished match in
-// liveData.json. The feed carries no goal events (no minute, no scorer) — that is why the
-// points screen stays at «—» — so nothing here invents a goal, a minute or a scorer.
+// A static page can only alert while it is open. Two sources feed it:
+//   1) the live feed (livefeed.ts, 365scores) — real goal events with the scorer and the minute,
+//      the kickoff, and the final score, while the page is open;
+//   2) the fixtures the page already holds — a fallback for the kickoff time and the final score
+//      when the feed cannot be reached.
+// Nothing here invents a goal, a minute or a scorer: an alert only repeats what one of those
+// two sources says.
 import { GAMEWEEKS } from './data';
 
 export type MatchAlert = {
     id: string;
-    kind: 'kickoff' | 'final';
+    // goal = جون، pred = ملخص توقعاتك بعد ما الماتش يخلص
+    kind: 'kickoff' | 'final' | 'goal' | 'pred';
     label: string;
     teams: string;
     score: string;
@@ -63,6 +67,27 @@ export function dueAlerts(now: number, nameOf: (club: string) => string): MatchA
         }
     }
     return out.sort((a, b) => b.at - a.at);
+}
+
+// نغمة خفيفة للأهداف وملخص التوقعات: تونين قصيرين، أهدى من صفارة الحكم.
+export function playChime() {
+    const ac = unlockAudio();
+    if (!ac || ac.state !== 'running') return;
+    const start = ac.currentTime + 0.02;
+    [0, 0.13].forEach((offset, i) => {
+        const t = start + offset;
+        const gain = ac.createGain();
+        const osc = ac.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = i === 0 ? 784 : 1175;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+    });
 }
 
 // The referee whistle, made in the browser: two short bursts of two close high tones with a

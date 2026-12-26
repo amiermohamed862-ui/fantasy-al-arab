@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'rea
 import { useLocalState } from '@instinct/files';
 import PHOTO_KEY_LIST from './photoKeys.json';
 import { DataStamp, PRICE_SYNC_AR } from './stamp';
-import { cairoDay, CLUBS, DATA_DATE_AR, FIXTURES, GAMEWEEKS, PLAYERS, Player, Pos } from './data';
+import { cairoDay, CLUBS, CLUB_365, DATA_DATE_AR, FIXTURES, GAMEWEEKS, PLAYERS, Player, Pos } from './data';
 import { Points } from './Points';
 import { MyTeam } from './myteam';
 import { CLUB_COLOR } from './clubColors';
@@ -12,7 +12,9 @@ import { EMPTY_LINEUP } from './scouttypes';
 import { PickerSheet } from './picker';
 import { ClubCrest, Dots, Kit, POS_LABEL, Pitch, PlayerSlot, EmptySlot, ROW_ORDER, ROW_PAD, inkFor, isLight, lum, millions, rgba, shortName } from './pitchkit';
 import { forecastScorers, goalDataCoverage } from './predict';
-import { dueAlerts, MatchAlert, playWhistle, unlockAudio } from './alerts';
+import { dueAlerts, MatchAlert, playChime, playWhistle, unlockAudio } from './alerts';
+import { fetchDay, fetchFacts, FeedGame, MatchFacts, todayCairo } from './livefeed';
+import { gradePick, Grade, Verdict, VERDICT_MARK, playerById } from './grade';
 import { playOpeningSound, preloadOpeningSound, stopOpeningSound } from './sound';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
@@ -264,8 +266,8 @@ function ClubMark({ club }: { club: string }) {
     return <span className="fz-team-badge" style={{ background: c, boxShadow: edge }} aria-hidden="true" />;
 }
 
-function Fixture({ f, now, pick, saved, onOpen }: {
-    f: Match; now: number; pick: Pick; saved: boolean; onOpen: () => void;
+function Fixture({ f, now, pick, saved, grade, onOpen }: {
+    f: Match; now: number; pick: Pick; saved: boolean; grade?: Grade; onOpen: () => void;
 }) {
     const kickLocked = now >= f.kickoff.getTime();
     const pickLocked = now >= f.pickLockAt;
@@ -274,7 +276,11 @@ function Fixture({ f, now, pick, saved, onOpen }: {
     // A saved prediction is what he needs to see first; the lock states only say what else is closed.
     let state = 'open';
     let note = `المعلق بيتقفل بعد ${arSpan(f.lockAt - now)}`;
-    if (kickLocked) {
+    if (grade) {
+        // الماتش خلص وتوقعاته اتصححت: النتيجة الحقيقية في النص، وملخصك تحت.
+        state = 'graded';
+        note = `✓ توقعاتك ${grade.correct} من ${grade.counted} صح`;
+    } else if (kickLocked) {
         state = 'locked';
         note = done > 0 ? 'مقفول · توقعك محفوظ' : 'مقفول · مفيش توقع مسجل';
     } else if (pickReady(pick) || saved) {
@@ -298,8 +304,15 @@ function Fixture({ f, now, pick, saved, onOpen }: {
                 <span className="fz-team-name">{CLUB_NAME[f.home]}</span>
             </span>
             <span className="fz-fix-mid">
-                <span className="fz-time">{f.time}</span>
-                <span className="fz-fix-day">{AR_DAY[f.kickoff.getDay()]}</span>
+                {grade
+                    ? <>
+                        <span className="fz-fix-res" dir="ltr">{`${grade.homeScore} - ${grade.awayScore}`}</span>
+                        <span className="fz-fix-day">النتيجة</span>
+                    </>
+                    : <>
+                        <span className="fz-time">{f.time}</span>
+                        <span className="fz-fix-day">{AR_DAY[f.kickoff.getDay()]}</span>
+                    </>}
             </span>
             <span className="fz-side fz-side-away">
                 <span className="fz-team-name">{CLUB_NAME[f.away]}</span>
@@ -314,10 +327,12 @@ function Fixture({ f, now, pick, saved, onOpen }: {
     </button>;
 }
 
-function Matches({ now, picks, savedPicks, onOpen, scope, onScope, storeMessage }: {
+function Matches({ now, picks, savedPicks, grades, done, onOpen, scope, onScope, storeMessage }: {
     now: number;
     picks: Record<string, Pick>;
     savedPicks: Record<string, boolean>;
+    grades: Record<string, Grade>;
+    done: Match[];
     onOpen: (id: string) => void;
     scope: 'today' | 'round';
     onScope: (next: 'today' | 'round') => void;
@@ -345,7 +360,15 @@ function Matches({ now, picks, savedPicks, onOpen, scope, onScope, storeMessage 
             {storeMessage
                 ? <p className="fz-matches-note fz-store-warn">{storeMessage}</p>
                 : null}
-            {shown.map((f) => <Fixture key={f.id} f={f} now={now}
+            {done.length > 0
+                ? <>
+                    <p className="fz-matches-sub">توقعاتك اللي خلصت</p>
+                    {done.map((f) => <Fixture key={f.id} f={f} now={now} grade={grades[f.id]}
+                        pick={picks[f.id] || EMPTY_PICK} saved={Boolean(savedPicks[f.id])}
+                        onOpen={() => onOpen(f.id)} />)}
+                </>
+                : null}
+            {shown.map((f) => <Fixture key={f.id} f={f} now={now} grade={grades[f.id]}
                 pick={picks[f.id] || EMPTY_PICK} saved={Boolean(savedPicks[f.id])}
                 onOpen={() => onOpen(f.id)} />)}
             <p className="fz-matches-note">المواعيد من جدول الدوري الحقيقي، آخر تحديث {DATA_DATE_AR}.</p>
@@ -372,11 +395,12 @@ const COMMENTATORS = [
     'مدحت شلبي',
 ];
 
-function PredictSheet({ f, now, pick, saved, sheetRef, onClose, onChange, onSave }: {
+function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange, onSave }: {
     f: Match;
     now: number;
     pick: Pick;
     saved: boolean;
+    grade?: Grade;
     sheetRef: React.RefObject<HTMLDivElement>;
     onClose: () => void;
     onChange: (next: Pick) => void;
@@ -631,11 +655,24 @@ function PredictSheet({ f, now, pick, saved, sheetRef, onClose, onChange, onSave
     else if (comLocked) banner = 'المعلق مقفول. النتيجة وأول هداف وكل الأهداف مفتوحين لحد 5 دقايق قبل ضربة البداية.';
     else if (saved) banner = `توقعك محفوظ · المعلق بيتقفل بعد ${arSpan(f.lockAt - now)}`;
 
+    // علامة التصحيح: ✓ أخضر للتوقع الصح، ✕ للتوقع الغلط، و«—» للي المصدر مش بيثبته.
+    const mark = (v?: Verdict) => (grade && v ? <span className={`fz-vmark is-${v}`}>{VERDICT_MARK[v]}</span> : null);
+
     // The same rows serve the locked card and the saved card, so a saved prediction is read the
     // same way whether or not the market has closed.
+    const gradeStrip = grade
+        ? <div className="fz-gradesum">
+            <span className="fz-gradesum-top">
+                <span className="fz-gradesum-score" dir="ltr">{`${grade.homeScore} - ${grade.awayScore}`}</span>
+                <span className="fz-gradesum-text">{`توقعاتك: ${grade.correct} صح من ${grade.counted}`}</span>
+            </span>
+            <span className="fz-gradesum-note">النتيجة والهدافين وأول هداف بيتحسبوا · رجل المباراة والمعلق مفيش بيانات تحكم عليهم، فمش داخلين في العدّ.</span>
+        </div>
+        : null;
+
     const summary = <div className="fz-plocked">
         <div className="fz-plock-row">
-            <span className="fz-plock-label">النتيجة</span>
+            <span className="fz-plock-label">النتيجة{mark(grade?.items.score)}</span>
             {pick.home !== null && pick.away !== null
                 ? <span className="fz-plock-score">
                     <ClubMark club={f.home} />
@@ -653,19 +690,26 @@ function PredictSheet({ f, now, pick, saved, sheetRef, onClose, onChange, onSave
             <span className="fz-plock-value">{winnerLabel(scoreWinner(pick), f) || '—'}</span>
         </div>
         <div className="fz-plock-row">
-            <span className="fz-plock-label">أول لاعب هيحرز هدف</span>
+            <span className="fz-plock-label">أول لاعب هيحرز هدف{mark(grade?.items.first)}</span>
             <span className="fz-plock-value">{firstPlayer ? `${firstPlayer.name} · ${firstPlayer.clubName}` : '—'}</span>
         </div>
         <div className="fz-plock-row">
-            <span className="fz-plock-label">جميع الأهداف</span>
-            <span className="fz-plock-value">{lockScorers}</span>
+            <span className="fz-plock-label">جميع الأهداف{mark(grade?.items.scorers)}</span>
+            {grade && grade.scorerRows.length > 0
+                ? <span className="fz-plock-value fz-scorerrows">
+                    {grade.scorerRows.map((r, i) => <span key={`${r.name}-${i}`} className={`fz-scorerline is-${r.ok ? 'ok' : 'bad'}`}>
+                        {r.name}
+                        <span className={`fz-vmark is-${r.ok ? 'ok' : 'bad'}`}>{r.ok ? '✓' : '✕'}</span>
+                    </span>)}
+                </span>
+                : <span className="fz-plock-value">{lockScorers}</span>}
         </div>
         <div className="fz-plock-row">
-            <span className="fz-plock-label">رجل المباراة</span>
+            <span className="fz-plock-label">رجل المباراة{mark(grade?.items.motm)}</span>
             <span className="fz-plock-value">{motmPlayer ? `${motmPlayer.name} · ${motmPlayer.clubName}` : '—'}</span>
         </div>
         <div className="fz-plock-row">
-            <span className="fz-plock-label">المعلق</span>
+            <span className="fz-plock-label">المعلق{mark(grade?.items.commentator)}</span>
             <span className="fz-plock-value">{comName || '—'}</span>
         </div>
     </div>;
@@ -699,6 +743,7 @@ function PredictSheet({ f, now, pick, saved, sheetRef, onClose, onChange, onSave
             : null}
         {pickLocked && done > 0
             ? <>
+                {gradeStrip}
                 {summary}
                 {!pickReady(pick)
                     ? <p className="fz-menu-hint">{`اتقفل وعليه توقع ناقص (${done} من ${PICK_TOTAL}).`}</p>
@@ -707,6 +752,7 @@ function PredictSheet({ f, now, pick, saved, sheetRef, onClose, onChange, onSave
             : null}
         {!pickLocked && saved && !editing
             ? <>
+                {gradeStrip}
                 {summary}
                 <div className="fz-savedbar">
                     <span className="fz-savedtag">تم الحفظ</span>
@@ -1019,6 +1065,29 @@ export function App() {
 
     const [picks, setPicks, picksSaved] = useLocalState<Record<string, Pick>>('fantasy-arab.picks.v1', {});
     const [savedPicks, setSavedPicks] = useLocalState<Record<string, boolean>>('fantasy-arab.pickssaved.v1', {});
+    // توقعاتك على ماتشات خلصت: بتفضل ظاهرة بنتيجتها وعلامات الصح بعد الجولة،
+    // مش بتختفي مع أول تحديث بيانات.
+    const doneMatches = useMemo(() => {
+        const out: Match[] = [];
+        const seen = new Set<string>();
+        for (const gw of GAMEWEEKS) {
+            for (const fx of gw.fixtures) {
+                const id = `fx-${fx.id}`;
+                if (seen.has(id) || !picks[id]) continue;
+                if (fx.homeGoals === null || fx.awayGoals === null) continue;
+                const kickoff = new Date(fx.kickoff);
+                if (Number.isNaN(kickoff.getTime())) continue;
+                seen.add(id);
+                out.push({
+                    id, home: fx.home, away: fx.away, at: fx.kickoff, round: fx.round,
+                    time: arClock(kickoff.getTime()), kickoff,
+                    lockAt: kickoff.getTime() - LOCK_MS, pickLockAt: kickoff.getTime() - PICK_LOCK_MS,
+                });
+            }
+        }
+        return out.sort((a, b) => b.kickoff.getTime() - a.kickoff.getTime()).slice(0, 6);
+    }, [picks]);
+
 
     // Long press (hold ~420 ms) on a player opens a small photo card. It gives up as soon as
     // the finger moves, so scrolling and the normal tap keep working.
@@ -1109,6 +1178,158 @@ export function App() {
     const alertsRef = useRef<HTMLDivElement | null>(null);
     const alertsSeeded = useRef(false);
 
+    // ---- البث اللحظي (365scores): أهداف ونتايج أول بأول وهو مفتوح، وتصحيح التوقعات بعده.
+    const [matchFacts, setMatchFacts] = useLocalState<Record<string, MatchFacts>>('fantasy-arab.matchfacts.v1', {});
+    const [grades, setGrades, gradesState] = useLocalState<Record<string, Grade>>('fantasy-arab.grades.v1', {});
+    const [liveSnap, setLiveSnap] = useLocalState<Record<string, { h: number; a: number; st: number; n: number }>>('fantasy-arab.livesnap.v1', {});
+    // آخر حالة شافها التطبيق من المصدر: أول مرة بياخدها كبداية من غير إشعارات، وبعدها بس بيتنبّه.
+    const feedLive = useRef(false);
+    const snapRef = useRef(liveSnap); snapRef.current = liveSnap;
+    const factsRef = useRef(matchFacts); factsRef.current = matchFacts;
+    const picksRef = useRef(picks); picksRef.current = picks;
+    const gradesRef = useRef(grades); gradesRef.current = grades;
+    const seenRef = useRef(alertsSeen); seenRef.current = alertsSeen;
+    const soundRef = useRef(alertsSound); soundRef.current = alertsSound;
+
+    const pushAlerts = (list: MatchAlert[]) => {
+        if (list.length === 0) return;
+        const fresh = list.filter((a) => !seenRef.current[a.id]);
+        if (fresh.length === 0) return;
+        const next = { ...seenRef.current };
+        fresh.forEach((a) => {
+            next[a.id] = true;
+            // نفس الماتش ممكن توصله النتيجة النهائية من البث أو من بيانات التطبيق، فبنقفل الاتنين.
+            if (a.kind === 'final') {
+                if (a.id.indexOf('g-ft-') === 0) next[`ft-fx-${a.id.slice(5)}`] = true;
+                else if (a.id.indexOf('ft-fx-') === 0) next[`g-ft-${a.id.slice(6)}`] = true;
+            }
+        });
+        seenRef.current = next;
+        setAlertsSeen(next);
+        setAlertsLog((prev) => fresh.concat(prev).slice(0, 20));
+        setAlertQueue((prev) => prev.concat(fresh));
+    };
+
+    // تصحيح توقع ماتش خلص: النتيجة والهدافين وأول هداف من البث، والباقي «—».
+    const gradeMatch = async (matchId: string, announce: boolean) => {
+        const gameId = matchId.replace(/^fx-/, '');
+        const p = picksRef.current[matchId];
+        if (!p) return;
+        if (gradesRef.current[matchId]) return;
+        let f = factsRef.current[gameId];
+        if (!f || !f.ended) {
+            const fresh = await fetchFacts(gameId);
+            if (!fresh) return;
+            f = fresh;
+            factsRef.current = { ...factsRef.current, [gameId]: f };
+            setMatchFacts((prev) => ({ ...prev, [gameId]: f! }));
+        }
+        if (!f.ended) return;
+        const homeApp = CLUB_365[f.home] || f.home;
+        const awayApp = CLUB_365[f.away] || f.away;
+        const g: Grade = { ...gradePick(p, f), home: homeApp, away: awayApp };
+        gradesRef.current = { ...gradesRef.current, [matchId]: g };
+        setGrades((prev) => ({ ...prev, [matchId]: g }));
+        if (announce) {
+            pushAlerts([{
+                id: `pr-${matchId}`, kind: 'pred', label: 'توقعاتك',
+                teams: `${CLUB_NAME[homeApp] || f.home} × ${CLUB_NAME[awayApp] || f.away}`,
+                score: `${g.correct} من ${g.counted}`,
+                line: `صح ${g.correct} من ${g.counted} محسوبين`, at: Date.now(),
+            }]);
+        }
+    };
+
+    // كل دورة: ماتشات إمبارح والنهاردة من المصدر. تغيّر النتيجة = جون جديد، ونهاية الماتش = تصحيح.
+    const handleFeed = async (games: FeedGame[]) => {
+        const snap = { ...snapRef.current };
+        const out: MatchAlert[] = [];
+        const toGrade: string[] = [];
+        for (const g of games) {
+            if (g.homeScore < 0 || g.awayScore < 0) continue;
+            const home = CLUB_NAME[CLUB_365[g.homeId]] || g.homeName;
+            const away = CLUB_NAME[CLUB_365[g.awayId]] || g.awayName;
+            const teams = `${home} × ${away}`;
+            const matchId = `fx-${g.id}`;
+            const prev = snap[g.id];
+            const total = g.homeScore + g.awayScore;
+            if (!prev) { snap[g.id] = { h: g.homeScore, a: g.awayScore, st: g.statusGroup, n: total }; continue; }
+            if (prev.st === 2 && g.statusGroup === 3) {
+                out.push({ id: `g-ko-${g.id}`, kind: 'kickoff', label: 'ضربة البداية', teams, score: '', line: 'الماتش بدأ دلوقتي', at: Date.now() });
+            }
+            if (total > prev.h + prev.a) {
+                let f = factsRef.current[g.id];
+                if (!f) {
+                    const fresh = await fetchFacts(g.id);
+                    if (fresh) { f = fresh; factsRef.current = { ...factsRef.current, [g.id]: f }; setMatchFacts((p) => ({ ...p, [g.id]: f! })); }
+                }
+                if (f) {
+                    let h = 0; let a = 0;
+                    f.goals.forEach((x) => {
+                        if (x.side === 'home') h += 1; else a += 1;
+                        if (x.order <= (prev.n || 0)) return;
+                        const ar = playerById(x.athleteId);
+                        const scorer = (ar && ar.name) || x.name || 'لاعب';
+                        out.push({
+                            id: `g-goal-${g.id}-${x.order}`, kind: 'goal', label: 'جون', teams,
+                            score: `${h} - ${a}`,
+                            line: `${scorer} · د${x.minute}${x.how === 'Penalty' ? ' · بنلتي' : ''}`,
+                            at: Date.now(),
+                        });
+                    });
+                }
+            }
+            if (prev.st !== 4 && g.statusGroup === 4) {
+                out.push({ id: `g-ft-${g.id}`, kind: 'final', label: 'النتيجة النهائية', teams, score: `${g.homeScore} - ${g.awayScore}`, line: 'الماتش خلص', at: Date.now() });
+                toGrade.push(matchId);
+            }
+            snap[g.id] = { h: g.homeScore, a: g.awayScore, st: g.statusGroup, n: total };
+        }
+        snapRef.current = snap;
+        setLiveSnap(snap);
+        if (out.length > 0) pushAlerts(out);
+        for (const m of toGrade) await gradeMatch(m, true);
+    };
+
+    // البث نفسه: أول ما التطبيق يفتح، وبعدها كل ٤٥ ثانية، وبس وهو ظاهر على الشاشة.
+    useEffect(() => {
+        if (!picksSaved.ready) return;
+        let cancelled = false;
+        const run = async () => {
+            if (cancelled) return;
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            const days = [todayCairo(-1), todayCairo(0)];
+            const lists = await Promise.all(days.map((d) => fetchDay(d)));
+            if (cancelled) return;
+            if (!lists.some((l) => l)) return;
+            const games: FeedGame[] = [];
+            lists.forEach((l) => { if (l) games.push(...l); });
+            feedLive.current = true;
+            await handleFeed(games);
+        };
+        run();
+        const id = window.setInterval(run, 45000);
+        const onVis = () => { if (document.visibilityState === 'visible') run(); };
+        document.addEventListener('visibilitychange', onVis);
+        return () => { cancelled = true; window.clearInterval(id); document.removeEventListener('visibilitychange', onVis); };
+    }, [picksSaved.ready]);
+
+    // اللي خلص قبل ما يفتح التطبيق: بنجيب تفاصيله مرة واحدة ونصحح توقعه (من غير إشعار قديم).
+    useEffect(() => {
+        if (!picksSaved.ready || !gradesState.ready) return;
+        const due = [...doneMatches, ...MATCHES].filter((m) => picks[m.id] && !grades[m.id] && Date.now() > m.kickoff.getTime() + 105 * 60 * 1000);
+        if (due.length === 0) return;
+        let cancelled = false;
+        (async () => {
+            for (const m of due) {
+                if (cancelled) return;
+                await gradeMatch(m.id, false);
+                await new Promise((r) => window.setTimeout(r, 350));
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [picksSaved.ready, gradesState.ready]);
+
     // الصوت بيتفتح بأول لمسة، وصفارة الافتتاح بتشتغل معاها مرة واحدة بس في كل فتحة.
     const soundOnRef = useRef(alertsSound);
     soundOnRef.current = alertsSound;
@@ -1124,6 +1345,8 @@ export function App() {
     // with a pile of banners for matches played days ago; from then on only new ones alert.
     useEffect(() => {
         if (!alertsSeenState.ready) return;
+        // لو البث اللحظي رد، هو المصدر: بيانات التطبيق ما تنطقش حاجة تانية عن نفس الماتش.
+        if (feedLive.current) return;
         const due = dueAlerts(now, (club) => CLUB_NAME[club] || club);
         let known = alertsSeen;
         if (!alertsSeeded.current) {
@@ -1154,7 +1377,10 @@ export function App() {
         const [next, ...rest] = alertQueue;
         setAlertNow(next);
         setAlertQueue(rest);
-        if (alertsSound) playWhistle();
+        if (alertsSound) {
+            // الجون وملخص التوقعات بنغمة خفيفة، وضربة البداية والنتيجة النهائية بصفارة الحكم.
+            if (next.kind === 'goal' || next.kind === 'pred') playChime(); else playWhistle();
+        }
     }, [alertNow, alertQueue, alertsSound]);
 
     useEffect(() => {
@@ -1546,13 +1772,14 @@ export function App() {
     const onBenchSel = selectedPlayer ? benchIds.indexOf(selectedPlayer.id) >= 0 : false;
 
     const openMatch = sheet && sheet.kind === 'predict'
-        ? MATCHES.find((m) => m.id === sheet.id)
+        ? [...doneMatches, ...MATCHES].find((m) => m.id === sheet.id)
         : undefined;
 
     const predictSheet = openMatch
         ? <PredictSheet f={openMatch} now={now}
             pick={picks[openMatch.id] || EMPTY_PICK}
             saved={Boolean(savedPicks[openMatch.id])}
+            grade={grades[openMatch.id]}
             sheetRef={predictRef}
             onClose={() => setSheet(null)}
             onChange={(next) => setPicks((prev) => ({ ...prev, [openMatch.id]: next }))}
@@ -1856,7 +2083,7 @@ export function App() {
                             <p className="fz-notready-text">النسخة دي مش بتحسب جولات، فمفيش نتايج قديمة تتعرض.</p>
                         </div>}
 
-                    <Matches now={now} picks={picks} savedPicks={savedPicks} scope={matchScope} onScope={setMatchScope}
+                    <Matches now={now} picks={picks} savedPicks={savedPicks} grades={grades} done={doneMatches} scope={matchScope} onScope={setMatchScope}
                         storeMessage={picksSaved.ready && /not saved/i.test(picksSaved.message || '')
                             ? 'التوقعات مش بتتحفظ على الجهاز ده، وهتضيع لو قفلت الصفحة. افتح اللينك في المتصفح عادي عشان تتحفظ.'
                             : ''}
@@ -1951,9 +2178,9 @@ export function App() {
                         <span className="fz-alert-toggle-state">{alertsSound ? 'شغال' : 'مقفول'}</span>
                     </button>
                     <p className="fz-alert-note">الصوت بيشتغل بعد أول لمسة للشاشة، لأن المتصفح مش بيسمح بالصوت قبل كده.</p>
-                    <p className="fz-alert-note">بيجيلي تنبيه بضربة البداية لما الماتش يبدأ، وبالنتيجة النهائية لما تبقى متاحة في بيانات التطبيق.</p>
+                    <p className="fz-alert-note">بيجيلي تنبيه بكل جون أول بأول (مين سجل وفي الدقيقة كام)، وبضربة البداية، وبالنتيجة النهائية.</p>
                     <p className="fz-alert-note">التنبيهات دي جوه التطبيق وهو مفتوح بس — مفيش إشعار على الموبايل والتطبيق مقفول.</p>
-                    <p className="fz-alert-note">أحداث الأهداف (مين سجل وامتى) مش موجودة في بيانات الدوري اللي التطبيق بيقراها، فمفيش تنبيه لكل جون بدقة — بس النتيجة النهائية بتوصلك.</p>
+                    <p className="fz-alert-note">النتايج اللحظية من 365scores، والتطبيق بيسأله كل ٤٥ ثانية وهو مفتوح. لو النت قطع، بيرجع لبيانات التطبيق المحفوظة.</p>
                     <p className="fz-alert-head">آخر التنبيهات</p>
                     {alertsLog.length === 0
                         ? <p className="fz-empty-note">لسه مفيش تنبيهات.</p>
@@ -1961,9 +2188,23 @@ export function App() {
                             {alertsLog.map((a) => <div className="fz-alert-row" key={a.id}>
                                 <span className="fz-alert-row-label">{a.label}</span>
                                 <span className="fz-alert-row-teams">{a.teams}</span>
-                                {a.score ? <span className="fz-alert-row-score">{a.score}</span> : null}
+                                {a.score ? <span className="fz-alert-row-score" dir="ltr">{a.score}</span> : null}
                             </div>)}
                         </div>}
+                    <p className="fz-alert-head">توقعات الجولة</p>
+                    {Object.keys(grades).length === 0
+                        ? <p className="fz-empty-note">لسه مفيش توقعات اتصححت.</p>
+                        : <div className="fz-alert-log">
+                            {Object.keys(grades).sort((a, b) => grades[b].at - grades[a].at).slice(0, 8).map((id) => {
+                                const g = grades[id];
+                                return <div className="fz-alert-row" key={id}>
+                                    <span className="fz-alert-row-label">{`✓ ${g.correct} من ${g.counted}`}</span>
+                                    <span className="fz-alert-row-teams">{`${CLUB_NAME[g.home] || g.home} × ${CLUB_NAME[g.away] || g.away}`}</span>
+                                    <span className="fz-alert-row-score" dir="ltr">{`${g.homeScore} - ${g.awayScore}`}</span>
+                                </div>;
+                            })}
+                        </div>}
+                    <p className="fz-alert-note">التوقعات بتتصحح على اللي المصدر بيثبته: النتيجة والهدافين وأول هداف. رجل المباراة والمعلق مفيش بيانات تحكم عليهم، فبيظهروا «—» ومش داخلين في العدّ.</p>
                 </div>
                 : null}
             </Suspense>
@@ -1977,14 +2218,19 @@ export function App() {
             <TabBar tab={tab} onChange={(t) => { setTab(t); setSheet(null); }} />
         </div>
         {alertNow
-            ? <div className={`fz-alertbar is-${alertNow.kind}`} role="status" aria-live="polite"
+            ? <div className={`fz-alertcard is-${alertNow.kind}`} role="status" aria-live="polite"
                 onClick={() => setAlertNow(null)}>
-                <span className="fz-alertbar-body">
-                    <span className="fz-alertbar-label">{alertNow.label}</span>
-                    <span className="fz-alertbar-team">{alertNow.teams}</span>
-                    <span className="fz-alertbar-line">{alertNow.line}</span>
+                <span className="fz-alertcard-icon"><img src="/icons/icon-96.png" alt="" /></span>
+                <span className="fz-alertcard-body">
+                    <span className="fz-alertcard-kicker">
+                        {alertNow.kind === 'goal' ? <span className="fz-alertcard-ball" aria-hidden="true">⚽</span> : null}
+                        {alertNow.label}
+                    </span>
+                    <span className="fz-alertcard-title">{alertNow.teams}</span>
+                    <span className="fz-alertcard-sub">{alertNow.line}</span>
                 </span>
-                {alertNow.score ? <span className="fz-alertbar-score" dir="ltr">{alertNow.score}</span> : null}
+                {alertNow.score ? <span className="fz-alertcard-score" dir="ltr">{alertNow.score}</span> : null}
+                <span className="fz-alertcard-timer" aria-hidden="true" />
             </div>
             : null}
 

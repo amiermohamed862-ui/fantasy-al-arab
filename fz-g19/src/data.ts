@@ -4,7 +4,7 @@ const LIVE: any = (window as any).__LIVE__ || { leagues: [], egyptPlayers: [], g
 
 export type Pos = 'GK' | 'DF' | 'MF' | 'FW';
 export type Club = { id: string; name: string; tier: number };
-export type Player = { id: string; name: string; pos: Pos; club: string; clubName: string; price: number; num?: number; pid?: string; posUnknown?: boolean;
+export type Player = { id: string; name: string; nameEn?: string; pos: Pos; club: string; clubName: string; price: number; num?: number; pid?: string; posUnknown?: boolean;
     // مراجعة المراكز: مجموعة المركز النهائية (GK/DF/MF/FW)، وهل ينفع يختار، وإيه اللي كان قبل كده.
     posSelectable?: boolean; posChangedFrom?: Pos | null; posConfidence?: string | null;
     goals?: number | null; assists?: number | null; rating?: number | null; mv?: number | null };
@@ -35,9 +35,14 @@ EGYPT.table.forEach((row) => {
     if (club) CLUB_RANK[club.appId || club.id] = row.rank;
 });
 
+// ربط أندية التطبيق بأرقامها في 365scores، عشان البث اللحظي يعرف مين مين.
+export const CLUB_365: Record<string, string> = {};
+EGYPT.clubs.forEach((c) => { if (c.appId) CLUB_365[String(c.id)] = c.appId; });
+
 export const PLAYERS: Player[] = LIVE.egyptPlayers.map((p) => ({
     id: p.id,
     name: p.name,
+    nameEn: (p as { nameEn?: string }).nameEn,
     pos: p.pos as Pos,
     club: p.club,
     clubName: p.clubName,
