@@ -17,7 +17,7 @@ import { forecastScorers, goalDataCoverage } from './predict';
 import { dueAlerts, MatchAlert, playWhistle, unlockAudio } from './alerts';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
-import { FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, gwState, lockAt, transfersForRound } from './gameweek';
+import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
@@ -33,16 +33,8 @@ const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
 const ROW_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
 const ROW_PAD: Record<Pos, string> = { GK: '30%', DF: '14%', MF: '9%', FW: '4%' };
 
-type Formation = { id: string; need: Record<Pos, number> };
 // أمير: الخطة ١١ لاعب على الملعب (١ حارس + ١٠) والباقي ٤ على الدكة، وبتتحدد
 // مرة واحدة في بداية الموسم وبتمشي على طول الموسم — ملهاش علاقة بالانتقالات.
-const FORMATIONS: Formation[] = [
-    { id: '4-4-2', need: { GK: 1, DF: 4, MF: 4, FW: 2 } },
-    { id: '4-3-3', need: { GK: 1, DF: 4, MF: 3, FW: 3 } },
-    { id: '3-5-2', need: { GK: 1, DF: 3, MF: 5, FW: 2 } },
-    { id: '3-4-3', need: { GK: 1, DF: 3, MF: 4, FW: 3 } },
-];
-const DEFAULT_FORMATION = FORMATIONS[0].id;
 // أرقام عربية مشرقية زي باقي الشاشة.
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const arDigits = (n: number) => String(n).split('').map((d) => AR_DIGITS[Number(d)] || d).join('');
@@ -1520,7 +1512,7 @@ export function App() {
             if (pl) counts[pl.pos] += 1;
         });
         if (counts[benchPlayer.pos] > need[benchPlayer.pos]) {
-            setStatus(`مينفعش: ${POS_LABEL[benchPlayer.pos]} في الأساسي هيبقى أكتر من ${need[benchPlayer.pos]} في خطة ${formation.id}.`);
+            setStatus(`مينفعش: ${POS_LABEL[benchPlayer.pos]} في الأساسي هيبقى أكتر من ${need[benchPlayer.pos]} في خطة \u2066${formation.id}\u2069.`);
             return;
         }
         setSquad({
@@ -1539,7 +1531,7 @@ export function App() {
         if (!ready) return wait();
         if (squad.planLocked) {
             setSheet(null);
-            setStatus(`خطتك ${formation.id} مثبتة طول الموسم، ومش بتتغير بعد بداية اللعب.`);
+            setStatus(`خطتك \u2066${formation.id}\u2069 مثبتة طول الموسم، ومش بتتغير بعد بداية اللعب.`);
             return;
         }
         const next = FORMATIONS.find((f) => f.id === id) || FORMATIONS[0];
@@ -1726,24 +1718,18 @@ export function App() {
             <div className="fz-menu-actions">
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.captain === selectedPlayer.id}
                     disabled={onBenchSel} onClick={() => toggleCaptain(selectedPlayer)}>
-                    {squad.captain === selectedPlayer.id ? 'شيل شارة الكابتن' : 'خليه كابتن'}
+                    {squad.captain === selectedPlayer.id ? 'شيل الكابتن' : 'تعيين كابتن'}
                 </button>
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.vice === selectedPlayer.id}
                     disabled={onBenchSel} onClick={() => toggleVice(selectedPlayer)}>
-                    {squad.vice === selectedPlayer.id ? 'شيله من النائب' : 'خليه نائب'}
+                    {squad.vice === selectedPlayer.id ? 'شيل نائب الكابتن' : 'تعيين نائب كابتن'}
                 </button>
-                <button type="button" className="fz-menu-btn" onClick={() => setSheet({ kind: 'swap', id: selectedPlayer.id })}>بدّله</button>
-                <button type="button" className="fz-menu-btn" onClick={() => {
-                    setScoutSeed(selectedPlayer);
-                    setSheet(null);
-                    setTab('scout');
-                }}>رشّحه لنادي</button>
                 <button type="button" className="fz-menu-btn fz-menu-btn-danger" onClick={() => {
                     remove(selectedPlayer);
                     setSheet(null);
-                }}>حذف من الفريق</button>
+                }}>إزالته من التشكيلة</button>
             </div>
-            {onBenchSel ? <p className="fz-menu-hint">الكابتن والنائب من الأساسيين بس. استخدم «بدّله» لو عايز تحرّكه للأساسي.</p> : null}
+            {onBenchSel ? <p className="fz-menu-hint">الكابتن والنائب من الأساسيين بس.</p> : null}
             {statusEl}
         </div>
         : null;
@@ -1826,7 +1812,7 @@ export function App() {
                     return <button type="button" key={f.id} className="fz-form-opt"
                         aria-pressed={formation.id === f.id} disabled={Boolean(over)}
                         onClick={() => changeFormation(f.id)}>
-                        <span className="fz-form-name">{f.id}</span>
+                        <span className="fz-form-name" dir="ltr">{f.id}</span>
                         <span className="fz-form-meta">{`${arDigits(f.need.GK)} حارس · ${arDigits(f.need.DF)} دفاع · ${arDigits(f.need.MF)} وسط · ${arDigits(f.need.FW)} هجوم · والباقي دكة`}</span>
                         {over ? <span className="fz-form-warn">{`فريقك فيه ${arDigits(planCounts[over])} ${POS_LABEL[over]} — محتاج ${arDigits(f.need[over])}`}</span> : null}
                     </button>;
@@ -1888,12 +1874,12 @@ export function App() {
                                     ? <button type="button" className="fz-pill fz-pill-fixed"
                                         onClick={() => setStatus(`خطتك ${formation.id} مثبتة طول الموسم — ${arDigits(formation.need.GK)} حارس · ${arDigits(formation.need.DF)} دفاع · ${arDigits(formation.need.MF)} وسط · ${arDigits(formation.need.FW)} هجوم، و${arDigits(BENCH_SIZE)} على الدكة. مش بتتغير مع الانتقالات.`)}>
                                         <Dots />
-                                        <span>{`خطة ${formation.id} · مثبتة للموسم`}</span>
+                                        <span>خطة <bdi>{formation.id}</bdi> · مثبتة للموسم</span>
                                     </button>
                                     : <button type="button" className="fz-pill fz-pill-cta"
                                         onClick={() => setSheet({ kind: 'formation' })}>
                                         <Dots />
-                                        <span>{picked.length === 0 ? `خطة ${formation.id} · اختار خطتك` : `ثبّت خطتك · ${formation.id}`}</span>
+                                        <span>{picked.length === 0 ? <>خطة <bdi>{formation.id}</bdi> · اختار خطتك</> : <>ثبّت خطتك · <bdi>{formation.id}</bdi></>}</span>
                                     </button>}
                             </div>
                             : null}
@@ -1945,7 +1931,7 @@ export function App() {
                     : tab === 'table' ? <StandingsScreen />
                     : tab === 'leagues' ? <LeaguesScreen />
                     : tab === 'points' ? <Points ids={squad.ids} captain={squad.captain} vice={squad.vice}
-                        bench={benchIds} players={PLAYERS} byId={byId} positions={posById}
+                        formation={squad.formation} bench={benchIds} players={PLAYERS} byId={byId} positions={posById}
                         fixed={squad.fixed} roundResults={squad.roundResults}
                         onStoreRound={(r: RoundResult) => setSquad((prev) => {
                             const next = storeRoundResult(prev.roundResults, r);
