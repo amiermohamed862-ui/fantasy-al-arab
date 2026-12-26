@@ -131,7 +131,7 @@ def arabize(rows):
 
 
 OLD_EXPORT = 'export-egypt-a6253cda.json'
-MERGED = {'egypt': 'merged-egypt-01319bc7.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
+MERGED = {'egypt': 'merged-egypt-76179ee1.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
 DATA = {'egypt': 'data-egypt-786a4e4f.json', 'saudi': 'data-saudi-20ef56e8.json', 'morocco': 'data-morocco-0c44a518.json'}
 LIVE_PATH = 'fz-g19/src/liveData.json'
 AGES_PATH = 'fz-g19/src/ages.json'
@@ -158,7 +158,7 @@ for _p in old_live['egyptPlayers']:
 OLD_PRICE = {p['pid']: p['price'] for p in old_live['egyptPlayers']}
 _oldm = load('merged-egypt-1c4c8c6b.json')
 OLD_MERGED_PRICE = {p['pid']: p.get('price') for p in _oldm['players']}
-NEW_MERGED_PRICE = {p['pid']: p.get('price') for p in load('merged-egypt-01319bc7.json')['players']}
+NEW_MERGED_PRICE = {p['pid']: p.get('price') for p in load('merged-egypt-76179ee1.json')['players']}
 
 # مراجعة مراكز اللاعبين (٢٦ ديسمبر): لكل لاعب مجموعة المركز النهائية (GK/DF/MF/FWD)،
 # واللي اتغير عن تصنيف 365، واللي لسه مش متأكد منه (ماينزلش في البول).
