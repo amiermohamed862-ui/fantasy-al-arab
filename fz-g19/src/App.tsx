@@ -1351,7 +1351,12 @@ export function App() {
     leagueRef.current = league;
     useEffect(() => {
         // تحميل تراك الدوري بعد أول رسم، مش قبل كده.
-        const t = window.setTimeout(() => preloadLeagueIntro(leagueRef.current), 1000);
+        const t = window.setTimeout(() => {
+            preloadLeagueIntro(leagueRef.current);
+            // محاولة تشغيل عند الفتح لو المتصفح سامح (بيحصل لما يكون المستخدم تفاعل مع الموقع قبل كده).
+            // لو رفض، أول لمسة بتشغّلها.
+            playLeagueIntro(leagueRef.current, soundOnRef.current);
+        }, 1000);
         // المتصفح بيمنع الصوت قبل أول تفاعل: أول لمسة بتفتح الصوت وبتشغّل مقدمة الدوري.
         const unlock = () => { unlockAudio(); playLeagueIntro(leagueRef.current, soundOnRef.current); };
         window.addEventListener('pointerdown', unlock, { once: true });

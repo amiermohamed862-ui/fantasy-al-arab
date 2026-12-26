@@ -50,7 +50,10 @@ export function playLeagueIntro(league: string, on: boolean): boolean {
     try {
         el.currentTime = 0;
         const p = el.play();
-        if (p && typeof p.catch === 'function') p.catch(() => undefined);
+        if (p && typeof p.catch === 'function') {
+            // لو المتصفح رفض (autoplay قبل أول تفاعل) بنفضّي الحالة عشان أول لمسة تشغّلها.
+            p.catch(() => { if (current === league) current = ''; });
+        }
         return true;
     } catch (e) {
         return false;
