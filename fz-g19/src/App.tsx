@@ -1264,10 +1264,11 @@ export function App() {
                     if (fresh) { f = fresh; factsRef.current = { ...factsRef.current, [g.id]: f }; setMatchFacts((p) => ({ ...p, [g.id]: f! })); }
                 }
                 if (f) {
+                    // الأهداف بتيجي مرتبة، وعددهم اللي اتشال منه اللي اتقال قبل كده = الجداد.
                     let h = 0; let a = 0;
-                    f.goals.forEach((x) => {
+                    f.goals.forEach((x, i) => {
                         if (x.side === 'home') h += 1; else a += 1;
-                        if (x.order <= (prev.n || 0)) return;
+                        if (i < (prev.n || 0)) return;
                         const ar = playerById(x.athleteId);
                         const scorer = (ar && ar.name) || x.name || 'لاعب';
                         out.push({
