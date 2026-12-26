@@ -1055,7 +1055,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                             playerId: slotEntry.extra ? undefined : slotEntry.id, pos: slotEntry.pos, typed: slotEntry.extra,
                         })}>
                             <span className="fz-scout-act-title">رشّحه</span>
-                            <span className="fz-scout-act-sub">الدوري الممتاز أو نادي</span>
+                            <span className="fz-scout-act-sub">{isBigThree(slotEntry.clubId, slotEntry.clubName) ? 'احتراف خارجي بس' : 'الدوري الممتاز أو نادي'}</span>
                         </button>
                         <button type="button" className="fz-scout-act fz-scout-act-quiet"
                             onClick={() => { clearSlot(slot.area, slot.index); setSlot(null); }}>
@@ -1402,7 +1402,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     pos: extraMenuEntry.pos, typed: true,
                 })}>
                     <span className="fz-scout-act-title">رشّحه</span>
-                    <span className="fz-scout-act-sub">الدوري الممتاز أو نادي</span>
+                    <span className="fz-scout-act-sub">{isBigThree(extraMenuEntry.clubId, extraMenuEntry.club) ? 'احتراف خارجي بس' : 'الدوري الممتاز أو نادي'}</span>
                 </button>
                 <button type="button" className="fz-scout-act fz-scout-act-quiet" onClick={() => {
                     setExtras(extras.filter((x) => x.id !== extraMenuEntry.id));
