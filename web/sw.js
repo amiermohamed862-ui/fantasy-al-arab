@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const strip = (p) => (BASE && p.indexOf(BASE) === 0 ? p.slice(BASE.length) || '/' : p);
 const isImmutable = (p) => /^\/(main|chunk|asset)\.[A-Za-z0-9]+\.(js|css)$/.test(strip(p))
-    || /^\/(crests|photos|leagues|fonts|icons)\//.test(strip(p));
+    || /^\/(crests|photos|leagues|fonts|icons|sounds)\//.test(strip(p));
 
 self.addEventListener('fetch', (event) => {
     const req = event.request;

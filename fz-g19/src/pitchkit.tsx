@@ -286,3 +286,117 @@ export function Bench({ bench, onOpenPlayer, onOpenSlot, drag }: {
         </div>
     </div>;
 }
+
+// السحب: بنمسك النقطة الصغيرة على الكارت، الكارت يتحرك مع الصباع، ولما نسيب فوق سلوت تاني بيتم التبديل.
+// touch-action:none على النقطة بس، فالتمرير في باقي الصفحة زي ما هو.
+// الكود هنا مرة واحدة عشان تاب «فريقي» وتاب «نقاطي» يسحبوا بنفس السلوك بالظبط.
+export function attachTeamDrag(root: HTMLElement, opts: {
+    byId: Map<string, Player>;
+    onSwap?: (starterId: string, benchId: string) => void;
+    onPromote?: (benchId: string) => void;
+    onDemote?: (starterId: string) => void;
+    onMessage: (msg: string | null) => void;
+    onDone?: () => void;
+}): () => void {
+    const { byId, onSwap, onPromote, onDemote, onMessage, onDone } = opts;
+    let ghost: HTMLElement | null = null;
+    let srcId: string | null = null;
+    let srcEl: HTMLElement | null = null;
+    let w = 0, h = 0;
+
+    const cleanup = () => {
+        if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        if (srcEl) srcEl.classList.remove('is-dragging');
+        ghost = null; srcId = null; srcEl = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+    };
+    const onMove = (ev: PointerEvent) => {
+        if (!ghost) return;
+        ghost.style.left = `${ev.clientX - w / 2}px`;
+        ghost.style.top = `${ev.clientY - h / 2}px`;
+    };
+    const onCancel = () => cleanup();
+    const onUp = (ev: PointerEvent) => {
+        if (!ghost || !srcId) { cleanup(); return; }
+        const dragged = srcId;
+        const under = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
+        const targetCard = under ? under.closest('[data-pid]') as HTMLElement | null : null;
+        const targetSlot = under ? under.closest('.fz-slot, .fz-bench-slot') as HTMLElement | null : null;
+        const isBenchSrc = !!(srcEl && srcEl.classList.contains('fz-bench-slot'));
+        const dp = byId.get(dragged);
+        cleanup();
+        if (!dp) return;
+        if (targetCard && targetCard !== srcEl) {
+            const tid = targetCard.getAttribute('data-pid') || '';
+            const tp = byId.get(tid);
+            if (!tp) return;
+            const isBenchTgt = targetCard.classList.contains('fz-bench-slot');
+            if (isBenchTgt === isBenchSrc) {
+                onMessage('الاتنين في نفس الصف — اسحب بديل على أساسي أو العكس.');
+                return;
+            }
+            if (tp.pos !== dp.pos) {
+                onMessage(`مش ينفع: ${dp.name} ${POS_LABEL[dp.pos]} و${tp.name} ${POS_LABEL[tp.pos]} — لازم نفس المركز.`);
+                return;
+            }
+            if (isBenchSrc) onSwap?.(tid, dragged); else onSwap?.(dragged, tid);
+            onMessage(`${dp.name} ${isBenchSrc ? 'دخل مكان' : 'نزل مكان'} ${tp.name} · نفس المركز (${POS_LABEL[dp.pos]})`);
+            onDone?.();
+            return;
+        }
+        const emptySlot = targetSlot && (targetSlot.classList.contains('fz-kit-empty') || targetSlot.classList.contains('fz-bench-empty'));
+        if (targetSlot && emptySlot) {
+            const pos = targetSlot.getAttribute('data-pos');
+            if (pos !== dp.pos) {
+                onMessage(`مش ينفع: ${dp.name} ${POS_LABEL[dp.pos]} والخانة ${pos === 'BENCH' ? 'بدلاء' : POS_LABEL[pos as Pos] || ''} — لازم نفس المركز.`);
+                return;
+            }
+            if (pos === 'BENCH' && !isBenchSrc) { onDemote?.(dragged); onMessage(`${dp.name} نزل للبدلاء.`); return; }
+            if (pos !== 'BENCH' && isBenchSrc) { onPromote?.(dragged); onMessage(`${dp.name} طلع للأساسي.`); return; }
+            onMessage('اللاعب في مكانه بالفعل.');
+            return;
+        }
+        onMessage(null);
+    };
+    const onDown = (ev: PointerEvent) => {
+        const handle = (ev.target as HTMLElement).closest('[data-drag-id]') as HTMLElement | null;
+        if (!handle) return;
+        const id = handle.getAttribute('data-drag-id') || '';
+        const card = handle.closest('[data-pid]') as HTMLElement | null;
+        if (!id || !card) return;
+        ev.preventDefault();
+        srcId = id; srcEl = card;
+        const r = card.getBoundingClientRect();
+        w = r.width; h = r.height;
+        ghost = card.cloneNode(true) as HTMLElement;
+        ghost.classList.add('fz-drag-ghost');
+        ghost.style.width = `${w}px`; ghost.style.height = `${h}px`;
+        ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`;
+        document.body.appendChild(ghost);
+        card.classList.add('is-dragging');
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
+    };
+    root.addEventListener('pointerdown', onDown);
+    return () => { root.removeEventListener('pointerdown', onDown); cleanup(); };
+}
+
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const arDig = (n: number) => String(n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+
+// الحفظ بيقول إيه الناقص قبل ما يحفظ أي حاجة — نفس الفحص في «فريقي» و«نقاطي».
+export function teamSaveError(xi: Player[], bench: Player[], need: Record<Pos, number>): string | null {
+    const have: Record<Pos, number> = { GK: 0, DF: 0, MF: 0, FW: 0 };
+    xi.forEach((p) => { have[p.pos] = (have[p.pos] || 0) + 1; });
+    const gaps: string[] = [];
+    (['GK', 'DF', 'MF', 'FW'] as Pos[]).forEach((pos) => {
+        const d = need[pos] - have[pos];
+        if (d > 0) gaps.push(`${arDig(d)} ${POS_LABEL[pos]}`);
+    });
+    if (gaps.length) return `التشكيلة ناقصة: ${gaps.join(' · ')}`;
+    if (bench.length < 4) return `ناقص ${arDig(4 - bench.length)} بديل على الدكة`;
+    return null;
+}

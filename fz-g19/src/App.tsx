@@ -4,6 +4,7 @@ import PHOTO_KEY_LIST from './photoKeys.json';
 import { DataStamp, PRICE_SYNC_AR } from './stamp';
 import { cairoDay, CLUBS, DATA_DATE_AR, FIXTURES, GAMEWEEKS, PLAYERS, Player, Pos } from './data';
 import { Points } from './Points';
+import { MyTeam } from './myteam';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
 import type { Nomination, ScoutExtra, ScoutLineup } from './scouttypes';
@@ -12,6 +13,7 @@ import { PickerSheet } from './picker';
 import { ClubCrest, Dots, Kit, POS_LABEL, Pitch, PlayerSlot, EmptySlot, ROW_ORDER, ROW_PAD, inkFor, isLight, lum, millions, rgba, shortName } from './pitchkit';
 import { forecastScorers, goalDataCoverage } from './predict';
 import { dueAlerts, MatchAlert, playWhistle, unlockAudio } from './alerts';
+import { playOpeningSound, preloadOpeningSound, stopOpeningSound } from './sound';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
@@ -81,6 +83,7 @@ const HIDDEN_TABS: Tab[] = ['leagues', 'updates'];
 
 const ALL_TABS: { id: Tab; label: string }[] = [
     { id: 'points', label: 'نقاطي' },
+    { id: 'mine', label: 'فريقي' },
     { id: 'team', label: 'انتقالات' },
     { id: 'stats', label: 'الإحصائيات' },
     { id: 'scout', label: 'اسكاوتنج' },
@@ -882,14 +885,14 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
     </nav>;
 }
 
-const NOT_READY: Record<Exclude<Tab, 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create'>, string> = {
+const NOT_READY: Record<Exclude<Tab, 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create' | 'mine'>, string> = {
     points: 'هنا هتشوف نقاط كل لاعب في الجولة ومجموع نقاطك.',
     leagues: 'هنا هتعمل دوري مع أصحابك وتشوف الترتيب.',
     updates: 'هنا هتظهر تحديات الجولات والجايزة.',
     more: 'هنا الإعدادات والحساب وقواعد اللعب.',
 };
 
-function NotReady({ tab }: { tab: Exclude<Tab, 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create'> }) {
+function NotReady({ tab }: { tab: Exclude<Tab, 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create' | 'mine'> }) {
     return <div className="fz-screen">
         <div className="fz-screen-bar">
             <span className="fz-screen-title">{TAB_ITEMS.find((t) => t.id === tab)?.label}</span>
@@ -1097,11 +1100,15 @@ export function App() {
     const alertsRef = useRef<HTMLDivElement | null>(null);
     const alertsSeeded = useRef(false);
 
-    // The browser only allows sound after a gesture, so the first touch anywhere unlocks it.
+    // الصوت بيتفتح بأول لمسة، وصفارة الافتتاح بتشتغل معاها مرة واحدة بس في كل فتحة.
+    const soundOnRef = useRef(alertsSound);
+    soundOnRef.current = alertsSound;
     useEffect(() => {
-        const unlock = () => { unlockAudio(); };
+        // تحميل الملف بعد أول رسم، مش قبل كده.
+        const t = window.setTimeout(() => preloadOpeningSound(), 1200);
+        const unlock = () => { unlockAudio(); playOpeningSound(soundOnRef.current); };
         window.addEventListener('pointerdown', unlock, { once: true });
-        return () => window.removeEventListener('pointerdown', unlock);
+        return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', unlock); };
     }, []);
 
     // First run seeds everything already in the data as old news, so the app does not open
@@ -1820,6 +1827,12 @@ export function App() {
                 : tab === 'coaches' ? <CoachesScreen /> : tab === 'create' ? <CreativeScreen />
                     : tab === 'table' ? <StandingsScreen />
                     : tab === 'leagues' ? <LeaguesScreen />
+                    : tab === 'mine' ? <MyTeam ids={squad.ids} captain={squad.captain} vice={squad.vice}
+                        bench={benchIds} formation={squad.formation} byId={byId}
+                        onSwap={swapBenchWithStarter}
+                        onPromote={(benchId) => { const p = byId.get(benchId); if (p) moveToXI(p); }}
+                        onDemote={(starterId) => { const p = byId.get(starterId); if (p) moveToBench(p); }}
+                        onSaveTeam={() => saveTeam()} />
                     : tab === 'points' ? <Points ids={squad.ids} captain={squad.captain} vice={squad.vice}
                         onSwap={swapBenchWithStarter}
                         onPromote={(benchId) => { const p = byId.get(benchId); if (p) moveToXI(p); }}
@@ -1847,6 +1860,23 @@ export function App() {
                     </div>
                     : <NotReady tab={tab} />}
             <div className="fz-alertdock">
+                <button type="button" className={`fz-sound${alertsSound ? '' : ' is-off'}`}
+                    aria-pressed={alertsSound}
+                    aria-label={alertsSound ? 'الصوت شغال — اقفله' : 'الصوت مقفول — شغّله'}
+                    title={alertsSound ? 'الصوت شغال' : 'الصوت مقفول'}
+                    onClick={() => { unlockAudio(); if (alertsSound) stopOpeningSound(); setAlertsSound(!alertsSound); }}>
+                    {alertsSound
+                        ? <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 9.5 H7.5 L12 6 V18 L7.5 14.5 H4 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                            <path d="M15.4 9.2 C16.6 10.4 16.6 13.6 15.4 14.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                            <path d="M17.8 6.8 C20.2 9.2 20.2 14.8 17.8 17.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        </svg>
+                        : <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 9.5 H7.5 L12 6 V18 L7.5 14.5 H4 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                            <path d="M15.6 9.6 L20 14 M20 9.6 L15.6 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        </svg>}
+                    <span>{alertsSound ? 'الصوت شغال' : 'الصوت مقفول'}</span>
+                </button>
                 <button type="button" className={`fz-bell${alertsOpen ? ' is-on' : ''}`} aria-label="التنبيهات"
                     aria-pressed={alertsOpen}
                     onClick={() => { unlockAudio(); setAlertsOpen((v) => !v); }}>

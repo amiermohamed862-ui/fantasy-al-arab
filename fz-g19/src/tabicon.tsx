@@ -1,7 +1,7 @@
 // أيقونات التابات في ملف لوحدها: شاشة المدربين (ملف منفصل) بتحتاجها كمان.
 import React from 'react';
 
-export type Tab = 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create' | 'points' | 'leagues' | 'updates' | 'more';
+export type Tab = 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create' | 'points' | 'mine' | 'leagues' | 'updates' | 'more';
 
 export function TabIcon({ id }: { id: Tab }) {
     const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -52,6 +52,13 @@ export function TabIcon({ id }: { id: Tab }) {
             <path d="M3.5 19.5 C3.5 15.9 6 13.8 9 13.8 C12 13.8 14.5 15.9 14.5 19.5" {...p} />
             <path d="M15.5 6.2 A3 3 0 0 1 15.5 11.6" {...p} />
             <path d="M17.5 14.4 C19.6 15.3 20.8 17.2 20.8 19.5" {...p} />
+        </svg>;
+    }
+    if (id === 'mine') {
+        return <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.2" y="5.2" width="17.6" height="13.6" rx="2" {...p} />
+            <path d="M12 5.2 V18.8" {...p} />
+            <circle cx="12" cy="12" r="2.6" {...p} />
         </svg>;
     }
     if (id === 'leagues') {
