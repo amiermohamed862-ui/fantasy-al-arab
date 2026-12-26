@@ -15,7 +15,8 @@ currently published build.
 | `web/` | Standard web build: `index.html`, `manifest.webmanifest`, `icons/`, `entry.tsx`, `build.mjs` (esbuild), `instinct-files-shim.tsx` |
 | `fetch_data.py` | Daily raw-data pull: 365scores standings + current/results games → updates `data-*.json` (table, clubs, games) |
 | `build_live_dec26.py` | Data build: reads the JSON exports, writes `fz-g19/src/liveData.json` + `fz-g19/src/ages.json` |
-| `positions_research.py` | Fills missing player positions from FilGoal club rosters, writes `ar-positions.json` |
+| `positions_research.py` | Fills missing player positions from FilGoal club rosters (text snapshots in `fg/`), writes `ar-positions.json` |
+| `squads_365.py` | Fills the positions still missing from 365scores squads (`/web/squads/`), same `ar-positions.json` |
 | `ar-names-extra.json` | English → Arabic player-name dictionary used by the data build |
 | `ar-positions.json` | Confirmed positions (pid → position, with source URL and date) |
 | `fg/` | Last fetched FilGoal roster pages as text, one file per club appId (`nbe.txt`, `ahly.txt`, …) |
@@ -45,7 +46,8 @@ npm run build        # -> dist/ (index.html, manifest, icons, main.js, main.css,
 
 ```
 python3 fetch_data.py            # 1. pull standings/results/fixtures from 365scores
-python3 positions_research.py    # 2. fill missing positions (needs fg/*.txt rosters)
+python3 positions_research.py    # 2. fill missing positions from the FilGoal snapshots
+python3 squads_365.py            # 2b. fill whatever is still missing from 365scores squads
 python3 build_live_dec26.py      # 3. rebuild liveData.json + ages.json
 npm run build                    # 4. static build -> dist/
 npx netlify-cli deploy --dir=dist --prod   # 5. publish
@@ -66,9 +68,11 @@ keeps its repo data and the build continues.
 - The Python scripts need **no API keys** and no third-party packages (Python 3.9+).
 - `fetch_data.py` reads the public 365scores web API (`webws.365scores.com`), plain JSON.
 - Player photos, Transfermarkt market values and FilGoal rosters are **not** pulled
-  automatically yet: Transfermarkt answers plain HTTP with an empty `202`, and FilGoal club
-  pages are JavaScript-rendered (automating them in CI needs Playwright). Until then those
-  inputs stay as the snapshots committed here.
+  automatically yet. FilGoal's `/teams/<id>/players` page no longer renders a squad at all
+  (checked in a headless Chromium: no table, no squad XHR), so Playwright there would not
+  help; `squads_365.py` covers the same need from the 365scores squads endpoint instead.
+  `squads_365.py --check` compares its output with the pool's current positions
+  (last run: 97.8% agreement, 680/695).
 - Deploy needs two GitHub Actions secrets: `NETLIFY_AUTH_TOKEN` (Netlify personal access
   token) and `NETLIFY_SITE_ID` (`199af96b-efeb-42bb-9aea-3164291d6c85`).
 

@@ -41,6 +41,11 @@ jobs:
       # 2) بحث مراكز اللاعبين الناقصة من قوايم الأندية
       - run: python3 positions_research.py
 
+      # 2ب) اللي لسه ناقص: قوايم 365scores (JSON عادي، من غير متصفح)
+      - name: fill missing positions from 365scores squads
+        continue-on-error: true
+        run: python3 squads_365.py
+
       # 3) بيلد الداتا (المدربين بره، أسماء عربية، مفيش لاعب من غير مركز)
       - run: python3 build_live_dec26.py
 
