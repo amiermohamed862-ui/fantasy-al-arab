@@ -1769,6 +1769,9 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
     cursor: pointer;
 }
 .fz-scout-extras-ic { flex: none; display: block; width: 26px; height: 26px; }
+/* زر «ترشيح لاعب من الدرجة الثانية» تحت «لاعيبة إضافية»: نفس شكل الزر، بلون الدرجة التانية. */
+.fz-scout-div2-btn { border-color: rgba(34, 211, 238, 0.34); background: rgba(34, 211, 238, 0.07); }
+.fz-scout-div2-btn .fz-scout-extras-title { color: #eafcff; }
 .fz-scout-extras-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .fz-scout-extras-title { font-size: 12.5px; font-weight: 800; }
 .fz-scout-extras-sub { font-size: 10px; color: var(--fz-muted); }

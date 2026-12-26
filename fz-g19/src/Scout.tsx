@@ -8,7 +8,7 @@ import type { PPos } from './pointcalc';
 import { CLUB_CREST } from './crests';
 import { CLUB_COLOR } from './clubColors';
 import { ageLabel, ageOf } from './ages';
-import { ClubCrest, Dots, Kit, POS_LABEL, PitchChrome, ROW_PAD, ShirtMark, millions, posText, shortName } from './pitchkit';
+import { ClubCrest, Dots, EmptySlot, Kit, POS_LABEL, PitchChrome, PlayerSlot, ROW_PAD, ShirtMark, millions, posText, shortName } from './pitchkit';
 import { initialsFor, worldCrestFor } from './worldcrests';
 
 // The scouting board: one button, three short steps, and his own nominations under it.
@@ -217,7 +217,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const [typed, setTyped] = useState(false);
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(PAGE);
-    const [sheet, setSheet] = useState<'' | 'rank' | 'myclub' | 'noms' | 'player' | 'extras' | 'extraNew' | 'extraMenu' | 'top' | 'topExtras'>('');
+    const [sheet, setSheet] = useState<'' | 'rank' | 'myclub' | 'noms' | 'player' | 'extras' | 'extraNew' | 'extraMenu' | 'top' | 'topExtras' | 'div2'>('');
     const [slot, setSlot] = useState<{ area: 'xi' | 'bench'; index: number } | null>(null);
     const [slotQuery, setSlotQuery] = useState('');
     const [slotLimit, setSlotLimit] = useState(PAGE);
@@ -241,6 +241,12 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const [clubFilter, setClubFilter] = useState('');
     const [openPlayer, setOpenPlayer] = useState('');
     const [nomFilter, setNomFilter] = useState<'' | 'league' | 'top' | 'other' | 'abroad'>('');
+    // لوحة «ترشيح لاعب من الدرجة الثانية»: الخانة اللي فتحها، واسمه وناديه، وهدفه.
+    const [d2Pos, setD2Pos] = useState<'' | Pos>('');
+    const [d2Name, setD2Name] = useState('');
+    const [d2Club, setD2Club] = useState('');
+    const [d2To, setD2To] = useState('');
+    const [d2Abroad, setD2Abroad] = useState('');
 
     useEffect(() => {
         if (!status) return;
@@ -470,6 +476,25 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const rankingDiv2 = useMemo(() => rankingAll.filter((r) => !inPremierLeague(r.clubId, r.club)), [rankingAll]);
     const ranking = topScope === 'div2' ? rankingDiv2 : rankingPl;
 
+    // لوحة «ترشيح لاعب من الدرجة الثانية»: ١١ خانة زي الملعب، كل خانة بمركزها.
+    // اللي بيقعد فيها هو ترشيحاته للدرجة التانية نفسها اللي بتغذّي «الأكثر ترشيحًا من الدرجة
+    // الثانية» — فكل ترشيح بيتحسب نقطة، واللاعب بيقعد في خانة واحدة مهما اتكرر ترشيحه.
+    // دي لوحة ترشيح بس: مابتدخلش تشكيلة فريقي ولا انتقالات.
+    const d2Slots = useMemo(() => {
+        const out: (Ranked | null)[] = Array.from({ length: XI_POS.length }, () => null);
+        const placed = new Set<string>();
+        rankingDiv2.forEach((r) => {
+            if (placed.has(r.key)) return;
+            const want = r.pos || 'MF';
+            let i = XI_POS.findIndex((p, idx) => p === want && out[idx] === null);
+            if (i < 0) i = XI_POS.findIndex((p, idx) => out[idx] === null);
+            if (i < 0) return;
+            out[i] = r;
+            placed.add(r.key);
+        });
+        return out;
+    }, [rankingDiv2]);
+
     const rankedEntry = (r: Ranked): PoolEntry => byIdAll.get(r.key) || (() => {
         const real = r.playerId ? PLAYERS.find((p) => p.id === r.playerId) : undefined;
         return {
@@ -609,6 +634,31 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             ? `تم ترشيح ${draft.name} ${named ? `إلى ${named}` : 'للاحتراف الخارجي'}`
             : `تم ترشيح ${draft.name} إلى ${to}`);
         close();
+    };
+
+    // حفظ ترشيح درجة تانية من اللوحة: نفس شكل الترشيح المحفوظ، من غير أي أثر على
+    // تشكيلة فريقي أو انتقالات (مش بيتضاف في «لاعيبة إضافية» ولا في اللاين أب).
+    const saveDiv2 = () => {
+        const name = d2Name.trim();
+        const club = d2Club.trim();
+        const abroad = d2Abroad.trim();
+        const to = abroad !== '' ? ABROAD_TARGET : d2To;
+        if (d2Pos === '' || name === '' || club === '' || to === '') return;
+        const dup = noms.some((n) => n.to === to
+            && (abroad !== '' ? targetKey(n.target || '') === targetKey(abroad) : !n.target)
+            && normAr(n.player) === normAr(name));
+        if (dup) {
+            setStatus(`رشّحت ${name} ${abroad !== '' ? `لـ${abroad}` : `لـ${to}`} خلاص.`);
+            return;
+        }
+        const entry: Nomination = {
+            id: newId(), player: name, from: club, to,
+            date: today(), note: '', pos: d2Pos as Pos,
+            target: abroad !== '' ? abroad : undefined,
+        };
+        setNoms([entry, ...noms]);
+        setStatus(`تم ترشيح ${name} (${club}) ${abroad !== '' ? `إلى ${abroad}` : `إلى ${to}`}.`);
+        setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setD2Pos('');
     };
 
     const stepNo = view ? view.step : 0;
@@ -1456,6 +1506,78 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         </div>
         : null;
 
+    // ---------- لوحة ترشيح الدرجة الثانية ----------
+    const div2Board = sheet === 'div2'
+        ? <div className="fz-sheet fz-predict">
+            <div className="fz-sheet-head">
+                <button type="button" className="fz-x fz-scout-sheet-back"
+                    onClick={() => { setSheet(''); setD2Pos(''); }} aria-label="رجوع">→</button>
+                <span className="fz-sheet-title">ترشيح لاعب من الدرجة الثانية</span>
+                <button type="button" className="fz-x"
+                    onClick={() => { setSheet(''); setD2Pos(''); }} aria-label="إغلاق">✕</button>
+            </div>
+            <p className="fz-scout-quiet">دوس على أي قميص فاضي في الملعب، ورشّح لاعب من الدرجة التانية في مركزه. كل ترشيح بيتحسب نقطة في «الأكثر ترشيحًا من الدرجة الثانية»، واللاعب بيقعد في خانته على طول.</p>
+            <div className="fz-scout-pitchwrap">
+                <div className="fz-pitch fz-scout-pitch">
+                    <PitchChrome />
+                    <div className="fz-lines">
+                        {PITCH_ROWS.map((row) => <div className={row.pos === 'MF' ? 'fz-line-wrap fz-line-mid' : 'fz-line-wrap'} key={`d2-${row.pos}`}
+                            style={row.pos === 'DF' ? { marginTop: -8, marginBottom: 8 } : undefined}>
+                            {row.pos === 'MF'
+                                ? <>
+                                    <span className="fz-mark fz-mark-half" aria-hidden="true" />
+                                    <span className="fz-mark fz-mark-circle" aria-hidden="true" />
+                                </>
+                                : null}
+                            <div className="fz-line" style={{ paddingInline: ROW_PAD[row.pos] }}>
+                                {row.idx.map((i) => {
+                                    const r = d2Slots[i];
+                                    if (!r) {
+                                        return <EmptySlot key={`d2-e-${i}`} pos={row.pos} onOpen={() => {
+                                            setD2Pos(row.pos); setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setStatus('');
+                                        }} />;
+                                    }
+                                    const pl = { id: r.key, name: r.name, pos: (r.pos || 'MF') as Pos, club: '', clubName: r.club, price: 0 } as Player;
+                                    return <PlayerSlot key={`d2-f-${r.key}`} player={pl} captain={false} vice={false} club plain
+                                        onOpen={() => {
+                                            setD2Pos((r.pos || 'MF') as Pos); setD2Name(r.name); setD2Club(r.club); setD2To(''); setD2Abroad(''); setStatus('');
+                                        }} />;
+                                })}
+                            </div>
+                        </div>)}
+                    </div>
+                </div>
+            </div>
+            {d2Pos !== ''
+                ? <div className="fz-pblock">
+                    <p className="fz-plabel">{`ترشيح في خانة ${POS_LABEL[d2Pos]}`}</p>
+                    <input className="fz-search" type="text" value={d2Name} placeholder="اسم اللاعب"
+                        aria-label="اسم اللاعب" onChange={(e) => setD2Name(e.target.value)} />
+                    <p className="fz-scout-flow-meta">{`مركزه: ${POS_LABEL[d2Pos]} — حسب الخانة اللي دوست عليها`}</p>
+                    <input className="fz-search fz-scout-gap" type="text" value={d2Club} placeholder="اسم ناديه في الدرجة التانية"
+                        aria-label="اسم ناديه في الدرجة التانية" onChange={(e) => setD2Club(e.target.value)} />
+                    <p className="fz-scout-label">ترشيحه لمين؟</p>
+                    <div className="fz-scout-clubs">
+                        {CLUBS.map((c) => <button type="button" key={c.id} className="fz-scout-club"
+                            aria-pressed={d2To === c.name && d2Abroad.trim() === ''}
+                            onClick={() => { setD2To(c.name); setD2Abroad(''); }}>
+                            <Crest club={c} />
+                            <span>{c.name}</span>
+                        </button>)}
+                    </div>
+                    <input className="fz-search fz-scout-gap" type="text" value={d2Abroad}
+                        placeholder="أو نادي احتراف بره مصر — اكتبه" aria-label="نادي الاحتراف بره مصر"
+                        onChange={(e) => { setD2Abroad(e.target.value); if (e.target.value.trim() !== '') setD2To(''); }} />
+                    <button type="button" className="fz-save fz-scout-next"
+                        disabled={d2Name.trim() === '' || d2Club.trim() === '' || (d2To === '' && d2Abroad.trim() === '')}
+                        onClick={saveDiv2}>احفظ الترشيح</button>
+                    <button type="button" className="fz-scout-link" onClick={() => setD2Pos('')}>إلغاء</button>
+                </div>
+                : null}
+            {statusEl}
+        </div>
+        : null;
+
     return <div className="fz-screen fz-scout">
         <div className="fz-screen-bar fz-scout-bar">
             <span className="fz-screen-title">اسكاوتنج</span>
@@ -1471,7 +1593,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         </div>
 
         {(() => {
-            const openSheet = stepOne || abroadClubStep || stepTwo || stepThree || topScreen || topExtrasBoard || extrasBoard || extraNewSheet || extraMenuSheet || rankSheet || playerSheet || nomsSheet || myClubSheet;
+            const openSheet = stepOne || abroadClubStep || stepTwo || stepThree || topScreen || topExtrasBoard || extrasBoard || extraNewSheet || extraMenuSheet || div2Board || rankSheet || playerSheet || nomsSheet || myClubSheet;
             if (openSheet) return openSheet;
             return <>
             <div className="fz-scout-pitchwrap">
@@ -1537,6 +1659,17 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </span>
                     <span className="fz-scout-go" aria-hidden="true">‹</span>
                 </button>
+                <button type="button" className="fz-scout-extras-btn fz-scout-div2-btn"
+                    onClick={() => { setSheet('div2'); setD2Pos(''); setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setStatus(''); }}>
+                    <span className="fz-scout-extras-ic" aria-hidden="true"><Kit empty /></span>
+                    <span className="fz-scout-extras-body">
+                        <span className="fz-scout-extras-title">ترشيح لاعب من الدرجة الثانية</span>
+                        <span className="fz-scout-extras-sub">
+                            {rankingDiv2.length === 0 ? 'رشّح لاعب من الدرجة التانية في مركزه' : `${rankingDiv2.length} لاعب مترشح`}
+                        </span>
+                    </span>
+                    <span className="fz-scout-go" aria-hidden="true">‹</span>
+                </button>
             </div>
             <div className="fz-topcards">
                 <button type="button" className="fz-topcard is-pl"
@@ -1571,40 +1704,9 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-topcard-go" aria-hidden="true">‹</span>
                 </button>
             </div>
-            <div className="fz-scout-options">
-                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('typed-league'))}>
-                    <span className="fz-scout-opt-n" aria-hidden="true">١</span>
-                    <span className="fz-scout-opt-body">
-                        <span className="fz-scout-opt-title">ترشيح لاعب من الدرجة التانية للدوري الممتاز</span>
-                        <span className="fz-scout-opt-sub">اكتب اسمه وناديه ومركزه، والترشيح يتحفظ في الدوري الممتاز.</span>
-                    </span>
-                    <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
-                </button>
-                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('squad-club'))}>
-                    <span className="fz-scout-opt-n" aria-hidden="true">٢</span>
-                    <span className="fz-scout-opt-body">
-                        <span className="fz-scout-opt-title">ترشيح لاعب من الدوري الممتاز لنادي</span>
-                        <span className="fz-scout-opt-sub">دوّر في لاعيبة الدوري، وبعدها تختار النادي.</span>
-                    </span>
-                    <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
-                </button>
-                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('typed-club'))}>
-                    <span className="fz-scout-opt-n" aria-hidden="true">٣</span>
-                    <span className="fz-scout-opt-body">
-                        <span className="fz-scout-opt-title">ترشيح لاعب من الدرجة التانية لنادي</span>
-                        <span className="fz-scout-opt-sub">اكتب اسمه وناديه ومركزه، وبعدها تختار النادي.</span>
-                    </span>
-                    <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
-                </button>
-                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('abroad'))}>
-                    <span className="fz-scout-opt-n" aria-hidden="true">٤</span>
-                    <span className="fz-scout-opt-body">
-                        <span className="fz-scout-opt-title">ترشيح لاعب للاحتراف خارجي</span>
-                        <span className="fz-scout-opt-sub">من الدوري كله، أو اكتب اسمه وناديه لو مش في التطبيق.</span>
-                    </span>
-                    <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
-                </button>
-            </div>
+            {/* الأربع خيارات المرقّمة (١–٤) اتشالوا من العرض (طلب أمير ٢٧ ديسمبر).
+                مسار ترشيح لاعب درجة تانية فضل شغال من «لاعيبة إضافية» → ضيف لاعب →
+                إضافة لاعب في الدرجة التانية → «رشّحه». المنطق والداتا زي ما هم. */}
             {/* شاشتا «أكتر اللاعبين المرشحين» و«ترشيحاتك» اتشالوا من الشاشة (طلب أمير ٢٧ ديسمبر).
                 الداتا والعدّادات والمنطق زي ما هم — الأكثر ترشيحًا بيعتمد عليهم. */}
             {statusEl}
