@@ -70,7 +70,9 @@ keeps its repo data and the build continues.
 - Player photos, Transfermarkt market values and FilGoal rosters are **not** pulled
   automatically yet. FilGoal's `/teams/<id>/players` page no longer renders a squad at all
   (checked in a headless Chromium: no table, no squad XHR), so Playwright there would not
-  help; `squads_365.py` covers the same need from the 365scores squads endpoint instead.
+  help, and the Firebase database that used to feed those lists answers "has been disabled by
+  a database owner". Treat FilGoal as a dead source: `squads_365.py` covers the same need from
+  the 365scores squads endpoint instead.
   `squads_365.py --check` compares its output with the pool's current positions
   (last run: 97.8% agreement, 680/695).
 - Deploy needs two GitHub Actions secrets: `NETLIFY_AUTH_TOKEN` (Netlify personal access
