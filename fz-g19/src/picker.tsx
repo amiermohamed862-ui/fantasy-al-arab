@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CLUB_RANK, Player, Pos, CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { ClubCrest, Kit, POS_LABEL, ShirtMark, millions, posText } from './pitchkit';
@@ -39,7 +39,6 @@ export function PickerSheet(p: Props) {
     const [team, setTeam] = useState<string>('all');
     const [draftQuery, setDraftQuery] = useState(p.query);
     const [visible, setVisible] = useState(STEP);
-    const sentinelRef = useRef<HTMLDivElement | null>(null);
 
     const clubOf = useMemo(() => {
         const m = new Map<string, string>();
@@ -92,14 +91,23 @@ export function PickerSheet(p: Props) {
 
     useEffect(() => { setVisible(STEP); }, [pos, team, sort, p.query]);
 
+    // تحميل تدريجي عند التمرير: مستمع تمرير هادي (طلب واحد لكل إطار) بدل مراقب تقاطع
+    // كان بيعيد الرسم في نص الدوسة على الصف فتضيع الضغطة على الموبايل.
     useEffect(() => {
-        const el = sentinelRef.current;
-        if (!el || visible >= rows.length) return;
-        const io = new IntersectionObserver((es) => {
-            if (es.some((e) => e.isIntersecting)) setVisible((v) => Math.min(v + STEP, rows.length));
-        }, { rootMargin: '320px' });
-        io.observe(el);
-        return () => io.disconnect();
+        if (visible >= rows.length) return;
+        let busy = false;
+        const onScroll = () => {
+            if (busy) return;
+            busy = true;
+            requestAnimationFrame(() => {
+                busy = false;
+                const doc = document.documentElement;
+                const near = window.innerHeight + window.scrollY >= doc.scrollHeight - 420;
+                if (near) setVisible((v) => Math.min(v + STEP, rows.length));
+            });
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
     }, [visible, rows.length]);
     const posName = pos === 'all' ? 'كل المراكز' : POS_LABEL[pos];
     const bench = p.target === 'bench';
@@ -237,8 +245,6 @@ export function PickerSheet(p: Props) {
                     <ul className="fz-pk-rows">{g.list.map((x) => row(x, counter++))}</ul>
                 </div>)}
             </div>}
-
-        <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />
 
         {visible < rows.length
             ? <button type="button" className="fz-pk-more" onClick={() => setVisible((v) => Math.min(v + STEP, rows.length))}>{`اعرض الباقي (${rows.length - visible} فاضلين)`}</button>

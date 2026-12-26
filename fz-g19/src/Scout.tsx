@@ -300,7 +300,11 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     // A slot only ever takes a player of its own position. No reassignment, no fallback line.
     const placeIn = (area: 'xi' | 'bench', index: number, id: string) => {
         const entry = byIdAll.get(id) || null;
-        if (!entry) return;
+        if (!entry) {
+            // مفيش سكوت: لو اللاعب مش في القايمة الحالية (اتشال أو اتدمج) بنقولها.
+            setStatus('اللاعب ده مش في القايمة الحالية — اختار لاعب تاني من البيكر.');
+            return;
+        }
         if (area === 'xi' && entry.pos !== XI_POS[index]) {
             setStatus(`ده مركزه ${POS_LABEL[entry.pos]}، مش ${POS_LABEL[XI_POS[index]]}.`);
             return;
