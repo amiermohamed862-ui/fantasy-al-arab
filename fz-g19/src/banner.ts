@@ -75,18 +75,26 @@ export async function bannerFor(a: MatchAlert): Promise<string> {
         if (imH) g.drawImage(imH, W - 138, H / 2 - 52, 104, 104);
         if (imA) g.drawImage(imA, 34, H / 2 - 52, 104, 104);
 
-        // النتيجة
-        const isGoal = a.kind === 'goal';
-        const big = isGoal ? (a.score || '') : (a.score || '');
+        // النتيجة: بنرسم الرقمين لوحدهم (يمين = البيت، شمال = الضيف) عشان مفيش لبس في اتجاه الأرقام.
+        const parts = (a.score || '').split(/[^0-9\u0660-\u0669]+/).filter((x) => x !== '');
+        const hs = parts[0] || '';
+        const as = parts[1] || '';
         g.fillStyle = '#ffffff';
         g.textAlign = 'center';
-        g.font = '800 84px Readex, "Noto Sans Arabic", sans-serif';
-        g.fillText(big, W / 2, H / 2 + 18);
+        g.font = '800 86px Readex, "Noto Sans Arabic", sans-serif';
+        g.fillText(hs, W / 2 + 78, H / 2 + 20);
+        g.fillText(as, W / 2 - 78, H / 2 + 20);
+        g.font = '700 54px Readex, "Noto Sans Arabic", sans-serif';
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        g.fillText('×', W / 2, H / 2 + 12);
 
-        // أسماء الناديين
-        g.font = '500 22px Readex, "Noto Sans Arabic", sans-serif';
-        g.fillStyle = 'rgba(255,255,255,0.86)';
-        g.fillText(`${home || ''} · ${away || ''}`, W / 2, H / 2 + 52);
+        // أسماء الناديين: البيت يمين، الضيف شمال
+        g.font = '600 22px Readex, "Noto Sans Arabic", sans-serif';
+        g.fillStyle = 'rgba(255,255,255,0.9)';
+        g.textAlign = 'right';
+        g.fillText(home || '', W - 26, H / 2 + 58);
+        g.textAlign = 'left';
+        g.fillText(away || '', 26, H / 2 + 58);
 
         // شارة الدقيقة
         if (a.kind === 'goal' && a.line) {
