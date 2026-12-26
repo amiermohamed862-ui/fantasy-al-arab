@@ -178,7 +178,7 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
                         points={pointMap}
                         drag onOpenPlayer={(id) => pickStarter(id)} onOpenSlot={() => {}} />
                     {benchPlayers.length > 0
-                        ? <Bench drag bench={benchPlayers} points={pointMap} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
+                        ? <Bench drag bench={benchPlayers} points={pointMap} captain={squadForRound.captain} vice={squadForRound.vice} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
                         : null}
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}

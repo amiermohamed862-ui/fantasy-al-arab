@@ -1464,8 +1464,8 @@ export function App() {
         if (missing.length > 0) parts.push(`${arDigits(missing.length)} لاعب مبقاش في الداتا`);
         setSquad({
             ...squad, ids: xi, bench,
-            captain: xi.indexOf(squad.captain) >= 0 ? squad.captain : '',
-            vice: xi.indexOf(squad.vice) >= 0 ? squad.vice : '',
+            captain: xi.concat(bench).indexOf(squad.captain) >= 0 ? squad.captain : '',
+            vice: xi.concat(bench).indexOf(squad.vice) >= 0 ? squad.vice : '',
         });
         setPosNote(`مراجعة المراكز: ${parts.join(' · ')}. اللي مركزه اتغير: ${changed.join('، ')}. راجع تشكيلتك.`);
     }, [saved.ready, squad, byId, setSquad]);
@@ -1583,12 +1583,9 @@ export function App() {
         setStatus(onBench ? `شلت ${p.name} من البدلاء.` : `شلت ${p.name} من الفريق.`);
     };
 
+    // الشارة مفتوحة لأي لاعب في التشكيلة، أساسي أو بديل.
     const toggleCaptain = (p: Player) => {
         if (!ready) return wait();
-        if (benchIds.indexOf(p.id) >= 0) {
-            setStatus('شارة الكابتن للأساسيين بس. حرّك اللاعب للأساسي الأول.');
-            return;
-        }
         if (squad.captain === p.id) {
             setSquad({ ...squad, captain: '' });
             setStatus(`شلت شارة الكابتن من ${p.name}.`);
@@ -1600,10 +1597,6 @@ export function App() {
 
     const toggleVice = (p: Player) => {
         if (!ready) return wait();
-        if (benchIds.indexOf(p.id) >= 0) {
-            setStatus('شارة نائب الكابتن للأساسيين بس. حرّك اللاعب للأساسي الأول.');
-            return;
-        }
         if (squad.vice === p.id) {
             setSquad({ ...squad, vice: '' });
             setStatus(`شلت ${p.name} من نائب الكابتن.`);
@@ -1634,8 +1627,9 @@ export function App() {
             ...squad,
             ids: squad.ids.filter((id) => id !== p.id),
             bench: [...benchIds, p.id],
-            captain: squad.captain === p.id ? '' : squad.captain,
-            vice: squad.vice === p.id ? '' : squad.vice,
+            // اللاعب لسه في التشكيلة، فالشارة تفضل معاه حتى لو بقى بديل.
+            captain: squad.captain,
+            vice: squad.vice,
         });
         setSheet(null);
         setStatus(`${p.name} نزل للبدلاء، وخانته في الأساسي فضيت.`);
@@ -1673,8 +1667,8 @@ export function App() {
             ...squad,
             ids: nextXI,
             bench: benchIds.filter((id) => id !== benchPlayer.id).concat(xiPlayer.id),
-            captain: squad.captain === xiPlayer.id ? '' : squad.captain,
-            vice: squad.vice === xiPlayer.id ? '' : squad.vice,
+            captain: squad.captain,
+            vice: squad.vice,
         });
         setSheet(null);
         setStatus(`${xiPlayer.name} نزل للبدلاء و${benchPlayer.name} طلع للأساسي. الميزانية زي ما هي.`);
@@ -1721,8 +1715,8 @@ export function App() {
             bench: nextBench,
             formation: next.id,
             planLocked: true,
-            captain: nextXI.indexOf(squad.captain) >= 0 ? squad.captain : '',
-            vice: nextXI.indexOf(squad.vice) >= 0 ? squad.vice : '',
+            captain: squad.captain,
+            vice: squad.vice,
         });
         setSheet(null);
         setStatus(`خطتك اتثبتت على ${next.id} طول الموسم. تغيير اللاعبين بعد كده انتقالات عادي.`);
@@ -1872,11 +1866,11 @@ export function App() {
             </p>
             <div className="fz-menu-actions">
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.captain === selectedPlayer.id}
-                    disabled={onBenchSel} onClick={() => toggleCaptain(selectedPlayer)}>
+                    onClick={() => toggleCaptain(selectedPlayer)}>
                     {squad.captain === selectedPlayer.id ? 'شيل الكابتن' : 'تعيين كابتن'}
                 </button>
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.vice === selectedPlayer.id}
-                    disabled={onBenchSel} onClick={() => toggleVice(selectedPlayer)}>
+                    onClick={() => toggleVice(selectedPlayer)}>
                     {squad.vice === selectedPlayer.id ? 'شيل نائب الكابتن' : 'تعيين نائب كابتن'}
                 </button>
                 <button type="button" className="fz-menu-btn fz-menu-btn-danger" onClick={() => {
@@ -1884,7 +1878,7 @@ export function App() {
                     setSheet(null);
                 }}>إزالته من التشكيلة</button>
             </div>
-            {onBenchSel ? <p className="fz-menu-hint">الكابتن والنائب من الأساسيين بس.</p> : null}
+            {onBenchSel ? <p className="fz-menu-hint">الشارة مفتوحة للكل. لو الكابتن على الدكة، ×٢ بتروح للنائب.</p> : null}
             {statusEl}
         </div>
         : null;

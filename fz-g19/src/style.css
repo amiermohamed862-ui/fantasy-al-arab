@@ -2218,6 +2218,23 @@ img {
     from { transform: scaleX(1); }
     to { transform: scaleX(0); }
 }
+.fz-bench-cap {
+    position: absolute;
+    inset-inline-end: -3px;
+    top: -3px;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--fz-lime);
+    color: #08090b;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.fz-bench-cap.is-vice { background: #22d3ee; }
 .fz-vmark {
     display: inline-grid;
     place-items: center;

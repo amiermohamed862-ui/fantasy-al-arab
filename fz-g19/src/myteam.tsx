@@ -102,7 +102,7 @@ export function MyTeam({ ids, captain, vice, bench, formation, byId, onSwap, onP
                     <Pitch picked={xi} need={need} captain={captain} vice={vice}
                         drag onOpenPlayer={pickStarter} onOpenSlot={emptySlot} />
                     {benchPlayers.length > 0
-                        ? <Bench drag bench={benchPlayers} onOpenPlayer={pickBench} onOpenSlot={emptySlot} />
+                        ? <Bench drag bench={benchPlayers} captain={captain} vice={vice} onOpenPlayer={pickBench} onOpenSlot={emptySlot} />
                         : null}
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}

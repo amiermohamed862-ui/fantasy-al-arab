@@ -253,10 +253,13 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     </div>;
 }
 
-export function Bench({ bench, points, onOpenPlayer, onOpenSlot, drag }: {
+export function Bench({ bench, points, captain, vice, onOpenPlayer, onOpenSlot, drag }: {
     bench: Player[];
     // نقاط الجولة على البدلاء: نفس مصدر نقاط الأساسيين، و«—» لما النقاط مش متاحة.
     points?: Record<string, number | null>;
+    // الشارة ممكن تكون على بديل، فبتظهر على كارت الدكة زي الأساسي.
+    captain?: string;
+    vice?: string;
     onOpenPlayer: (id: string) => void;
     onOpenSlot: () => void;
     drag?: boolean;
@@ -278,6 +281,8 @@ export function Bench({ bench, points, onOpenPlayer, onOpenSlot, drag }: {
                     {points && p.id in points
                         ? <span className="fz-bench-pts">{points[p.id] === null ? '—' : points[p.id]}</span>
                         : null}
+                    {captain === p.id ? <span className="fz-bench-cap">C</span> : null}
+                    {vice === p.id ? <span className="fz-bench-cap is-vice">V</span> : null}
                 </span>
                 <span className="fz-bench-name">{p.name}</span>
                 <span className="fz-bench-club">{p.clubName}</span>
