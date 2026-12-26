@@ -991,6 +991,7 @@ export function App() {
         setSquad({ ...squad, ids: xi, bench: bn, formation: plan.id, planLocked: false });
         setStatus(`الخطط بقت ١١ لاعب على الملعب و٤ على الدكة. فريقك اتقسّم: ${arDigits(xi.length)} أساسي و${arDigits(bn.length)} بدلاء — اختار خطتك للموسم.`);
     }, [squad, setSquad]);
+
     const [noms, setNoms] = useLocalState<Nomination[]>('fantasy-arab.scout.v1', []);
     const [myClub, setMyClub] = useLocalState<string>('fantasy-arab.myclub.v1', '');
     const [scoutLineup, setScoutLineup] = useLocalState<ScoutLineup>('fantasy-arab.scoutlineup.v1', EMPTY_LINEUP);
@@ -1184,6 +1185,53 @@ export function App() {
         PLAYERS.forEach((p) => map.set(p.id, p));
         return map;
     }, []);
+
+    // مراجعة المراكز (٢٦ ديسمبر): لو لاعب في فريقك بقى في مجموعة تانية والخطة مابقتش تستوعبه،
+    // بينزل للدكة لو فيه مكان، وإلا بيطلع من الفريق — وبنقول له بالاسم. الفريق مايضيعش في صمت.
+    const posRepair = useRef(false);
+    // رسالة مراجعة المراكز: بتفضل ظاهرة لحد ما يدوس «تم»، مش رسالة عابرة.
+    const [posNote, setPosNote] = useState<string | null>(null);
+    useEffect(() => {
+        if (posRepair.current || !saved.ready) return;
+        if (squad.ids.length === 0 && (squad.bench || []).length === 0) { posRepair.current = true; return; }
+        posRepair.current = true;
+        const plan = FORMATIONS.find((f) => f.id === squad.formation) || FORMATIONS[0];
+        const need = plan.need;
+        const counts: Record<Pos, number> = { GK: 0, DF: 0, MF: 0, FW: 0 };
+        const xi: string[] = [];
+        const overflow: string[] = [];
+        const missing: string[] = [];
+        squad.ids.forEach((id) => {
+            const p = byId.get(id);
+            if (!p) { missing.push(id); return; }
+            if (counts[p.pos] < need[p.pos] && xi.length < SQUAD_SIZE) { counts[p.pos] += 1; xi.push(id); }
+            else overflow.push(id);
+        });
+        const bench = (Array.isArray(squad.bench) ? squad.bench : []).filter((id) => Boolean(byId.get(id)));
+        const toBench: string[] = [];
+        const out: string[] = [];
+        overflow.forEach((id) => {
+            const p = byId.get(id) as Player;
+            if (bench.length < BENCH_SIZE && bench.indexOf(id) < 0) { bench.push(id); toBench.push(p.name); }
+            else out.push(p.name);
+        });
+        if (overflow.length === 0 && missing.length === 0) return;
+        const changed = overflow.map((id) => {
+            const p = byId.get(id) as Player;
+            const from = p.posChangedFrom ? POS_LABEL[p.posChangedFrom] : '';
+            return from ? `${p.name} (${from} ← ${POS_LABEL[p.pos]})` : p.name;
+        });
+        const parts: string[] = [];
+        if (toBench.length > 0) parts.push(`${toBench.join('، ')} نزل للدكة`);
+        if (out.length > 0) parts.push(`${out.join('، ')} خرج من الفريق`);
+        if (missing.length > 0) parts.push(`${arDigits(missing.length)} لاعب مبقاش في الداتا`);
+        setSquad({
+            ...squad, ids: xi, bench,
+            captain: xi.indexOf(squad.captain) >= 0 ? squad.captain : '',
+            vice: xi.indexOf(squad.vice) >= 0 ? squad.vice : '',
+        });
+        setPosNote(`مراجعة المراكز: ${parts.join(' · ')}. اللي مركزه اتغير: ${changed.join('، ')}. راجع تشكيلتك.`);
+    }, [saved.ready, squad, byId, setSquad]);
 
     // مركز كل لاعب لحساب النقاط: اللاعب اللي مركزه مش معروف بيتحسب «—».
     const posById = useMemo(() => {
@@ -1801,7 +1849,7 @@ export function App() {
                             <div className="fz-save-row">
                                 <button type="button" className="fz-save" onClick={save}>حفظ</button>
                             </div>
-                            {sheet ? null : statusEl}
+
                         </>
                         : <div className="fz-notready">
                             <p className="fz-notready-title">مفيش جولة ماضية لسه</p>
@@ -1919,6 +1967,13 @@ export function App() {
                 </div>
                 : null}
             </Suspense>
+            {sheetEl ? null : statusEl}
+            {posNote
+                ? <div className="fz-posnote" role="status">
+                    <p className="fz-posnote-text">{posNote}</p>
+                    <button type="button" className="fz-posnote-ok" onClick={() => setPosNote(null)}>تم</button>
+                </div>
+                : null}
             <TabBar tab={tab} onChange={(t) => { setTab(t); setSheet(null); }} />
         </div>
         {alertNow

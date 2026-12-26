@@ -50,6 +50,8 @@ export function PickerSheet(p: Props) {
     const rows = useMemo(() => {
         const q = p.query.trim().toLowerCase();
         const list = p.players
+            // اللي مركزه لسه مش مؤكد مايظهرش في البيكر خالص (قرار مراجعة المراكز).
+            .filter((x) => x.posSelectable !== false)
             .filter((x) => (pos === 'all' ? true : x.pos === pos))
             .filter((x) => (team === 'all' ? true : x.club === team))
             .filter((x) => (q === '' ? true : x.name.toLowerCase().indexOf(q) >= 0 || x.clubName.toLowerCase().indexOf(q) >= 0));

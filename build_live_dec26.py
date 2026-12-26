@@ -159,6 +159,10 @@ OLD_PRICE = {p['pid']: p['price'] for p in old_live['egyptPlayers']}
 _oldm = load('merged-egypt-1c4c8c6b.json')
 OLD_MERGED_PRICE = {p['pid']: p.get('price') for p in _oldm['players']}
 NEW_MERGED_PRICE = {p['pid']: p.get('price') for p in load('merged-egypt-01319bc7.json')['players']}
+
+# مراجعة مراكز اللاعبين (٢٦ ديسمبر): لكل لاعب مجموعة المركز النهائية (GK/DF/MF/FWD)،
+# واللي اتغير عن تصنيف 365، واللي لسه مش متأكد منه (ماينزلش في البول).
+POS_REVIEW = load('positions-egypt.json') if os.path.exists('positions-egypt.json') else {}
 MOVED = {pid for pid, v in NEW_MERGED_PRICE.items()
          if v is not None and OLD_MERGED_PRICE.get(pid) is not None and v != OLD_MERGED_PRICE[pid]}
 
@@ -231,6 +235,13 @@ for p in merged['players']:
         continue
     seen.add(pid)
     pos = bucket(p)
+    # المراجعة هي الحكم: مجموعتها بتحل مكان تصنيف 365 (الأجنحة والوسط المهاجم = وسط).
+    rev = POS_REVIEW.get(pid) or {}
+    # المراجعة مدمجة جوه ملف اللاعبين نفسه (positionGroup)؛ الخريطة القديمة احتياطي بس.
+    # المجموعات بالإنجليزي (MID/FWD) والتطبيق بيشتغل بـMF/FW.
+    group = p.get('positionGroup') or rev.get('g')
+    if group is not None:
+        pos = {'GK': 'GK', 'DEF': 'DF', 'MID': 'MF', 'FWD': 'FW'}.get(group)
     club = club_by_id[cid]
     rows.append({
         'pid': pid, 'id': pid,
@@ -238,6 +249,9 @@ for p in merged['players']:
         'nameEn': p.get('nameTm') or p.get('name') or '',
         'pos': pos or 'MF',
         'posUnknown': pos is None,
+        'posSelectable': (p.get('positionSelectable') if p.get('positionSelectable') is not None else rev.get('s', True)) is not False,
+        'posChangedFrom': {'GK': 'GK', 'DF': 'DF', 'MID': 'MF', 'FWD': 'FW'}.get(p.get('positionChangedFrom') or rev.get('f') or ''),
+        'posConfidence': p.get('positionConfidence') or rev.get('c'),
         'club': club['appId'], 'clubName': club['name'],
         'price': (p.get('price') if p.get('price') is not None else OLD_PRICE.get(pid)),
         'num': p.get('number') or p.get('jersey'),

@@ -5,6 +5,8 @@ const LIVE: any = (window as any).__LIVE__ || { leagues: [], egyptPlayers: [], g
 export type Pos = 'GK' | 'DF' | 'MF' | 'FW';
 export type Club = { id: string; name: string; tier: number };
 export type Player = { id: string; name: string; pos: Pos; club: string; clubName: string; price: number; num?: number; pid?: string; posUnknown?: boolean;
+    // مراجعة المراكز: مجموعة المركز النهائية (GK/DF/MF/FW)، وهل ينفع يختار، وإيه اللي كان قبل كده.
+    posSelectable?: boolean; posChangedFrom?: Pos | null; posConfidence?: string | null;
     goals?: number | null; assists?: number | null; rating?: number | null; mv?: number | null };
 
 
@@ -43,6 +45,9 @@ export const PLAYERS: Player[] = LIVE.egyptPlayers.map((p) => ({
     num: p.num ?? undefined,
     pid: (p as { pid?: string }).pid,
     posUnknown: (p as { posUnknown?: boolean }).posUnknown === true,
+    posSelectable: (p as { posSelectable?: boolean }).posSelectable !== false,
+    posChangedFrom: ((p as { posChangedFrom?: string | null }).posChangedFrom || null) as Pos | null,
+    posConfidence: (p as { posConfidence?: string | null }).posConfidence ?? null,
     goals: (p as { goals?: number | null }).goals ?? null,
     assists: (p as { assists?: number | null }).assists ?? null,
     rating: (p as { rating?: number | null }).rating ?? null,
