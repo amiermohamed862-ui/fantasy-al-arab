@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CLUB_RANK, Player, Pos, CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { ClubCrest, Kit, POS_LABEL, ShirtMark, millions, posText } from './pitchkit';
@@ -122,14 +122,36 @@ export function PickerSheet(p: Props) {
         })).filter((g) => g.list.length > 0);
     }, [shown, rows, pos]);
 
+    const downRef = useRef<{ id: string; x: number; y: number } | null>(null);
+    const firedRef = useRef(0);
+    const activate = (x: Player) => {
+        const now = Date.now();
+        if (now - firedRef.current < 700) return;   // pointerup وبعده click لنفس الدوسة
+        firedRef.current = now;
+        p.onAdd(x);
+    };
+
     const row = (x: Player, i: number) => {
         const club = CLUB_COLOR[x.club] || '#585254';
         const added = p.inSquad(x.id);
         const pt = p.points ? p.points.get(x.id) : undefined;
+        // الاختيار بيحصل على pointerup كمان مش على click بس: على الموبايل الكليك ممكن يتلغى
+        // (تمرير بسيط أو إعادة رسم)، فالصف كان بيبان كأنه مش بيستجيب. الحركة أكتر من ١٠ بكسل
+        // معناها إنه بيمرّر مش بيدوس. والـclick اللي بعدها مابيكررش الاختيار.
         return <li key={x.id}>
             <button type="button" className={added ? 'fz-pk-row is-added' : 'fz-pk-row'} data-pid={x.id}
                 style={{ '--club': club } as React.CSSProperties}
-                disabled={added} onClick={() => p.onAdd(x)}
+                disabled={added}
+                onPointerDown={(e) => { downRef.current = { id: x.id, x: e.clientX, y: e.clientY }; }}
+                onPointerUp={(e) => {
+                    const d = downRef.current;
+                    downRef.current = null;
+                    if (!d || d.id !== x.id) return;
+                    if (Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
+                    activate(x);
+                }}
+                onPointerCancel={() => { downRef.current = null; }}
+                onClick={() => activate(x)}
                 aria-label={added ? `${x.name} — في فريقك` : `أضف ${x.name} للفريق`}>
                 <span className="fz-pk-rank">{i + 1}</span>
                 <span className="fz-pk-kit">
