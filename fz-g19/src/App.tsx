@@ -1120,6 +1120,8 @@ export function App() {
         const down = (e: PointerEvent) => {
             const t = (e.target as HTMLElement | null)?.closest(SEL) as HTMLElement | null;
             if (!t) { setPeek(null); return; }
+            // فريقي: مفيش صورة خالص — الإيماءة الوحيدة على التيشيرت هي التحريك.
+            if (t.closest('.fz-mine')) { setPeek(null); return; }
             const id = t.getAttribute('data-pid');
             if (!id) { setPeek(null); return; }
             if (e.pointerType === 'mouse' && e.button !== 0) return;

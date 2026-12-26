@@ -108,7 +108,7 @@ export function MyTeam({ ids, captain, vice, bench, formation, byId, onSwap, onP
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}
                     </span>
-                    <p className="fz-team-hint">للتبديل: امسك تيشيرت اللاعب واسحب لحد ما يبقى فوق اللاعب التاني، وسيب — لازم نفس المركز. الضغطة المطوّلة على اللاعب بتطلّع صورته.</p>
+                    <p className="fz-team-hint">للتبديل: امسك تيشيرت اللاعب واسحب لحد ما يبقى فوق اللاعب التاني، وسيب — لازم نفس المركز.</p>
                     {swapMsg ? <p className="fz-team-swap-msg">{swapMsg}</p> : null}
                     <button type="button" className={saveOk ? 'fz-team-save is-ok' : 'fz-team-save'} onClick={saveTeam}>
                         {saveOk ? 'اتحفظت ✓' : 'حفظ التشكيلة'}
