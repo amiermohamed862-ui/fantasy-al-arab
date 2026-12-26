@@ -1,10 +1,11 @@
-// service worker: بيدي فتحة تانية فورية من الكاش، وبيحدّث الداتا من الشبكة كل مرة.
-// الأصول اللي اسمها فيه بصمة (main.HASH.js / chunk.HASH.js) عمرها ما بتتغير، فبتتخزن للأبد.
-// index.html والداتا من الشبكة الأول عشان التحديث اليومي يوصل، والكاش بديل لو النت وقع.
-const V = 'faa-v1';
+// service worker بسيط ومتحفظ: مش بيتدخل في تحميل الصفحة نفسها خالص.
+// اللي بيعمله: الأصول اللي اسمها فيه بصمة (main.HASH.js / chunk.HASH.js / صور / فونت)
+// بتتخزن من أول مرة، فالفتحة التانية بتجيبها من الكاش على طول. الداتا من الشبكة الأول
+// والكاش بديل لو النت وقع. الصفحة (index.html) مالهاش علاقة بالـworker: المتصفح بيجيبها
+// من الشبكة زي أي موقع عادي، عشان أي تحديث جديد يوصل من غير ما حد يعمل حاجة.
+const V = 'faa-v2';
 const ASSETS = V + '-assets';
 const DATA = V + '-data';
-const SHELL = V + '-shell';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 
@@ -22,54 +23,42 @@ const isImmutable = (p) => /^\/(main|chunk|asset)\.[A-Za-z0-9]+\.(js|css)$/.test
 self.addEventListener('fetch', (event) => {
     const req = event.request;
     if (req.method !== 'GET') return;
-    const url = new URL(req.url);
+    let url;
+    try { url = new URL(req.url); } catch (e) { return; }
     if (url.origin !== self.location.origin) return;
+    if (req.mode === 'navigate') return;          // الصفحة نفسها: المتصفح بيتصرف لوحده
+    if (req.destination === 'document') return;
 
-    if (req.mode === 'navigate') {
-        event.respondWith((async () => {
-            try {
-                const fresh = await fetch(req);
-                if (fresh && fresh.ok) {
-                    const c = await caches.open(SHELL);
-                    c.put('/', fresh.clone());
-                }
-                return fresh;
-            } catch (e) {
-                const hit = await caches.match('/');
-                return hit || Response.error();
-            }
-        })());
-        return;
-    }
+    const safe = (p) => p.catch(() => new Response('', { status: 504, statusText: 'offline' }));
 
     if (url.pathname.indexOf('/data/') === 0) {
-        event.respondWith((async () => {
+        event.respondWith(safe((async () => {
             try {
-                const fresh = await fetch(req);
+                const fresh = await fetch(url.href, { credentials: 'same-origin' });
                 if (fresh && fresh.ok) {
                     const c = await caches.open(DATA);
-                    c.put(req, fresh.clone());
+                    c.put(url.href, fresh.clone());
                 }
                 return fresh;
             } catch (e) {
-                const hit = await caches.match(req);
+                const hit = await caches.match(url.href);
                 if (hit) return hit;
                 throw e;
             }
-        })());
+        })()));
         return;
     }
 
     if (isImmutable(url.pathname)) {
-        event.respondWith((async () => {
-            const hit = await caches.match(req);
+        event.respondWith(safe((async () => {
+            const hit = await caches.match(url.href);
             if (hit) return hit;
-            const fresh = await fetch(req);
+            const fresh = await fetch(url.href, { credentials: 'same-origin' });
             if (fresh && fresh.ok) {
                 const c = await caches.open(ASSETS);
-                c.put(req, fresh.clone());
+                c.put(url.href, fresh.clone());
             }
             return fresh;
-        })());
+        })()));
     }
 });
