@@ -131,7 +131,7 @@ def arabize(rows):
 
 
 OLD_EXPORT = 'export-egypt-a6253cda.json'
-MERGED = {'egypt': 'merged-egypt-815baa10.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
+MERGED = {'egypt': 'merged-egypt-05947207.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
 DATA = {'egypt': 'data-egypt-786a4e4f.json', 'saudi': 'data-saudi-20ef56e8.json', 'morocco': 'data-morocco-0c44a518.json'}
 LIVE_PATH = 'fz-g19/src/liveData.json'
 AGES_PATH = 'fz-g19/src/ages.json'
@@ -246,7 +246,7 @@ for p in merged['players']:
     club = club_by_id[cid]
     rows.append({
         'pid': pid, 'id': pid,
-        'name': AR_NAME.get(pid) or AR_EXTRA.get(p.get('nameTm') or p.get('name') or '') or p.get('nameTm') or p.get('name') or '',
+        'name': AR_EXTRA.get(p.get('nameTm') or p.get('name') or '') or AR_NAME.get(pid) or p.get('nameTm') or p.get('name') or '',
         'nameEn': p.get('nameTm') or p.get('name') or '',
         'pos': pos or 'MF',
         'posUnknown': pos is None,
