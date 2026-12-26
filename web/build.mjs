@@ -25,6 +25,10 @@ await build({
     sourcemap: false,
     format: 'iife',
     target: ['es2019'],
+    // المصدر مكتوب بـJSX الجديد (automatic runtime) زي بيلد الاستضافة؛ من غير السطرين دول
+    // esbuild بيولّد React.createElement وملفات كتير مش مستوردة React فالشاشة بتقع.
+    jsx: 'automatic',
+    jsxImportSource: 'react',
     outfile: path.join(dist, 'main.js'),
     loader: { '.png': 'file', '.webp': 'file', '.jpg': 'file', '.svg': 'file', '.woff2': 'file' },
     alias: { '@instinct/files': path.join(root, 'web/instinct-files-shim.tsx') },
