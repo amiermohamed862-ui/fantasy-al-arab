@@ -1571,7 +1571,6 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-topcard-go" aria-hidden="true">‹</span>
                 </button>
             </div>
-            </button>
             <div className="fz-scout-options">
                 <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('typed-league'))}>
                     <span className="fz-scout-opt-n" aria-hidden="true">١</span>
