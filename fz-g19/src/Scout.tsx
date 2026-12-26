@@ -68,6 +68,11 @@ export const TOP_CLUBS: Club[] = (() => {
 })();
 const REST_CLUBS = CLUBS.filter((c) => c.tier !== 1);
 
+// أهداف الترشيح اللي مش نادي واحد بعينه: الدوري كله، أو الاحتراف بره مصر.
+// (كانوا مستخدمين في الشاشة من غير تعريف، فخطوة «ترشحه لمين؟» كانت بتقع.)
+export const LEAGUE_TARGET = 'الدوري الممتاز';
+export const ABROAD_TARGET = 'الاحتراف الخارجي';
+
 // Scouting candidates are players from outside the big three: nominations are for players who are not already at the top.
 export const SCOUT_OUT_CLUBS = BIG_THREE.slice();
 const SCOUT_OUT_NAMES = CLUBS.filter((c) => SCOUT_OUT_CLUBS.indexOf(c.id) >= 0).map((c) => c.name);
