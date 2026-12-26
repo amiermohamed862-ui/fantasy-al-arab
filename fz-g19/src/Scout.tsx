@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { DataStamp } from './stamp';
-import { CLUBS, PLAYERS, Club, Player, Pos } from './data';
+import { CLUBS, GAMEWEEKS, PLAYERS, Club, Player, Pos } from './data';
+import { PickerSheet } from './picker';
+import { currentGameweek } from './gameweek';
+import { roundPointsByPlayer } from './statsfeed';
+import type { PPos } from './pointcalc';
 import { CLUB_CREST } from './crests';
 import { CLUB_COLOR } from './clubColors';
 import { ageLabel, ageOf } from './ages';
@@ -329,6 +333,42 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         setView({ kind: 'any', step: 3, draft });
     };
 
+    // اختيار لاعب من بيكر اسكاوتنج مابيحطش اللاعب في الخانة على طول: بيفتح خطوة «ترشحه لمين؟»،
+    // وبعد ما يترشح ينزل الخانة. مفيش لاعب في التشكيلة من غير ترشيح.
+    const [pendingPlace, setPendingPlace] = useState<{ area: 'xi' | 'bench'; index: number; id: string } | null>(null);
+    const startSlotNominate = (pl: Player) => {
+        if (!slot) return;
+        if (slot.area === 'xi' && slotPos && pl.pos !== slotPos) {
+            setStatus(`${pl.name} مركزه ${POS_LABEL[pl.pos]}، والخانة ${POS_LABEL[slotPos]}.`);
+            return;
+        }
+        setPendingPlace({ area: slot.area, index: slot.index, id: pl.id });
+        openNominate({ name: pl.name, from: pl.clubName, playerId: pl.id, pos: pl.pos, typed: pl.id.indexOf('x-') === 0 });
+    };
+
+    // نقاط الجولة للبيكر: نفس اللي بتعرضه خانات انتقالات.
+    const scoutRound = useMemo(() => {
+        const gw = currentGameweek(GAMEWEEKS, Date.now());
+        return gw ? gw.round : 1;
+    }, []);
+    const scoutPoints = useMemo(() => {
+        const map = new Map<string, { value: number | null; reason: string }>();
+        const gw = GAMEWEEKS.find((g) => g.round === scoutRound);
+        const finished = Boolean(gw && gw.total > 0 && gw.done >= gw.total);
+        const res = roundPointsByPlayer('egypt', scoutRound, PLAYERS.map((pl) => ({ id: pl.id, pos: (pl.posUnknown ? 'UNK' : pl.pos) as PPos })), finished);
+        res.forEach((v, k) => map.set(k, v));
+        return map;
+    }, [scoutRound]);
+    // نفس مجموعة انتقالات: لاعيبة الدوري المتاحين + اللي ضافهم بنفسه.
+    const poolPlayers = useMemo(() => {
+        const base = PLAYERS.filter((pl) => !pl.posUnknown && !outOfScout(pl.club, pl.clubName));
+        const ex = extras.map((e) => ({
+            id: e.id, name: e.name, pos: e.pos, club: e.clubId || '', clubName: e.club,
+            price: 0, num: undefined,
+        } as Player));
+        return base.concat(ex);
+    }, [extras]);
+
     type Tally = { key: string; name: string; club: string; clubId: string; playerId?: string; league: number; top: number; other: number; abroad: number; total: number; noms: Nomination[] };
     const tallies = useMemo(() => {
         const rows = new Map<string, Tally>();
@@ -486,6 +526,11 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         if (alreadyNominated(draft, to, named || undefined)) {
             const t = named || to;
             const phrase = t.indexOf('ال') === 0 ? `لل${t.slice(2)}` : `لـ${t}`;
+            // already nominated: the player still goes into the slot he was picked for.
+            if (pendingPlace) {
+                placeIn(pendingPlace.area, pendingPlace.index, pendingPlace.id);
+                setPendingPlace(null);
+            }
             // The flow closes so the refusal is visible on the board, not hidden behind the sheet.
             setStatus(`رشّحته ${phrase} خلاص.`);
             close();
@@ -497,6 +542,11 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             target: named || undefined,
         };
         setNoms([entry, ...noms]);
+        if (pendingPlace) {
+            placeIn(pendingPlace.area, pendingPlace.index, pendingPlace.id);
+            setPendingPlace(null);
+            setSlot(null);
+        }
         const club = CLUBS.find((c) => c.name === to);
         if (club) setMyClub(club.id);
         setStatus(to === ABROAD_TARGET
@@ -890,7 +940,19 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                 : <div className="fz-scout-cards">
                     {shownNoms.map((n) => <NomCard key={n.id} nom={n}
                         onNote={(id, note) => setNoms(noms.map((x) => (x.id === id ? { ...x, note } : x)))}
-                        onRemove={(id) => setNoms(noms.filter((x) => x.id !== id))} />)}
+                        onRemove={(id) => {
+                            const gone = noms.find((x) => x.id === id);
+                            const rest = noms.filter((x) => x.id !== id);
+                            setNoms(rest);
+                            if (!gone || !gone.playerId) return;
+                            const still = rest.some((n) => n.playerId === gone.playerId);
+                            if (still || !inLineup(gone.playerId)) return;
+                            setLineup({
+                                xi: xi.map((x) => (x === gone.playerId ? null : x)),
+                                bench: benchIds.map((x) => (x === gone.playerId ? null : x)),
+                            });
+                            setStatus(`${gone.player} خرج من التشكيلة، لأن مبقاش له ترشيح. رشّحه تاني عشان يرجع.`);
+                        }} />)}
                 </div>}
             <p className="fz-scout-quiet">الترشيحات محفوظة على الجهاز ده، وبتفضل موجودة لما تقفل التطبيق وتفتحه تاني.</p>
         </div>
@@ -995,30 +1057,23 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     })()}
                 </>
                 : <>
-                    <input className="fz-search" type="text" value={slotQuery} placeholder="ابحث باسم اللاعب"
-                        aria-label="ابحث باسم اللاعب" onChange={(e) => { setSlotQuery(e.target.value); setSlotLimit(PAGE); }} />
-                    {slotCandidates.length === 0
-                        ? <p className="fz-scout-quiet">مفيش لاعب هنا. ضيفه من «لاعيبة إضافية».</p>
-                        : <ul className="fz-list fz-scout-list">
-                            {slotCandidates.slice(0, slotLimit).map((c) => <li key={c.id}>
-                                <button type="button" className="fz-scout-pick" onClick={() => {
-                                    placeIn(slot.area, slot.index, c.id);
-                                    setSlot(null); setSlotQuery('');
-                                    setStatus(`${c.name} بقى في التشكيل.`);
-                                }}>
-                                    <span className="fz-club-bar" aria-hidden="true" style={{ background: CLUB_COLOR[c.clubId || ''] || '#585254' }} />
-                                    <span className="fz-player-main">
-                                        <span className="fz-player-name">{c.name}</span>
-                                        <span className="fz-player-meta">{c.clubName} · {posText(c.pos)}</span>
-                                    </span>
-                                    {c.extra ? <span className="fz-scout-xbadge">إضافي</span> : null}
-                                    <span className="fz-scout-go" aria-hidden="true">‹</span>
-                                </button>
-                            </li>)}
-                        </ul>}
-                    {slotCandidates.length > slotLimit
-                        ? <button type="button" className="fz-more" onClick={() => setSlotLimit(slotLimit + PAGE)}>اعرض {PAGE} لاعب كمان</button>
-                        : null}
+                    {/* نفس بيكر انتقالات بالحرف. اللاعب ماينزلش الخانة غير بعد ما يترشح لنادي. */}
+                    <PickerSheet
+                        pos={slotPos || 'all'}
+                        target={slot.area === 'xi' ? 'xi' : 'bench'}
+                        players={poolPlayers}
+                        inSquad={inLineup}
+                        onAdd={startSlotNominate}
+                        onScout={() => undefined}
+                        onClose={() => { setSlot(null); setSlotQuery(''); }}
+                        onPosChange={() => undefined}
+                        query={slotQuery}
+                        onQuery={(q) => { setSlotQuery(q); setSlotLimit(PAGE); }}
+                        limit={slotLimit}
+                        onMore={() => setSlotLimit(slotLimit + PAGE)}
+                        points={scoutPoints}
+                        pointsRound={scoutRound}
+                    />
                     <button type="button" className="fz-scout-link" onClick={() => { setSlot(null); setSlotQuery(''); setSheet('extras'); }}>
                         اللاعب مش في القايمة؟ ضيفه في لاعيبة إضافية
                     </button>
