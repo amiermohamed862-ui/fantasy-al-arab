@@ -1889,10 +1889,6 @@ export function App() {
                         ? <>
                             <Pitch picked={[...picked, ...bench]} need={SQUAD_NEED} captain={squad.captain} vice={squad.vice}
                                 pad={PAD_XV} variant="xv" showClub benchIds={benchIds}
-                                canMove={(p) => benchIds.indexOf(p.id) >= 0
-                                    ? (roomInPos(p.pos) ? 'up' : null)
-                                    : (benchIds.length < BENCH_SIZE ? 'down' : null)}
-                                onMove={(p) => (benchIds.indexOf(p.id) >= 0 ? moveToXI(p) : moveToBench(p))}
                                 onOpenPlayer={(id) => setSheet({ kind: 'player', id })}
                                 onOpenSlot={(pos) => openPicker(pos)} />
                             {sheetEl}

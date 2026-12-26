@@ -137,11 +137,10 @@ export function Dots() {
 }
 
 // نقاط اللاعب في الجولة بتتحط على القميص لما تتبعت، والملعب نفسه ما بيتغيرش من غيرها.
-export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen, moveDir, onMove }: {
+export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen }: {
     player: Player; captain: boolean; vice: boolean; points?: number | null; club?: boolean; bench?: boolean; onOpen: () => void;
-    moveDir?: 'up' | 'down' | null; onMove?: () => void;
 }) {
-    const card = <button type="button" className={bench ? 'fz-slot is-bench' : 'fz-slot'} data-pid={player.id} onClick={onOpen}
+    return <button type="button" className={bench ? 'fz-slot is-bench' : 'fz-slot'} data-pid={player.id} onClick={onOpen}
         aria-label={`${player.name}، ${player.clubName}، ${millions(player.price)}. افتح قائمة اللاعب`}>
         <span className="fz-price-row">
             <span className="fz-price">{millions(player.price)}</span>
@@ -157,19 +156,6 @@ export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen,
         <span className="fz-name">{player.name}</span>
         {club ? <span className="fz-club">{player.clubName}</span> : null}
     </button>;
-    // سهم صغير بينقل اللاعب بين الأساسي والبدلاء من غير ما يفتح القائمة.
-    // بيظهر بس لما النقلة متاحة فعلاً (فيه مكان في الوجهة).
-    if (!moveDir || !onMove) return card;
-    return <div className="fz-slot-cell">
-        {card}
-        <button type="button" className="fz-slot-move" onClick={onMove}
-            aria-label={moveDir === 'up' ? `حرّك ${player.name} للأساسي` : `حرّك ${player.name} للبدلاء`}>
-            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="none"
-                stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                {moveDir === 'up' ? <path d="M6 9.5V2.8M2.9 5.9 6 2.7l3.1 3.2" /> : <path d="M6 2.5v6.7M2.9 6.1 6 9.3l3.1-3.2" />}
-            </svg>
-        </button>
-    </div>;
 }
 
 export function EmptySlot({ pos, onOpen }: { pos: Pos; onOpen: () => void }) {
@@ -216,7 +202,7 @@ export function PitchChrome() {
     </>;
 }
 
-export function Pitch({ picked, need, captain, vice, points, pad, variant, showClub, benchIds, onOpenPlayer, onOpenSlot, canMove, onMove }: {
+export function Pitch({ picked, need, captain, vice, points, pad, variant, showClub, benchIds, onOpenPlayer, onOpenSlot }: {
     picked: Player[];
     need: Record<Pos, number>;
     captain: string;
@@ -228,8 +214,6 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     benchIds?: string[];
     onOpenPlayer: (id: string) => void;
     onOpenSlot: (pos: Pos) => void;
-    canMove?: (p: Player) => 'up' | 'down' | null;
-    onMove?: (p: Player) => void;
 }) {
     const pads = pad || ROW_PAD;
     return <div className={variant === 'xv' ? 'fz-pitch fz-pitch-xv' : 'fz-pitch'}>
@@ -254,8 +238,6 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
                             points={points ? points[p.id] : undefined}
                             club={showClub}
                             bench={benchIds ? benchIds.indexOf(p.id) >= 0 : false}
-                            moveDir={canMove ? canMove(p) : null}
-                            onMove={onMove ? () => onMove(p) : undefined}
                             onOpen={() => onOpenPlayer(p.id)} />)}
                         {Array.from({ length: empty }).map((_, i) => <EmptySlot key={`e-${pos}-${i}`}
                             pos={pos} onOpen={() => onOpenSlot(pos)} />)}
