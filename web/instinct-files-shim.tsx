@@ -13,7 +13,9 @@ export function useLocalState<T>(key: string, initial: T) {
             return initial;
         }
     });
-    const [saved, setSaved] = useState(true);
+    // العنصر التالت اللي التطبيق بيستناه: { ready, message } — مش بوليان.
+    // ready=true من أول لحظة لأن القراءة بتتم بشكل متزامن فوق، وmessage بيظهر لو التخزين اتمنع.
+    const [state, setState] = useState<{ ready: boolean; message?: string }>({ ready: true });
     const first = useRef(true);
     useEffect(() => {
         if (first.current) {
@@ -22,13 +24,13 @@ export function useLocalState<T>(key: string, initial: T) {
         }
         try {
             window.localStorage.setItem(key, JSON.stringify(value));
-            setSaved(true);
+            setState({ ready: true });
         } catch {
-            setSaved(false);
+            setState({ ready: true, message: 'Not saved. Changes last only while this page is open.' });
         }
     }, [key, value]);
     const set = useCallback((next: T | ((prev: T) => T)) => setValue(next as T), []);
-    return [value, set, saved] as const;
+    return [value, set, state] as const;
 }
 
 export function FileRouter({ children }: { children?: React.ReactNode }) {
