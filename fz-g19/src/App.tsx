@@ -18,6 +18,7 @@ import { fetchDay, fetchFacts, FeedGame, MatchFacts, todayCairo } from './livefe
 import { gradePick, Grade, Verdict, VERDICT_MARK, playerById } from './grade';
 import { playLeagueIntro, preloadLeagueIntro, stopLeagueIntro } from './sound';
 import { askNotificationPermission, notificationPermission, notificationsSupported, notifyMatchAlert } from './notify';
+import { startLabelFitter } from './fitText';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
@@ -1352,6 +1353,9 @@ export function App() {
         })();
         return () => { cancelled = true; };
     }, [picksSaved.ready, gradesState.ready]);
+
+    // اسم النادي تحت اللاعب: سطر واحد كامل من غير «…» ومن غير تداخل مع الاسم.
+    useEffect(() => startLabelFitter(), []);
 
     // الضغط على إشعار النظام بيفتح التطبيق على الشاشة الصح (رسالة من الـservice worker).
     useEffect(() => {

@@ -281,8 +281,9 @@ body { background: #08090b; }
     font-size: 9.5px;
     font-weight: 700;
     line-height: 1.12;
-    white-space: normal;
-    overflow-wrap: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
     line-height: 1.15;
     text-align: center;
     color: #ffffff;
@@ -306,7 +307,7 @@ body { background: #08090b; }
     color: rgba(248, 252, 255, 0.94);
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
@@ -336,7 +337,7 @@ body { background: #08090b; }
 .fz-bench-kit { position: relative; display: block; width: 32px; height: 32px; }
 .fz-bench-kit .fz-kit-num { font-size: 9px; top: 40%; }
 .fz-bench-name { max-width: 100%; font-size: 7.5px; font-weight: 600; line-height: 1.1; color: rgba(248, 252, 255, 0.94); white-space: normal; overflow-wrap: break-word; }
-.fz-bench-club { max-width: 100%; font-size: 8px; color: #9aa3b0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-bench-club { max-width: 100%; font-size: 8px; color: #9aa3b0; overflow: hidden; text-overflow: clip; white-space: nowrap; }
 .fz-bench-price { font-size: 9px; font-weight: 700; color: var(--fz-lime); }
 
 /* save */

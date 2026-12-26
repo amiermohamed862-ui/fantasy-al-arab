@@ -79,6 +79,10 @@ const SCOUT_OUT_NAMES = CLUBS.filter((c) => SCOUT_OUT_CLUBS.indexOf(c.id) >= 0).
 // أندية القمة رجعت للقوايم (طلب أمير ٢٦ ديسمبر): لاعيبة الأهلي والزمالك وبيراميدز
 // بيظهروا ويتختاروا عادي — اللي بيتغير هو أهداف الترشيح بتاعتهم، مش ظهورهم.
 const outOfScout = () => false;
+// «الأكثر ترشيحًا» بتعرض لاعيبة الدوري الممتاز بس (طلب أمير ٢٧ ديسمبر):
+// أي لاعب من الدرجة التانية أو من بره الدوري مايظهرش في الشاشة دي خالص، حتى لو مترشح.
+const inPremierLeague = (clubId?: string, clubName?: string) =>
+    (!!clubId && CLUBS.some((c) => c.id === clubId)) || (!!clubName && CLUBS.some((c) => c.name === clubName));
 // هل اللاعب من التلاتة؟ دول مالهمش غير الترشيح للاحتراف الخارجي.
 const isBigThree = (clubId?: string, clubName?: string) =>
     SCOUT_OUT_CLUBS.indexOf(clubId || '') >= 0 || SCOUT_OUT_NAMES.indexOf(clubName || '') >= 0;
@@ -434,7 +438,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             row.noms.push(n);
         });
         return [...rows.values()]
-            .filter((r) => !outOfScout(r.clubId, r.club))
+            .filter((r) => !outOfScout(r.clubId, r.club) && inPremierLeague(r.clubId, r.club))
             .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'ar'));
     }, [noms]);
 
@@ -455,7 +459,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             if (n.date > row.last) row.last = n.date;
         });
         return [...rows.values()]
-            .filter((r) => !outOfScout(r.clubId, r.club))
+            .filter((r) => !outOfScout(r.clubId, r.club) && inPremierLeague(r.clubId, r.club))
             .sort((a, b) => b.count - a.count || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
     }, [noms]);
 
