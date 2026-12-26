@@ -75,7 +75,11 @@ function matchesName(p: Player, q: string) {
     return normAr(p.name).indexOf(term) >= 0 || normAr(p.clubName).indexOf(term) >= 0;
 }
 
-const TAB_ITEMS: { id: Tab; label: string }[] = [
+// مؤقتًا (قرار أمير ٢٦ ديسمبر): الدوريات والتحديثات مش ظاهرين في البار السفلي.
+// الشاشتين والكود بتاعهم زي ما هم — للرجوع: امسح الاسم من السطر ده وخلاص.
+const HIDDEN_TABS: Tab[] = ['leagues', 'updates'];
+
+const ALL_TABS: { id: Tab; label: string }[] = [
     { id: 'points', label: 'نقاطي' },
     { id: 'team', label: 'انتقالات' },
     { id: 'stats', label: 'الإحصائيات' },
@@ -87,6 +91,7 @@ const TAB_ITEMS: { id: Tab; label: string }[] = [
     { id: 'updates', label: 'التحديثات' },
     { id: 'more', label: 'المزيد' },
 ];
+const TAB_ITEMS = ALL_TABS.filter((t) => HIDDEN_TABS.indexOf(t.id) < 0);
 
 
 // Thumbnails are 658 small images served as files of their own, not 969 KB of base64 inside the
