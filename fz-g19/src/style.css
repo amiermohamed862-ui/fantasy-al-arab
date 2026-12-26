@@ -2146,7 +2146,8 @@ img {
     top: 8px;
     left: 10px;
     right: 10px;
-    z-index: 60;
+    /* فوق أي طبقة، حتى اختيار البطولة: الجون مايستخباش ورا شاشة مفتوحة. */
+    z-index: 500;
     margin: 0 auto;
     max-width: 400px;
     display: flex;

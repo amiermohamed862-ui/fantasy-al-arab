@@ -1304,7 +1304,8 @@ export function App() {
             if (cancelled) return;
             if (!lists.some((l) => l)) return;
             const games: FeedGame[] = [];
-            lists.forEach((l) => { if (l) games.push(...l); });
+            const seen = new Set<string>();
+            lists.forEach((l) => { if (l) l.forEach((g) => { if (!seen.has(g.id)) { seen.add(g.id); games.push(g); } }); });
             feedLive.current = true;
             await handleFeed(games);
         };
