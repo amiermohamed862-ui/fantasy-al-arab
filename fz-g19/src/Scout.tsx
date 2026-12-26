@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { DataStamp } from './stamp';
 import { CLUBS, GAMEWEEKS, PLAYERS, Club, Player, Pos } from './data';
 import { PickerSheet } from './picker';
-import { currentGameweek } from './gameweek';
-import { roundPointsByPlayer } from './statsfeed';
+import { currentGameweek, editingGameweek } from './gameweek';
+import { hasRoundFeed, roundPointsByPlayer } from './statsfeed';
 import type { PPos } from './pointcalc';
 import { CLUB_CREST } from './crests';
 import { CLUB_COLOR } from './clubColors';
@@ -352,12 +352,19 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     };
 
     // نقاط الجولة للبيكر: نفس اللي بتعرضه خانات انتقالات.
+    // نفس منطق بيكر انتقالات: الجولة اللي بتتعدّل لو ليها إحصائيات، وإلا آخر جولة فيها إحصائيات.
     const scoutRound = useMemo(() => {
-        const gw = currentGameweek(GAMEWEEKS, Date.now());
-        return gw ? gw.round : 1;
+        const now = Date.now();
+        const gwNow = currentGameweek(GAMEWEEKS, now);
+        const gwEdit = gwNow ? editingGameweek(GAMEWEEKS, now) : undefined;
+        const target = gwEdit ? gwEdit.round : gwNow ? gwNow.round : 0;
+        if (hasRoundFeed('egypt', target)) return target;
+        const withFeed = GAMEWEEKS.filter((g) => hasRoundFeed('egypt', g.round)).map((g) => g.round);
+        return withFeed.length > 0 ? Math.max(...withFeed) : target;
     }, []);
     const scoutPoints = useMemo(() => {
         const map = new Map<string, { value: number | null; reason: string }>();
+        if (!hasRoundFeed('egypt', scoutRound)) return map;
         const gw = GAMEWEEKS.find((g) => g.round === scoutRound);
         const finished = Boolean(gw && gw.total > 0 && gw.done >= gw.total);
         const res = roundPointsByPlayer('egypt', scoutRound, PLAYERS.map((pl) => ({ id: pl.id, pos: (pl.posUnknown ? 'UNK' : pl.pos) as PPos })), finished);
