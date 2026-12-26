@@ -46,11 +46,18 @@
     <script src="/data/liveData.js"></script>
     <script type="module" src="/main.js"></script>
     <script>
-      /* service worker: الفتحة التانية بتيجي من الكاش على طول، والداتا بتتحدّث من الشبكة */
+      /* الـservice worker اتشال (٢٦ ديسمبر): كان بيسيب نسخة قديمة من الـJS على الأجهزة
+         المثبّتة، فالتعديلات ماتوصلش. التطبيق مش محتاج أوفلاين.
+         وهنا بنلغي أي worker متسجل عند المستخدم من قبل. */
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {});
-        });
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister(); });
+        }).catch(function () {});
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) {
+            ks.forEach(function (k) { if (k.indexOf('faa-') === 0) caches.delete(k); });
+          }).catch(function () {});
+        }
       }
     </script>
   </body>

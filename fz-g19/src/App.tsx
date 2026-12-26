@@ -1540,7 +1540,11 @@ export function App() {
         return () => window.clearTimeout(t);
     }, []);
     const ready = saved.ready || storageGrace;
-    const wait = () => setStatus('استنى لحظة لحد ما التخزين على جهازك يجهز، وبعدها جرّب تاني.');
+    const wait = () => {
+        const msg = 'استنى لحظة لحد ما التخزين على جهازك يجهز، وبعدها جرّب تاني.';
+        setStatus(msg);
+        return msg;
+    };
 
     const openPicker = (pos: Pos | 'all', target: 'xi' | 'bench' = 'xi') => {
         setSheet({ kind: 'picker', pos, target });
@@ -1549,35 +1553,29 @@ export function App() {
         setLimit(PAGE_STEP);
     };
 
-    const add = (p: Player) => {
+    const add = (p: Player): string | null => {
         if (!ready) return wait();
         const target = sheet && sheet.kind === 'picker' ? sheet.target : 'xi';
         if (inSquad(p.id)) {
-            setStatus(`${p.name} في فريقك بالفعل.`);
-            return;
+            const msg = `${p.name} في فريقك بالفعل.`; setStatus(msg); return msg;
         }
         const teamInPos = [...picked, ...bench].filter((x) => x.pos === p.pos).length;
         if (teamInPos >= SQUAD_NEED[p.pos]) {
-            setStatus(`فريقك فيه ${arDigits(SQUAD_NEED[p.pos])} ${POS_LABEL[p.pos]} خلاص. شيل واحد من نفس المركز الأول.`);
-            return;
+            const msg = `فريقك فيه ${arDigits(SQUAD_NEED[p.pos])} ${POS_LABEL[p.pos]} خلاص. شيل واحد من نفس المركز الأول.`; setStatus(msg); return msg;
         }
         if (picked.length + benchIds.length >= TEAM_SIZE) {
-            setStatus(`فريقك كامل بـ${arDigits(TEAM_SIZE)} لاعب. احذف واحد قبل ما تضيف غيره.`);
-            return;
+            const msg = `فريقك كامل بـ${arDigits(TEAM_SIZE)} لاعب. احذف واحد قبل ما تضيف غيره.`; setStatus(msg); return msg;
         }
         const xiRoom = picked.length < SQUAD_SIZE && countPos(p.pos) < need[p.pos];
         const benchRoom = benchIds.length < BENCH_SIZE;
         if (!xiRoom && !benchRoom) {
-            setStatus(`مفيش مكان في ${POS_LABEL[p.pos]}: الأساسي كامل والبدلاء ${arDigits(BENCH_SIZE)}. بدّله مع واحد بدل ما تضيف.`);
-            return;
+            const msg = `مفيش مكان في ${POS_LABEL[p.pos]}: الأساسي كامل والبدلاء ${arDigits(BENCH_SIZE)}. بدّله مع واحد بدل ما تضيف.`; setStatus(msg); return msg;
         }
         if (p.price > left + 0.001) {
-            setStatus(`مش كفاية: باقي عندك ${money(left)} مليون و${p.name} بـ${money(p.price)} مليون.`);
-            return;
+            const msg = `مش كفاية: باقي عندك ${money(left)} مليون و${p.name} بـ${money(p.price)} مليون.`; setStatus(msg); return msg;
         }
         if (countClub(p.club) >= CLUB_LIMIT) {
-            setStatus(`مسموح ${CLUB_LIMIT} لاعبين من ${p.clubName} بس، وعندك ${CLUB_LIMIT} بالفعل.`);
-            return;
+            const msg = `مسموح ${CLUB_LIMIT} لاعبين من ${p.clubName} بس، وعندك ${CLUB_LIMIT} بالفعل.`; setStatus(msg); return msg;
         }
         const toBench = target === 'bench' ? benchRoom : !xiRoom;
         if (toBench) {
@@ -1588,6 +1586,7 @@ export function App() {
             setStatus(`ضفت ${p.name} من ${p.clubName}. باقي ${money(left - p.price)} مليون.`);
         }
         setSheet(null);
+        return null;
     };
 
     const remove = (p: Player) => {

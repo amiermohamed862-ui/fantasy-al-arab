@@ -14,7 +14,7 @@ type Props = {
     target: 'xi' | 'bench';
     players: Player[];
     inSquad: (id: string) => boolean;
-    onAdd: (p: Player) => void;
+    onAdd: (p: Player) => void | string | null;
     onScout: (p: Player) => void;
     onClose: () => void;
     onPosChange: (pos: Pos | 'all') => void;
@@ -124,11 +124,27 @@ export function PickerSheet(p: Props) {
 
     const downRef = useRef<{ id: string; x: number; y: number } | null>(null);
     const firedRef = useRef(0);
+    const [note, setNote] = useState<string | null>(null);
+    const [lastTap, setLastTap] = useState('');
+    // سطر تشخيص مؤقت: نسخة البيلد + التخزين + وقت آخر دوسة. بيتشال بعد ما الباج يتأكد منه.
+    const buildTag = (() => {
+        try {
+            const el = Array.from(document.querySelectorAll('script[src]')).find((s) => (s.getAttribute('src') || '').indexOf('main.') >= 0);
+            const src = el ? el.getAttribute('src') || '' : '';
+            const m = src.split('main.').pop() || '';
+            return m.replace('.js', '');
+        } catch (e) { return '—'; }
+    })();
+    const storageTag = (() => {
+        try { localStorage.setItem('__p', '1'); localStorage.removeItem('__p'); return 'جاهز'; } catch (e) { return 'ممنوع'; }
+    })();
     const activate = (x: Player) => {
         const now = Date.now();
         if (now - firedRef.current < 700) return;   // pointerup وبعده click لنفس الدوسة
         firedRef.current = now;
-        p.onAdd(x);
+        setLastTap(x.name);
+        const msg = p.onAdd(x);
+        setNote(typeof msg === 'string' && msg ? msg : null);
     };
 
     const row = (x: Player, i: number) => {
@@ -254,6 +270,12 @@ export function PickerSheet(p: Props) {
                 {parts.length > 0 ? ` «—» عند ${parts.join('، و')}.` : ''}
             </p>;
         })()}
+
+        {note
+            ? <p className="fz-pk-note is-warn" role="status">{note}</p>
+            : null}
+
+        <p className="fz-pk-diag" aria-hidden="true">{`نسخة ${buildTag} · التخزين: ${storageTag} · آخر دوسة: ${lastTap || '—'}`}</p>
 
         {shown.length === 0
             ? <p className="fz-pk-empty">مفيش لاعب مطابق. جرّب اسم تاني أو غيّر الفريق.</p>
