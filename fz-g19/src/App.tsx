@@ -82,6 +82,29 @@ function matchesName(p: Player, q: string) {
     return normAr(p.name).indexOf(term) >= 0 || normAr(p.clubName).indexOf(term) >= 0;
 }
 
+// قايمة الاختيار في التوقعات: لاعب واحد لكل صف.
+// الحراس مش بيدخلوا قوايم الهدافين («أول لاعب هيحرز» و«مين هيسجل الأهداف»)، لأن الحارس
+// مش هداف — أمير شافهم في القايمة (٢٧ ديسمبر). رجل المباراة بيفضل فيه الحراس، لأن الحارس
+// ممكن يبقى رجل المباراة بجد.
+// وأي صف بيتكرر (نفس الـplayerKey أو نفس الاسم في نفس النادي) بيتشال، فمفيش اسم بيظهر مرتين.
+function pickPool(club: string, opts: { keepers?: boolean } = {}) {
+    const seenKey = new Set<string>();
+    const seenName = new Set<string>();
+    const out: Player[] = [];
+    PLAYERS.forEach((p) => {
+        if (p.club !== club) return;
+        if (p.posSelectable === false) return;
+        if (!opts.keepers && p.pos === 'GK') return;
+        const key = String(p.pid || p.id);
+        const name = normAr(p.name).replace(/\s+/g, '');
+        if (seenKey.has(key) || seenName.has(name)) return;
+        seenKey.add(key);
+        seenName.add(name);
+        out.push(p);
+    });
+    return out;
+}
+
 // مؤقتًا (قرار أمير ٢٦ ديسمبر): الدوريات والتحديثات مش ظاهرين في البار السفلي.
 // الشاشتين والكود بتاعهم زي ما هم — للرجوع: امسح الاسم من السطر ده وخلاص.
 const HIDDEN_TABS: Tab[] = ['leagues', 'updates'];
@@ -493,8 +516,8 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
     const roster = useMemo(() => {
         if (!slot) return [];
         const club = slot.side === 'home' ? f.home : f.away;
-        return PLAYERS
-            .filter((p) => p.club === club && p.posSelectable !== false && matchesName(p, query))
+        return pickPool(club)
+            .filter((p) => matchesName(p, query))
             .sort((a, b) => (b.goals || 0) - (a.goals || 0) || b.price - a.price)
             .slice(0, 40);
     }, [slot, query, f.home, f.away]);
@@ -504,16 +527,17 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
     const scopeClubs = [firstSide === 'home' ? f.home : f.away];
     const firstList = useMemo(() => {
         const q = firstQuery.trim();
-        return PLAYERS
-            .filter((p) => scopeClubs.indexOf(p.club) >= 0 && p.posSelectable !== false && matchesName(p, q))
+        return scopeClubs
+            .flatMap((club) => pickPool(club))
+            .filter((p) => matchesName(p, q))
             .sort((a, b) => (b.goals || 0) - (a.goals || 0) || b.price - a.price)
             .slice(0, 40);
     }, [firstQuery, f.home, f.away, firstSide]);
     const motmList = useMemo(() => {
         const q = motmQuery.trim();
         const club = pick.motmSide === 'home' ? f.home : f.away;
-        return PLAYERS
-            .filter((p) => p.club === club && p.posSelectable !== false && matchesName(p, q))
+        return pickPool(club, { keepers: true })
+            .filter((p) => matchesName(p, q))
             .sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.price - a.price)
             .slice(0, 40);
     }, [motmQuery, f.home, f.away, pick.motmSide]);

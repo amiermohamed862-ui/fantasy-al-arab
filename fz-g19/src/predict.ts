@@ -51,7 +51,8 @@ export type ScorerForecast = {
 
 /** The most likely scorers for `goals` goals by one club, best first. */
 export function forecastScorers(club: string, goals: number): ScorerForecast[] {
-    const squad = PLAYERS.filter((p) => p.club === club);
+    // الحراس مش هدافين: مش بيظهروا في اقتراحات «مين هيسجل الأهداف» (تعديل أمير، ٢٧ ديسمبر).
+    const squad = PLAYERS.filter((p) => p.club === club && p.pos !== 'GK' && p.posSelectable !== false);
     if (squad.length === 0 || goals <= 0) return [];
     const maxMv = squad.reduce((m, p) => Math.max(m, p.mv || 0), 0);
     // Sharpen the weights a little: the first-choice forward starts every week and the
