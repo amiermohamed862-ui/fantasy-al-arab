@@ -43,6 +43,19 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# chunks التابات (اسكاوتنج/ابداع/الإحصائيات/الدوريات/المدربين): اسمها فيه بصمة، كاش سنة
+[[headers]]
+  for = "/chunk.*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# الـservice worker نفسه لازم يتحقق كل مرة
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Service-Worker-Allowed = "/"
+
 # الداتا بتتغير كل يوم: كاش قصير مع revalidate
 [[headers]]
   for = "/data/*"

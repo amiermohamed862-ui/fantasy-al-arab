@@ -8,34 +8,13 @@ import { ClubCrest, Dots, Kit, POS_LABEL, PitchChrome, ROW_PAD, ShirtMark, milli
 import { initialsFor, worldCrestFor } from './worldcrests';
 
 // The scouting board: one button, three short steps, and his own nominations under it.
-export type Nomination = {
-    id: string;
-    player: string;
-    playerId?: string;
-    from: string;
-    to: string;
-    date: string;
-    note: string;
-    pos?: Pos;
-    // احتراف خارجي: the club he typed by hand, kept next to the abroad target so the counter reads it.
-    target?: string;
-};
-
-export const LEAGUE_TARGET = 'الدوري الممتاز';
-// A move abroad: the league is the source, the target is outside it.
-export const ABROAD_TARGET = 'احتراف خارجي';
+import { EMPTY_LINEUP, Nomination, ScoutExtra, ScoutLineup } from './scouttypes';
+export type { Nomination, ScoutExtra, ScoutLineup };
+export { EMPTY_LINEUP };
 
 const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
 const PAGE = 20;
 
-// A player he added himself: from the Premier League list, or typed from the second division.
-export type ScoutExtra = { id: string; name: string; pos: Pos; club: string; clubId?: string; age?: number; league: 'pl' | 'div2' };
-// The scouting lineup: eleven slots in 4-4-2 order plus four substitutes.
-export type ScoutLineup = { xi: (string | null)[]; bench: (string | null)[] };
-export const EMPTY_LINEUP: ScoutLineup = {
-    xi: [null, null, null, null, null, null, null, null, null, null, null],
-    bench: [null, null, null, null],
-};
 const XI_POS: Pos[] = ['GK', 'DF', 'DF', 'DF', 'DF', 'MF', 'MF', 'MF', 'MF', 'FW', 'FW'];
 const PITCH_ROWS: { pos: Pos; idx: number[] }[] = [
     { pos: 'GK', idx: [0] },

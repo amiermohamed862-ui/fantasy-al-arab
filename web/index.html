@@ -25,6 +25,14 @@
   <body>
     <div id="root"></div>
     <script src="/data/liveData.js"></script>
-    <script src="/main.js"></script>
+    <script type="module" src="/main.js"></script>
+    <script>
+      /* service worker: الفتحة التانية بتيجي من الكاش على طول، والداتا بتتحدّث من الشبكة */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>
