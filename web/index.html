@@ -50,14 +50,16 @@
          المثبّتة، فالتعديلات ماتوصلش. التطبيق مش محتاج أوفلاين.
          وهنا بنلغي أي worker متسجل عند المستخدم من قبل. */
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (rs) {
-          rs.forEach(function (r) { r.unregister(); });
-        }).catch(function () {});
+        // الـworker الجديد للإشعارات بس (مفيش أي كاش للصفحة أو للـJS)،
+        // فأي نسخة قديمة من التطبيق مابتتخزنش تاني.
         if (window.caches && caches.keys) {
           caches.keys().then(function (ks) {
             ks.forEach(function (k) { if (k.indexOf('faa-') === 0) caches.delete(k); });
           }).catch(function () {});
         }
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
       }
     </script>
   </body>

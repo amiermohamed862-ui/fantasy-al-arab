@@ -17,6 +17,7 @@ import { dueAlerts, MatchAlert, playChime, unlockAudio } from './alerts';
 import { fetchDay, fetchFacts, FeedGame, MatchFacts, todayCairo } from './livefeed';
 import { gradePick, Grade, Verdict, VERDICT_MARK, playerById } from './grade';
 import { playLeagueIntro, preloadLeagueIntro, stopLeagueIntro } from './sound';
+import { askNotificationPermission, notificationPermission, notificationsSupported, notifyMatchAlert } from './notify';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
@@ -1044,7 +1045,14 @@ export function App() {
     const [scoutLineup, setScoutLineup] = useLocalState<ScoutLineup>('fantasy-arab.scoutlineup.v1', EMPTY_LINEUP);
     const [scoutExtras, setScoutExtras] = useLocalState<ScoutExtra[]>('fantasy-arab.scoutextras.v1', []);
     const [scoutSeed, setScoutSeed] = useState<Player | null>(null);
-    const [tab, setTab] = useState<Tab>('points');
+    const [tab, setTab] = useState<Tab>(() => {
+        try {
+            const q = new URLSearchParams(window.location.search).get('tab');
+            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'table', 'create', 'mine', 'more'];
+            if (q && ok.indexOf(q as Tab) >= 0) return q as Tab;
+        } catch (e) { /* مش مهم */ }
+        return 'points';
+    });
     const [peek, setPeek] = useState<Peek | null>(null);
     const appRef = useRef<HTMLDivElement | null>(null);
     const pressRef = useRef<{ x: number; y: number; timer: number } | null>(null);
@@ -1177,6 +1185,7 @@ export function App() {
     const [alertsSound, setAlertsSound] = useLocalState<boolean>('fantasy-arab.alertsound.v1', true);
     const [alertsLog, setAlertsLog] = useLocalState<MatchAlert[]>('fantasy-arab.alertslog.v1', []);
     const [alertNow, setAlertNow] = useState<MatchAlert | null>(null);
+    const [notifPerm, setNotifPerm] = useState<'granted' | 'denied' | 'default' | 'unsupported'>(() => notificationPermission());
     const [alertQueue, setAlertQueue] = useState<MatchAlert[]>([]);
     const alertsRef = useRef<HTMLDivElement | null>(null);
     const alertsSeeded = useRef(false);
@@ -1344,6 +1353,19 @@ export function App() {
         return () => { cancelled = true; };
     }, [picksSaved.ready, gradesState.ready]);
 
+    // الضغط على إشعار النظام بيفتح التطبيق على الشاشة الصح (رسالة من الـservice worker).
+    useEffect(() => {
+        if (!('serviceWorker' in navigator)) return;
+        const onMsg = (e: MessageEvent) => {
+            const d = e.data as { type?: string; tab?: string } | null;
+            if (!d || d.type !== 'faa-open-tab' || !d.tab) return;
+            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'table', 'create', 'mine', 'more'];
+            if (ok.indexOf(d.tab as Tab) >= 0) setTab(d.tab as Tab);
+        };
+        navigator.serviceWorker.addEventListener('message', onMsg);
+        return () => navigator.serviceWorker.removeEventListener('message', onMsg);
+    }, []);
+
     // الصوت بيتفتح بأول لمسة، وصفارة الافتتاح بتشتغل معاها مرة واحدة بس في كل فتحة.
     const soundOnRef = useRef(alertsSound);
     soundOnRef.current = alertsSound;
@@ -1400,6 +1422,8 @@ export function App() {
             // الصفارة اتشالت خالص (طلب أمير): كل التنبيهات بنغمة خفيفة واحدة.
             playChime();
         }
+        // إشعار النظام (شريط إشعارات الأندرويد) — مرة واحدة لكل حدث.
+        void notifyMatchAlert(next);
     }, [alertNow, alertQueue, alertsSound]);
 
     useEffect(() => {
@@ -2174,6 +2198,32 @@ export function App() {
                             <span className="fz-more-league-name">{`البطولة: ${(LEAGUES.find((l) => l.id === league) || LEAGUES[0]).name}`}</span>
                             <span className="fz-more-league-act">تغيير البطولة</span>
                         </button>
+                        {notificationsSupported()
+                            ? <div className="fz-notifcard">
+                                <div className="fz-notifcard-head">
+                                    <span className="fz-notifcard-title">إشعارات الماتشات</span>
+                                    <span className={notifPerm === 'granted' ? 'fz-notifcard-state is-on' : 'fz-notifcard-state'}>
+                                        {notifPerm === 'granted' ? 'شغالة' : notifPerm === 'denied' ? 'مقفولة من المتصفح' : 'مقفولة'}
+                                    </span>
+                                </div>
+                                <p className="fz-notifcard-sub">النتايج لحظة بلحظة وتوقعاتك تطلع في شريط إشعارات الموبايل، حتى لو التطبيق في الخلفية.</p>
+                                {notifPerm === 'granted'
+                                    ? <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                        void notifyMatchAlert({
+                                            id: `test-${Date.now()}`, kind: 'goal', label: 'هدف',
+                                            teams: 'سيراميكا كليوباترا × الأهلي', score: '١ × ٢',
+                                            line: 'د ٦٧ · إمام عاشور', at: Date.now(),
+                                        });
+                                    }}>جرّب إشعار دلوقتي</button>
+                                    : <button type="button" className="fz-notifcard-btn" onClick={async () => {
+                                        const res = await askNotificationPermission();
+                                        setNotifPerm(res);
+                                    }}>شغّل الإشعارات</button>}
+                                {notifPerm === 'denied'
+                                    ? <p className="fz-notifcard-note">الإذن مرفوض من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.</p>
+                                    : null}
+                            </div>
+                            : null}
                         <div className="fz-notready">
                             <p className="fz-notready-title">مش جاهز لسه</p>
                             <p className="fz-notready-text">{NOT_READY.more}</p>
