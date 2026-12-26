@@ -920,10 +920,18 @@ function LeaguePicker({ current, onPick, onClose, onSoon }: {
     onClose?: () => void;
     onSoon: (name: string) => void;
 }) {
-    return <div className="fz-lp" dir="rtl" lang="ar">
+    // مفيش زرار إغلاق في الشاشة (طلب أمير): الرجوع بقى بلمسة برّه الكارت أو بزرار Esc،
+    // وبيشتغل بس لما يكون فيه بطولة متختارة أصلًا (يعني الشاشة اتفتحت لتغيير البطولة).
+    useEffect(() => {
+        if (!onClose) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+    return <div className="fz-lp" dir="rtl" lang="ar"
+        onClick={(e) => { if (onClose && e.target === e.currentTarget) onClose(); }}>
         <div className="fz-lp-head">
             <span className="fz-lp-brand">فانتزي العرب</span>
-            {onClose ? <button type="button" className="fz-lp-close" onClick={onClose} aria-label="إغلاق">✕</button> : null}
         </div>
         <div className="fz-lp-panel">
             <h1 className="fz-lp-title">اختر البطولة</h1>

@@ -2978,11 +2978,6 @@ img {
 }
 .fz-lp-head { position: relative; width: 92%; max-width: 460px; display: flex; align-items: center; justify-content: center; min-height: 26px; margin-bottom: 12px; }
 .fz-lp-brand { font-size: 14px; font-weight: 900; letter-spacing: 1.5px; color: #f4f7fb; }
-.fz-lp-close {
-    position: absolute; inset-inline-start: 0; top: 0;
-    width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--fz-line);
-    background: rgba(255,255,255,0.06); color: #e8edf5; font-size: 12px; line-height: 1;
-}
 .fz-lp-panel {
     width: 92%; max-width: 460px; padding: 11px 9px 10px;
     border-radius: 20px; border: 1px solid rgba(255,255,255,0.13);
