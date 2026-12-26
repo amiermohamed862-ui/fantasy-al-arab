@@ -1,4 +1,6 @@
-import LIVE from './liveData.json';
+// الداتا بقت ملف لوحده (/data/liveData.js) بيتحمّل بالتوازي مع main.js بدل ما تبقى جوه الباندل،
+// فالباندل بيصغر والصفحة الأولى بتبدأ أسرع. الملف بيتولّد في web/build.mjs.
+const LIVE: any = (window as any).__LIVE__ || { leagues: [], egyptPlayers: [], generatedAt: '' };
 
 export type Pos = 'GK' | 'DF' | 'MF' | 'FW';
 export type Club = { id: string; name: string; tier: number };
