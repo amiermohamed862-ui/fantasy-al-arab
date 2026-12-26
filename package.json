@@ -1,0 +1,17 @@
+{
+  "name": "fantasy-arab",
+  "private": true,
+  "version": "1.0.0",
+  "description": "فانتزي العرب — Egyptian Premier League fantasy football app (static site)",
+  "scripts": {
+    "build": "node web/build.mjs",
+    "data:positions": "python3 positions_research.py",
+    "data:build": "python3 build_live_dec26.py",
+    "data": "npm run data:positions && npm run data:build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

@@ -1,0 +1,4 @@
+# Python 3.9+ standard library only.
+# build_live_dec26.py and positions_research.py import: json, io, re, os, sys,
+# collections, statistics, datetime, glob, difflib, unicodedata.
+# No third-party packages are needed, so this file stays empty on purpose.

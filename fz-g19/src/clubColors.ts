@@ -1,0 +1,23 @@
+// Club colours from each club's published home kit (English/Arabic Wikipedia infoboxes, Dec 2026).
+export const CLUB_COLOR: Record<string, string> = {
+    ahly: '#cc0000',
+    zamalek: '#ffffff',
+    pyramids: '#ffffff',
+    masry: '#00924f',
+    ceramica: '#880000',
+    enppi: '#031c54',
+    smouha: '#011ad3',
+    degla: '#f7d708',
+    zed: '#000000',
+    nbe: '#fd7200',
+    petrojet: '#c21126',
+    gouna: '#ffffff',
+    gaish: '#e90000',
+    modern: '#ff0000',
+    ittihad: '#294c3c',
+    mahalla: '#4dc5fa',
+    mokawloon: '#000000',
+    qanah: '#0000ff',
+    asyut: '#048341',
+    abouqir: '#585254',
+};

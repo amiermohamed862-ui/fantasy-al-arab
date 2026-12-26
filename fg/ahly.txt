@@ -1,0 +1,156 @@
+FilGoal | لاعبي نادي الأهلي - مصر
+
+ سامي قمصان مدرب الفريق 
+
+| الرقم | الأسم | المركز | الجنسية | معلومات |
+| --- | --- | --- | --- | --- |
+| 1 | ![](https://semedia.filgoal.com/Photos/Person/Medium/7380.png)محمد الشناوي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 31 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133442.png)مصطفى شوبير | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 33 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209039.png)حمزة علاء | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 6 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22404.png)ياسر إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 30 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24055.png)محمد هاني | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 21 | ![](https://semedia.filgoal.com/Photos/Person/Medium/113494.png)هادي رياض | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/131790.png)أشرف داري | مدافع | المغرب | المركز: مدافع الجنسية: المغرب |
+| 28 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133414.png)كريم فؤاد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://semedia.filgoal.com/Photos/Person/Medium/157430.png)أحمد عيد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 2 | ![](https://semedia.filgoal.com/Photos/Person/Medium/188586.png)ياسين مرعي | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 11 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209092.png)كريم الدبيس | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 18 | ![](https://semedia.filgoal.com/Photos/Person/Medium/235485.png)توفيق محمد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 26 | ![](https://semedia.filgoal.com/Photos/Person/Medium/236528.png)عمرو الجزار | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 20 | ![](https://semedia.filgoal.com/Photos/Person/Medium/240273.png)يوسف بلعمري | مدافع | المغرب | المركز: مدافع الجنسية: المغرب |
+| 8 | ![](https://semedia.filgoal.com/Photos/Person/Medium/10955.png)أحمد رضا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 7 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22552.png)طاهر محمد طاهر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 14 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24103.png)حسين الشحات | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 12 | ![](https://semedia.filgoal.com/Photos/Person/Medium/28163.png)أكرم توفيق | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://semedia.filgoal.com/Photos/Person/Medium/29049.png)محمد مجدي أفشة | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://semedia.filgoal.com/Photos/Person/Medium/114594.png)أشرف بنشرقي | وسط | المغرب | المركز: وسط الجنسية: المغرب |
+| 22 | ![](https://semedia.filgoal.com/Photos/Person/Medium/120179.png)إمام عاشور | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 25 | ![](https://semedia.filgoal.com/Photos/Person/Medium/132860.png)أحمد سيد زيزو | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 13 | ![](https://semedia.filgoal.com/Photos/Person/Medium/134821.png)مروان عطية | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 36 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209857.png)أحمد نبيل كوكا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 21 | ![](https://semedia.filgoal.com/Photos/Person/Medium/222851.png)علي محمود | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 15 | ![](https://semedia.filgoal.com/Photos/Person/Medium/223891.png)عمر الساعي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 38 | ![](https://semedia.filgoal.com/Photos/Person/Medium/237224.png)محمد عبد الله الحداد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 35 | ![](https://semedia.filgoal.com/Photos/Person/Medium/237225.png)أحمد خالد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 37 | ![](https://semedia.filgoal.com/Photos/Person/Medium/242951.png)عمر سيد معوض | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 42 | ![](https://semedia.filgoal.com/Photos/Person/Medium/244158.png)محمود صلاح | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 9 | ![](https://semedia.filgoal.com/Photos/Person/Medium/222399.png)سفيان بنجديدة | مهاجم | المغرب | المركز: مهاجم الجنسية: المغرب |
+| 10 | ![](https://semedia.filgoal.com/Photos/Person/Medium/223026.png)منصف بقرار | مهاجم | الجزائر | المركز: مهاجم الجنسية: الجزائر |
+| 27 | ![](https://semedia.filgoal.com/Photos/Person/Medium/235450.png)أقطاي عبد الله | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 32 | ![](https://semedia.filgoal.com/Photos/Person/Medium/241451.png)محمد رأفت | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 1 | ![](https://semedia.filgoal.com/Photos/Person/Medium/7380.png)محمد الشناوي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 31 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133442.png)مصطفى شوبير | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 33 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209039.png)حمزة علاء | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 6 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22404.png)ياسر إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 30 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24055.png)محمد هاني | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 12 | ![](https://semedia.filgoal.com/Photos/Person/Medium/28163.png)أكرم توفيق | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 3 | ![](https://semedia.filgoal.com/Photos/Person/Medium/131790.png)أشرف داري | مدافع | المغرب | المركز: مدافع الجنسية: المغرب |
+| 28 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133414.png)كريم فؤاد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://semedia.filgoal.com/Photos/Person/Medium/157430.png)أحمد عيد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 2 | ![](https://semedia.filgoal.com/Photos/Person/Medium/188586.png)ياسين مرعي | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 18 | ![](https://semedia.filgoal.com/Photos/Person/Medium/235485.png)توفيق محمد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 8 | ![](https://semedia.filgoal.com/Photos/Person/Medium/10955.png)أحمد رضا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 7 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22552.png)طاهر محمد طاهر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 14 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24103.png)حسين الشحات | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://semedia.filgoal.com/Photos/Person/Medium/29049.png)محمد مجدي أفشة | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 21 | ![](https://semedia.filgoal.com/Photos/Person/Medium/113494.png)هادي رياض | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://semedia.filgoal.com/Photos/Person/Medium/114594.png)أشرف بنشرقي | وسط | المغرب | المركز: وسط الجنسية: المغرب |
+| 22 | ![](https://semedia.filgoal.com/Photos/Person/Medium/120179.png)إمام عاشور | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 25 | ![](https://semedia.filgoal.com/Photos/Person/Medium/132860.png)أحمد سيد زيزو | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 13 | ![](https://semedia.filgoal.com/Photos/Person/Medium/134821.png)مروان عطية | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/209857.png)أحمد نبيل كوكا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/222851.png)علي محمود | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 15 | ![](https://semedia.filgoal.com/Photos/Person/Medium/223891.png)عمر الساعي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/237224.png)محمد عبد الله الحداد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 37 | ![](https://semedia.filgoal.com/Photos/Person/Medium/242951.png)عمر سيد معوض | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/244158.png)محمود صلاح | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 9 | ![](https://semedia.filgoal.com/Photos/Person/Medium/222399.png)سفيان بنجديدة | مهاجم | المغرب | المركز: مهاجم الجنسية: المغرب |
+| 10 | ![](https://semedia.filgoal.com/Photos/Person/Medium/223026.png)منصف بقرار | مهاجم | الجزائر | المركز: مهاجم الجنسية: الجزائر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/235450.png)أقطاي عبد الله | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 1 | ![](https://semedia.filgoal.com/Photos/Person/Medium/7380.png)محمد الشناوي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/209039.png)حمزة علاء | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 6 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22404.png)ياسر إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 30 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24055.png)محمد هاني | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/131790.png)أشرف داري | مدافع | المغرب | المركز: مدافع الجنسية: المغرب |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/235485.png)توفيق محمد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/10955.png)أحمد رضا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/24103.png)حسين الشحات | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/28163.png)أكرم توفيق | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/29049.png)محمد مجدي أفشة | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/113494.png)هادي رياض | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 11 | ![](https://semedia.filgoal.com/Photos/Person/Medium/114594.png)أشرف بنشرقي | وسط | المغرب | المركز: وسط الجنسية: المغرب |
+| 25 | ![](https://semedia.filgoal.com/Photos/Person/Medium/132860.png)أحمد سيد زيزو | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/222851.png)علي محمود | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/223891.png)عمر الساعي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/237224.png)محمد عبد الله الحداد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/244158.png)محمود صلاح | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/222399.png)سفيان بنجديدة | مهاجم | المغرب | المركز: مهاجم الجنسية: المغرب |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/223026.png)منصف بقرار | مهاجم | الجزائر | المركز: مهاجم الجنسية: الجزائر |
+| 28 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133414.png)كريم فؤاد | مدافع أيمن | مصر | المركز: مدافع أيمن الجنسية: مصر |
+| 1 | ![](https://semedia.filgoal.com/Photos/Person/Medium/7380.png)محمد الشناوي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 31 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133442.png)مصطفى شوبير | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 33 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209039.png)حمزة علاء | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 6 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22404.png)ياسر إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 30 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24055.png)محمد هاني | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 21 | ![](https://semedia.filgoal.com/Photos/Person/Medium/113494.png)هادي رياض | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/131790.png)أشرف داري | مدافع | المغرب | المركز: مدافع الجنسية: المغرب |
+| 28 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133414.png)كريم فؤاد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://semedia.filgoal.com/Photos/Person/Medium/157430.png)أحمد عيد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 2 | ![](https://semedia.filgoal.com/Photos/Person/Medium/188586.png)ياسين مرعي | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 11 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209092.png)كريم الدبيس | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 18 | ![](https://semedia.filgoal.com/Photos/Person/Medium/235485.png)توفيق محمد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 8 | ![](https://semedia.filgoal.com/Photos/Person/Medium/10955.png)أحمد رضا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 7 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22552.png)طاهر محمد طاهر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 14 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24103.png)حسين الشحات | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 12 | ![](https://semedia.filgoal.com/Photos/Person/Medium/28163.png)أكرم توفيق | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://semedia.filgoal.com/Photos/Person/Medium/29049.png)محمد مجدي أفشة | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://semedia.filgoal.com/Photos/Person/Medium/114594.png)أشرف بنشرقي | وسط | المغرب | المركز: وسط الجنسية: المغرب |
+| 22 | ![](https://semedia.filgoal.com/Photos/Person/Medium/120179.png)إمام عاشور | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 25 | ![](https://semedia.filgoal.com/Photos/Person/Medium/132860.png)أحمد سيد زيزو | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 13 | ![](https://semedia.filgoal.com/Photos/Person/Medium/134821.png)مروان عطية | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 36 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209857.png)أحمد نبيل كوكا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 21 | ![](https://semedia.filgoal.com/Photos/Person/Medium/222851.png)علي محمود | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 15 | ![](https://semedia.filgoal.com/Photos/Person/Medium/223891.png)عمر الساعي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 38 | ![](https://semedia.filgoal.com/Photos/Person/Medium/237224.png)محمد عبد الله الحداد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 35 | ![](https://semedia.filgoal.com/Photos/Person/Medium/237225.png)أحمد خالد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 37 | ![](https://semedia.filgoal.com/Photos/Person/Medium/242951.png)عمر سيد معوض | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 42 | ![](https://semedia.filgoal.com/Photos/Person/Medium/244158.png)محمود صلاح | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 9 | ![](https://semedia.filgoal.com/Photos/Person/Medium/222399.png)سفيان بنجديدة | مهاجم | المغرب | المركز: مهاجم الجنسية: المغرب |
+| 10 | ![](https://semedia.filgoal.com/Photos/Person/Medium/223026.png)منصف بقرار | مهاجم | الجزائر | المركز: مهاجم الجنسية: الجزائر |
+| 27 | ![](https://semedia.filgoal.com/Photos/Person/Medium/235450.png)أقطاي عبد الله | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 32 | ![](https://semedia.filgoal.com/Photos/Person/Medium/241451.png)محمد رأفت | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 1 | ![](https://semedia.filgoal.com/Photos/Person/Medium/7380.png)محمد الشناوي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 31 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133442.png)مصطفى شوبير | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 6 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22404.png)ياسر إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 30 | ![](https://semedia.filgoal.com/Photos/Person/Medium/24055.png)محمد هاني | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 21 | ![](https://semedia.filgoal.com/Photos/Person/Medium/113494.png)هادي رياض | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 28 | ![](https://semedia.filgoal.com/Photos/Person/Medium/133414.png)كريم فؤاد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/157430.png)أحمد عيد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/188586.png)ياسين مرعي | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 26 | ![](https://semedia.filgoal.com/Photos/Person/Medium/236528.png)عمرو الجزار | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/10955.png)أحمد رضا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/24103.png)حسين الشحات | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/28163.png)أكرم توفيق | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/29049.png)محمد مجدي أفشة | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://semedia.filgoal.com/Photos/Person/Medium/114594.png)أشرف بنشرقي | وسط | المغرب | المركز: وسط الجنسية: المغرب |
+| 25 | ![](https://semedia.filgoal.com/Photos/Person/Medium/132860.png)أحمد سيد زيزو | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 13 | ![](https://semedia.filgoal.com/Photos/Person/Medium/134821.png)مروان عطية | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 36 | ![](https://semedia.filgoal.com/Photos/Person/Medium/209857.png)أحمد نبيل كوكا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/222851.png)علي محمود | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/223026.png)منصف بقرار | وسط | الجزائر | المركز: وسط الجنسية: الجزائر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/223891.png)عمر الساعي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/237224.png)محمد عبد الله الحداد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/237225.png)أحمد خالد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/242951.png)عمر سيد معوض | وسط | مصر | المركز: وسط الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/244158.png)محمود صلاح | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 29 | ![](https://semedia.filgoal.com/Photos/Person/Medium/22552.png)طاهر محمد طاهر | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 9 | ![](https://semedia.filgoal.com/Photos/Person/Medium/222399.png)سفيان بنجديدة | مهاجم | المغرب | المركز: مهاجم الجنسية: المغرب |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/235450.png)أقطاي عبد الله | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/241451.png)محمد رأفت | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| | ![](https://semedia.filgoal.com/Photos/Person/Medium/209092.png)كريم الدبيس | مدافع أيسر | مصر | المركز: مدافع أيسر الجنسية: مصر |
+
+###### مصدر باتحاد الكرة لـ في الجول: علي ماهر يتابع جميع المحترفين.. ولا جديد بشأن يونس إبراهيم 
+
+###### المندوه: فريق الكرة بالزمالك يساوي مليارات الدولارات.. وهذا موعد حل أزمة المستحقات 
+
+###### وادي دجلة يعلن تعيين الإنجليزي روبش بوبات مدربا عاما

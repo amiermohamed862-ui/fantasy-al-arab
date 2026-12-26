@@ -1,0 +1,331 @@
+# -*- coding: utf-8 -*-
+# ============================================================================
+# قاعدتان دائمتان في خط التحديث اليومي (طلب أمير ٢٦ ديسمبر ٢٠٢٦):
+#   ١) أي حد في قايمة المدربين (تاب «المدربين» = fz-g19/src/coachesData.ts)
+#      دخل بول اللاعبين بيتشال أوتوماتيك قبل النشر، في أي نادي.
+#      العلامة: مركزه مش معروف + مفيش رقم قميص (أو ٠ / -١) + مفيش قيمة سوقية،
+#      والنادي بتاعه فيه مدرب في القايمة. كل حالة بتتطبع في لوج البيلد.
+#   ٢) أي اسم لاتيني في بول اللاعبين بيتعرب قبل النشر: قاموس
+#      ar-names-extra.json (إنجليزي ← عربي) الأول، وبعدين تعريب صوتي تقريبي،
+#      ولو فضل حرف لاتيني واحد البيلد بيقف وما بيتنشرش.
+# ============================================================================
+import json, io, collections, statistics, datetime, re, os
+
+LAT = re.compile(r'[A-Za-z]')
+
+def _norm(x):
+    x = (x or '').strip().lower()
+    for a, b in (('أ','ا'),('إ','ا'),('آ','ا'),('ى','ي'),('ة','ه')):
+        x = x.replace(a, b)
+    return re.sub(r'\s+', ' ', x)
+
+def coach_clubs(rows):
+    """أندية المدربين من قايمة تاب «المدربين» نفسها (مصدر واحد للحقيقة)."""
+    src = io.open('fz-g19/src/coachesData.ts', encoding='utf-8').read()
+    pairs = re.findall(r'"club": "([^"]+)",\s*\n\s*"coach": "([^"]+)"', src)
+    clubs = sorted({r['clubName'] for r in rows})
+    out = set()
+    for cc, co in pairs:
+        if cc in clubs:
+            out.add(cc)
+        else:
+            cand = sorted([c for c in clubs if c in cc], key=len)
+            if cand:
+                out.add(cand[0])
+    return out, dict((_norm(co), cc) for cc, co in pairs)
+
+def arabize_stats(rows):
+    """نفس القاعدة على تاب «الإحصائيات» (stats.json): مفيش اسم لاتيني على أي شاشة."""
+    p = 'fz-g19/src/stats.json'
+    d = json.load(io.open(p, encoding='utf-8'))
+    en = dict(((r.get('nameEn') or ''), r['name']) for r in rows)
+    extra = load('ar-names-extra.json')
+    changed = []
+    for c in d.get('categories', []):
+        for row in c.get('rows') or []:
+            nm = row.get('player')
+            if nm and LAT.search(nm):
+                new = en.get(nm) or extra.get(nm) or translit(nm)
+                if LAT.search(new):
+                    raise SystemExit('STOP: latin name in stats: %r' % nm)
+                row['player'] = new
+                changed.append((nm, new))
+    if changed:
+        io.open(p, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+    print('stats names arabized:', changed)
+
+def drop_coaches(rows):
+    """قاعدة ١: شيل أي مدرب دخل كلاعب."""
+    cc, _ = coach_clubs(rows)
+    out, dropped = [], []
+    for r in rows:
+        num = r.get('num')
+        try:
+            num = int(num)
+        except (TypeError, ValueError):
+            num = None
+        sig = r.get('posUnknown') and (num is None or num <= 0) and r.get('mv') is None
+        if sig and r['clubName'] in cc:
+            dropped.append((r['name'], r['clubName'], r['pid']))
+            continue
+        out.append(r)
+    print('coaches dropped from player pool:', dropped)
+    return out
+
+_DIGR = [('kh','خ'),('gh','غ'),('sh','ش'),('th','ث'),('ch','ش'),('ph','ف'),('ck','ك'),('qu','ك'),
+         ('oo','و'),('ee','ي'),('ea','ي'),('ou','و'),('au','و'),('ai','ي'),('ay','ي'),('ey','ي'),
+         ('ei','ي'),('aa','ا')]
+_CONS = {'b':'ب','c':'ك','d':'د','f':'ف','g':'ج','h':'ه','j':'ج','k':'ك','l':'ل','m':'م','n':'ن',
+         'p':'ب','q':'ق','r':'ر','s':'س','t':'ت','v':'ف','w':'و','x':'كس','y':'ي','z':'ز'}
+_VOW = {'a':'ا','e':'ي','i':'ي','o':'و','u':'و'}
+
+def translit(name):
+    """تعريب صوتي تقريبي (آخر حل لو الاسم مش في القاموس)."""
+    s = (name or '').lower()
+    for a, b in (('é','e'),('è','e'),('ï','i'),('ü','u'),('ö','o'),('ä','a'),('ç','c'),('ñ','n')):
+        s = s.replace(a, b)
+    out, i = [], 0
+    while i < len(s):
+        ch = s[i]
+        if ch in ' -':
+            if ch == ' ':
+                out.append(' ')
+            i += 1
+            continue
+        two = s[i:i+2]
+        hit = [v for k, v in _DIGR if two == k]
+        if hit:
+            out.append(hit[0]); i += 2; continue
+        if ch in _CONS:
+            out.append(_CONS[ch]); i += 1; continue
+        if ch in _VOW:
+            if i == 0:
+                out.append('ا' if ch == 'a' else _VOW[ch])
+            elif i == len(s)-1 or s[i+1] in ' -':
+                out.append(_VOW[ch])
+            i += 1; continue
+        i += 1
+    return re.sub(r'\s+', ' ', ''.join(out)).strip()
+
+def arabize(rows):
+    """قاعدة ٢: عرّب كل اسم لاتيني قبل النشر، وممنوع يفضل حرف لاتيني."""
+    extra = load('ar-names-extra.json')
+    approx, fixed = [], 0
+    for r in rows:
+        if not LAT.search(r['name']):
+            continue
+        src = r['name']
+        new = extra.get(src) or extra.get(r.get('nameEn') or '')
+        if not new:
+            new = translit(r.get('nameEn') or src)
+            approx.append((src, new))
+        if LAT.search(new or ''):
+            raise SystemExit('STOP: latin name left over: %r -> %r' % (src, new))
+        r['name'] = new
+        fixed += 1
+    left = [r['name'] for r in rows if LAT.search(r['name'])]
+    if left:
+        raise SystemExit('STOP: latin names still in the pool: %r' % left)
+    print('names arabized:', fixed, '| approximate (add to ar-names-extra.json):', approx)
+    return rows
+
+
+OLD_EXPORT = 'export-egypt-a6253cda.json'
+MERGED = {'egypt': 'merged-egypt-01319bc7.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
+DATA = {'egypt': 'data-egypt-786a4e4f.json', 'saudi': 'data-saudi-20ef56e8.json', 'morocco': 'data-morocco-0c44a518.json'}
+LIVE_PATH = 'fz-g19/src/liveData.json'
+AGES_PATH = 'fz-g19/src/ages.json'
+
+def load(p): return json.load(io.open(p, encoding='utf-8'))
+
+old_live = load('liveData.dec24.json')
+prev_live = load('liveData.orig.json')
+old_export = load(OLD_EXPORT)
+
+# Arabic club names + app ids carried over from the current live file (same 365scores club ids)
+AR_CLUB, APP_ID, CLUB_COLOR = {}, {}, {}
+for L in old_live['leagues']:
+    for c in L['clubs']:
+        AR_CLUB[(L['key'], str(c['id']))] = c['name']
+        if c.get('appId'): APP_ID[(L['key'], str(c['id']))] = c['appId']
+        if c.get('color'): CLUB_COLOR[(L['key'], str(c['id']))] = c['color']
+
+AR_NAME = {p['pid']: p['nameAr'] for p in old_export['players'] if p.get('nameAr')}
+for _p in prev_live['egyptPlayers']:
+    AR_NAME.setdefault(_p['pid'], _p['name'])
+for _p in old_live['egyptPlayers']:
+    AR_NAME.setdefault(_p['pid'], _p['name'])
+OLD_PRICE = {p['pid']: p['price'] for p in old_live['egyptPlayers']}
+_oldm = load('merged-egypt-1c4c8c6b.json')
+OLD_MERGED_PRICE = {p['pid']: p.get('price') for p in _oldm['players']}
+NEW_MERGED_PRICE = {p['pid']: p.get('price') for p in load('merged-egypt-01319bc7.json')['players']}
+MOVED = {pid for pid, v in NEW_MERGED_PRICE.items()
+         if v is not None and OLD_MERGED_PRICE.get(pid) is not None and v != OLD_MERGED_PRICE[pid]}
+
+SUB = {
+    'Goalkeeper': 'GK',
+    'Defender': 'DF', 'Centre Back': 'DF', 'Left Back': 'DF', 'Right Back': 'DF', 'Sweeper': 'DF',
+    'Wing Back': 'DF', 'Left Wing Back': 'DF', 'Right Wing Back': 'DF',
+    'Midfield': 'MF', 'Central Midfield': 'MF', 'Attacking Midfield': 'MF', 'Defensive Midfield': 'MF',
+    'Left Midfield': 'MF', 'Right Midfield': 'MF',
+    'Attack': 'FW', 'Centre Forward': 'FW', 'Left Forward': 'FW', 'Right Forward': 'FW',
+    'Striker': 'FW', 'Left Winger': 'FW', 'Right Winger': 'FW',
+}
+
+def bucket(p):
+    for key in ('position', 'positionTm'):
+        v = p.get(key)
+        if v and v in SUB:
+            return SUB[v]
+    return None
+
+def build_league(key):
+    d = load(DATA[key])
+    clubs = []
+    for c in d['clubs']:
+        cid = str(c['id'])
+        clubs.append({
+            'id': cid,
+            'name': AR_CLUB.get((key, cid), c['name']),
+            'color': CLUB_COLOR.get((key, cid), c.get('color')),
+            'appId': APP_ID.get((key, cid)),
+        })
+    ids = {c['id'] for c in clubs}
+    def appid(cid):
+        return APP_ID.get((key, str(cid)))
+    table = [{
+        'clubId': str(r['clubId']), 'rank': r['rank'], 'played': r['played'], 'won': r['won'],
+        'drawn': r['drawn'], 'lost': r['lost'], 'gf': r['goalsFor'], 'ga': r['goalsAgainst'],
+        'diff': r['diff'], 'points': r['points'], 'form': r.get('form') or '',
+    } for r in d['table']]
+    games = [g for g in d['games'] if str(g['homeId']) in ids and str(g['awayId']) in ids]
+    fin = sorted([g for g in games if g['status'] == 'Ended'], key=lambda g: g['kickoff'], reverse=True)
+    up = sorted([g for g in games if g['status'] != 'Ended'], key=lambda g: g['kickoff'])
+    def g(g):
+        return {'id': str(g['id']), 'round': g['round'], 'kickoff': g['kickoff'],
+                'home': str(g['homeId']), 'away': str(g['awayId']),
+                'homeApp': appid(g['homeId']), 'awayApp': appid(g['awayId']),
+                'homeGoals': g.get('homeGoals'), 'awayGoals': g.get('awayGoals')}
+    return {
+        'key': key, 'nameAr': d['league']['nameAr'], 'clubs': clubs, 'table': table,
+        'results': [g(x) for x in fin], 'upcoming': [g(x) for x in up],
+        'counts': {'clubs': len(clubs), 'games': len(games), 'gamesFinished': len(fin),
+                   'players': d['counts']['players'], 'playersWithStats': d['counts']['playersWithStats']},
+    }
+
+leagues = [build_league(k) for k in ('egypt', 'saudi', 'morocco')]
+
+# ---- player layer: merged egypt, priced from the current live file where the player is already there
+egy = leagues[0]
+club_by_id = {c['id']: c for c in egy['clubs']}
+merged = load(MERGED['egypt'])
+AR_EXTRA = load('ar-names-extra.json')
+COACHES = {(str(c['id']), (c.get('coach') or '').strip().lower()) for c in merged['clubs'] if c.get('coach')}
+seen, rows = set(), []
+for p in merged['players']:
+    pid = p.get('pid')
+    cid = str(p.get('clubId'))
+    if not pid or pid in seen or cid not in club_by_id:
+        continue
+    if (cid, (p.get('nameTm') or p.get('name') or '').strip().lower()) in COACHES:
+        continue
+    seen.add(pid)
+    pos = bucket(p)
+    club = club_by_id[cid]
+    rows.append({
+        'pid': pid, 'id': pid,
+        'name': AR_NAME.get(pid) or AR_EXTRA.get(p.get('nameTm') or p.get('name') or '') or p.get('nameTm') or p.get('name') or '',
+        'nameEn': p.get('nameTm') or p.get('name') or '',
+        'pos': pos or 'MF',
+        'posUnknown': pos is None,
+        'club': club['appId'], 'clubName': club['name'],
+        'price': (p.get('price') if p.get('price') is not None else OLD_PRICE.get(pid)),
+        'num': p.get('number') or p.get('jersey'),
+        'goals': p.get('goals'), 'assists': p.get('assists'), 'rating': p.get('rating'),
+        'mv': p.get('marketValueEur'),
+    })
+
+# price for players new to the app: same scale as the players already priced, by position and market value
+def fill_prices(rows):
+    by_pos = collections.defaultdict(list)
+    for r in rows:
+        if r['price'] is not None and r['mv']:
+            by_pos[r['pos']].append((r['mv'], r['price']))
+    for v in by_pos.values(): v.sort()
+    fallback = {pos: min(v)[1] for pos, v in by_pos.items()}
+    added = 0
+    for r in rows:
+        if r['price'] is not None: continue
+        pool = by_pos.get(r['pos'], [])
+        if r['mv'] and pool:
+            near = sorted(pool, key=lambda x: abs(x[0] - r['mv']))[:9]
+            r['price'] = round(statistics.median(p for _, p in near), 1)
+        else:
+            r['price'] = round(fallback.get(r['pos'], 4.0), 1)
+        added += 1
+    return added
+
+added = fill_prices(rows)
+
+
+def apply_positions(rows):
+    """خطوة البحث اليومي: مراكز اتأكدت من قوايم الأندية (ar-positions.json) بتتطبق قبل النشر."""
+    p = 'ar-positions.json'
+    if not os.path.exists(p):
+        print('positions map: none')
+        return rows
+    m = json.load(io.open(p, encoding='utf-8'))
+    fixed = []
+    for r in rows:
+        hit = m.get(r['pid'])
+        if hit and r.get('posUnknown') and hit.get('pos') in ('GK', 'DF', 'MF', 'FW'):
+            r['pos'] = hit['pos']
+            r['posUnknown'] = False
+            fixed.append((r['name'], r['clubName'], hit['pos']))
+    print('positions applied from research:', len(fixed), fixed)
+    return rows
+
+
+def drop_unknown_positions(rows):
+    """قاعدة أمير: مفيش اسم في البول من غير مركز. اللي لسه مش متأكد منه بيتشال."""
+    out, dropped = [], []
+    for r in rows:
+        if r.get('posUnknown'):
+            dropped.append((r['name'], r['clubName'], r['pid']))
+        else:
+            out.append(r)
+    print('dropped (position still unknown):', len(dropped), dropped)
+    return out
+
+
+rows = drop_coaches(rows)
+rows = apply_positions(rows)
+rows = drop_unknown_positions(rows)
+rows = arabize(rows)
+arabize_stats(rows)
+missing_names = sum(1 for r in rows if not r['nameEn'] == r['name'])
+
+out = {
+    'generatedAt': max(load(DATA[k])['fetchedAt'] for k in DATA),
+    'leagues': leagues,
+    'egyptPlayers': rows,
+}
+io.open(LIVE_PATH, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+
+# ages straight from the merged birth dates, so every player the app knows carries a real age
+by_id = {}
+for p in merged['players']:
+    pid, dob = p.get('pid'), p.get('dob')
+    if pid and dob and len(str(dob)) == 10:
+        by_id[pid] = dob
+io.open(AGES_PATH, 'w', encoding='utf-8').write(json.dumps({
+    'asOf': datetime.date.today().isoformat(), 'source': 'transfermarkt (merged daily dataset)', 'byId': by_id,
+}, ensure_ascii=False, separators=(',', ':')))
+
+print('leagues', [(L['key'], len(L['clubs']), len(L['results']), len(L['upcoming'])) for L in leagues])
+print('price moves applied (full sync)', 'all source prices')
+print('players', len(rows), 'priced new', added, 'unknown pos', sum(1 for r in rows if r['posUnknown']))
+print('latin names left', sum(1 for r in rows if LAT.search(r['name'])))
+print('ages', len(by_id))
+print('today fixtures:', [ (u['kickoff'], u['homeApp'], u['awayApp']) for u in egy['upcoming'][:4] ])
+print('egypt counts', egy['counts'])

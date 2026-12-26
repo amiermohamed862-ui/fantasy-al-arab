@@ -1,0 +1,112 @@
+FilGoal | لاعبي نادي المقاولون العرب - مصر
+
+# ![](https://semedia.filgoal.com/Photos/Team/Medium/11.png)المقاولون العرب
+
+ طلعت محرم مدرب الفريق 
+
+###### قائمة اللاعبين 
+
+| الرقم | الأسم | المركز | الجنسية | معلومات |
+| --- | --- | --- | --- | --- |
+| 1 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود أبو السعود | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 16 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود الحضري | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 18 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد فوزي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شريف رضا | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 5 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)لؤي وائل | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 23 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)جوزيف أوتشايا | مدافع | أوغندا | المركز: مدافع الجنسية: أوغندا |
+| 0 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عمار | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 29 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر كمال | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 3 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد إسماعيل حامد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 27 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)خالد عبد الفتاح | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)نادر هشام | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 26 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد مجدي كهربا | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 4 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حسن حسين | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 2 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف سفينة | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 14 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى جمال | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 12 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر الوحش | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 22 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)ميدو جابر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 20 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إسلام جابر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى صبحي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 99 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إدريسا تيام | وسط | موريتانيا | المركز: وسط الجنسية: موريتانيا |
+| 6 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد فؤاد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 8 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)دوكو دودو | وسط | بنين | المركز: وسط الجنسية: بنين |
+| 74 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عبد الناصر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 30 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عبد الرحمن أكمل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 28 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إبراهيم عادل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد ولد باهية | وسط | تونس | المركز: وسط الجنسية: تونس |
+| 7 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أنس بني عودة | وسط | فلسطين | المركز: وسط الجنسية: فلسطين |
+| 15 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد صندوقة | وسط | فلسطين | المركز: وسط الجنسية: فلسطين |
+| 17 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد رفعت | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 10 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شكري نجيب | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 9 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد سالم | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 99 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شادي حسين | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 25 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يواكيم أوجيرا | مهاجم | أوغندا | المركز: مهاجم الجنسية: أوغندا |
+| 1 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود أبو السعود | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 16 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود الحضري | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 18 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد فوزي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شريف رضا | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 5 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)لؤي وائل | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 23 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)جوزيف أوتشايا | مدافع | أوغندا | المركز: مدافع الجنسية: أوغندا |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عمار | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 29 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر كمال | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 3 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد إسماعيل حامد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 27 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)خالد عبد الفتاح | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)نادر هشام | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 7 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أنس بني عودة | مدافع | فلسطين | المركز: مدافع الجنسية: فلسطين |
+| 2 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف سفينة | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 14 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى جمال | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 12 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر الوحش | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 22 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)ميدو جابر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 20 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إسلام جابر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 26 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد مجدي كهربا | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى صبحي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 6 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد فؤاد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 8 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)دوكو دودو | وسط | بنين | المركز: وسط الجنسية: بنين |
+| 74 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عبد الناصر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 25 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يواكيم أوجيرا | وسط | أوغندا | المركز: وسط الجنسية: أوغندا |
+| 30 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عبد الرحمن أكمل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 4 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حسن حسين | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 28 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إبراهيم عادل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد ولد باهية | وسط | تونس | المركز: وسط الجنسية: تونس |
+| 15 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد صندوقة | وسط | فلسطين | المركز: وسط الجنسية: فلسطين |
+| 17 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد رفعت | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 70 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)كريم علي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 10 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شكري نجيب | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 9 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد سالم | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 99 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شادي حسين | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 99 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إدريسا تيام | مهاجم | موريتانيا | المركز: مهاجم الجنسية: موريتانيا |
+| 1 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود أبو السعود | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 16 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود الحضري | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 18 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد فوزي | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شريف رضا | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 5 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)لؤي وائل | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 23 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)جوزيف أوتشايا | مدافع | أوغندا | المركز: مدافع الجنسية: أوغندا |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عمار | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 29 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر كمال | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 3 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد إسماعيل حامد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 27 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)خالد عبد الفتاح | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)نادر هشام | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 26 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد مجدي كهربا | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 4 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حسن حسين | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 2 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف سفينة | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 79 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أدهم كمال | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 14 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى جمال | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 12 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر الوحش | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 22 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)ميدو جابر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 20 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إسلام جابر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 17 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى صبحي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 99 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إدريسا تيام | وسط | موريتانيا | المركز: وسط الجنسية: موريتانيا |
+| 6 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد فؤاد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 8 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)دوكو دودو | وسط | بنين | المركز: وسط الجنسية: بنين |
+| 74 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عبد الناصر | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 30 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عبد الرحمن أكمل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 28 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)إبراهيم عادل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد ولد باهية | وسط | تونس | المركز: وسط الجنسية: تونس |
+| 7 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أنس بني عودة | وسط | فلسطين | المركز: وسط الجنسية: فلسطين |
+| 15 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد صندوقة | وسط | فلسطين | المركز: وسط الجنسية: فلسطين |
+| 17 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد رفعت | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 70 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)كريم علي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 10 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شكري نجيب | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 9 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد سالم | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 99 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)شادي حسين | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 25 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يواكيم أوجيرا | مهاجم | أوغندا | المركز: مهاجم الجنسية: أوغندا |

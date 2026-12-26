@@ -1,0 +1,42 @@
+// Static build: bundles src/ into dist/main.js and copies public/ next to it.
+import { build } from 'esbuild';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+
+// Absolute URLs like /fonts/... /crests/... are served from public/, not bundled.
+const keepAbsolute = {
+    name: 'keep-absolute-assets',
+    setup(b) {
+        b.onResolve({ filter: /^\// }, (a) => (a.kind === 'url-token' ? { path: a.path, external: true } : undefined));
+    },
+};
+
+await build({
+    entryPoints: [path.join(root, 'web/entry.tsx')],
+    bundle: true,
+    minify: true,
+    sourcemap: false,
+    format: 'iife',
+    target: ['es2019'],
+    outfile: path.join(dist, 'main.js'),
+    loader: { '.png': 'file', '.webp': 'file', '.jpg': 'file', '.svg': 'file', '.woff2': 'file' },
+    alias: { '@instinct/files': path.join(root, 'web/instinct-files-shim.tsx') },
+    define: { 'process.env.NODE_ENV': '"production"' },
+    plugins: [keepAbsolute],
+    logLevel: 'info',
+});
+
+// index.html + static assets (crests, photos, leagues, fonts, icons, manifest)
+cpSync(path.join(root, 'web/index.html'), path.join(dist, 'index.html'));
+cpSync(path.join(root, 'web/manifest.webmanifest'), path.join(dist, 'manifest.webmanifest'));
+cpSync(path.join(root, 'web/icons'), path.join(dist, 'icons'), { recursive: true });
+cpSync(path.join(root, 'fz-g19/public'), dist, { recursive: true });
+
+console.log('built ->', dist);

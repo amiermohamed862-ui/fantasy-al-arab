@@ -1,0 +1,79 @@
+FilGoal | لاعبي نادي الشرقية إنبي - مصر
+
+# ![](https://semedia.filgoal.com/Photos/Team/Medium/150.png)الشرقية إنبي
+
+ محمد بركات مدرب الفريق 
+
+- ![](https://www.filgoal.com/images/placeholder-uni.svg) الزي
+- 1985 التأسيس
+- الموقع
+
+###### قائمة اللاعبين 
+
+| الرقم | الأسم | المركز | الجنسية | معلومات |
+| --- | --- | --- | --- | --- |
+| 16 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)رضا السيد | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 1 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عبد الرحمن سمير | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 29 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)رمضان مصطفى | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 8 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)هشام عادل | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 90 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد صبيحة | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 4 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد خليل كالوشا | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 20 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد سمير | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 5 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)سيف الخشاب | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 3 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مروان داوود | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 47 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد حمدي إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 31 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد محمود | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 2 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد سمير عبد الوهاب | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 24 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مهند بكري | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 36 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد شرقية | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 32 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حازم تمساح | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 74 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف عبدالواحد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 22 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد العجوز | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 30 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عصام | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 21 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد إسماعيل | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 37 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر أحمد عبدالمنعم | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمار حمدي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 6 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)زياد كمال | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 11 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد شريف حتحوت | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 14 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عماد ميهوب | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 7 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد نادر حواش | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 66 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد شداد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 39 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)سليمان جاربا | وسط | نيجيريا | المركز: وسط الجنسية: نيجيريا |
+| 77 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد جولدي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 15 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف سيد عبد الحفيظ | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 19 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)علي إيهاب | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 27 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر أسامة حسن | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 28 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حامد عبد الله | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 35 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أوسينو بوديان | وسط | السنغال | المركز: وسط الجنسية: السنغال |
+| 25 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)سيد سعيد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 38 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عرفات مسعود | وسط | تنزانيا | المركز: وسط الجنسية: تنزانيا |
+| 13 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)رزاق لابودية | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 10 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود كهربا | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 18 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حسام غانم | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 9 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد النحاس | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 44 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف لبيب | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مصطفى فوزي | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 40 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أنس رشدي | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد حمدي إبراهيم | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حسام غانم | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمود كهربا | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد النحاس | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 16 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)رضا السيد | حارس مرمى | مصر | المركز: حارس مرمى الجنسية: مصر |
+| 2 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد سمير | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 3 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)مروان داوود | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 15 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف سيد عبد الحفيظ | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 36 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد شرقية | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 32 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حازم تمساح | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 74 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)يوسف عبدالواحد | مدافع | مصر | المركز: مدافع الجنسية: مصر |
+| 30 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد عصام | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 31 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)عمر أحمد عبدالمنعم | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 44 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)زياد كمال | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 7 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أحمد نادر حواش | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 39 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)سليمان جاربا | وسط | نيجيريا | المركز: وسط الجنسية: نيجيريا |
+| 77 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد جولدي | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 35 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أوسينو بوديان | وسط | السنغال | المركز: وسط الجنسية: السنغال |
+| 25 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)سيد سعيد | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 13 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)رزاق لابودية | وسط | مصر | المركز: وسط الجنسية: مصر |
+| 18 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)حسام غانم | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 9 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)محمد النحاس | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |
+| 40 | ![](https://www.filgoal.com/images/coach-placeholder.jpg)أنس رشدي | مهاجم | مصر | المركز: مهاجم الجنسية: مصر |

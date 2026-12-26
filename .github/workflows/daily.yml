@@ -1,0 +1,74 @@
+name: daily-refresh
+
+# التحديث اليومي: بيانات جديدة → بيلد → نشر على Netlify
+# كل يوم 07:00 بتوقيت القاهرة (05:00 UTC)، وأي دفعة على main كمان.
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+
+      # 1) سحب البيانات من 365scores (لو المصدر وقع، البيلد بيكمّل ببيانات الريبو)
+      - name: fetch raw data
+        run: python3 fetch_data.py
+
+      # 2) بحث مراكز اللاعبين الناقصة من قوايم الأندية
+      - run: python3 positions_research.py
+
+      # 3) بيلد الداتا (المدربين بره، أسماء عربية، مفيش لاعب من غير مركز)
+      - run: python3 build_live_dec26.py
+
+      # 4) بيلد الموقع الثابت -> dist/
+      - run: npm run build
+
+      # 5) سجّل الداتا الجديدة في الريبو
+      - name: commit refreshed data
+        run: |
+          git config user.name "fantasy-arab-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "daily data refresh $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      # 6) النشر على Netlify
+      - name: deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli@17 deploy --dir=dist --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
+
+      - name: check the live site answers
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://fantasy-al-arab.netlify.app/)
+          echo "live site: HTTP $code"
+          test "$code" = "200"

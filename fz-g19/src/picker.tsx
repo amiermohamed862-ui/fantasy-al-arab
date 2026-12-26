@@ -1,0 +1,195 @@
+import React, { useMemo, useState } from 'react';
+import { Player, Pos, CLUBS } from './data';
+import { CLUB_COLOR } from './clubColors';
+import { ClubCrest, Kit, POS_LABEL, ShirtMark, millions, posText } from './pitchkit';
+
+// اختيار اللاعب: a bottom sheet built like a real scouting table — a coloured position bar,
+// a clear column head, one row per player, and a search/filter panel that opens on top.
+// The player sheet markup: one structure, one look.
+
+export type PickerSort = 'priceAsc' | 'priceDesc' | 'name';
+
+type Props = {
+    pos: Pos | 'all';
+    target: 'xi' | 'bench';
+    players: Player[];
+    inSquad: (id: string) => boolean;
+    onAdd: (p: Player) => void;
+    onScout: (p: Player) => void;
+    onClose: () => void;
+    onPosChange: (pos: Pos | 'all') => void;
+    query: string;
+    onQuery: (q: string) => void;
+    limit: number;
+    onMore: () => void;
+    points?: Map<string, { value: number | null; reason: string }>;
+    pointsRound?: number;
+};
+
+const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
+
+export function PickerSheet(p: Props) {
+    const [pos, setPos] = useState<Pos | 'all'>(p.pos);
+    const [filtersOpen, setFiltersOpen] = useState(false);
+    const [sort, setSort] = useState<PickerSort>('priceAsc');
+    const [team, setTeam] = useState<string>('all');
+    const [draftQuery, setDraftQuery] = useState(p.query);
+
+    const clubOf = useMemo(() => {
+        const m = new Map<string, string>();
+        CLUBS.forEach((c) => m.set(c.id, c.name));
+        return m;
+    }, []);
+
+    const rows = useMemo(() => {
+        const q = p.query.trim().toLowerCase();
+        return p.players
+            .filter((x) => (pos === 'all' ? true : x.pos === pos))
+            .filter((x) => (team === 'all' ? true : x.club === team))
+            .filter((x) => (q === '' ? true : x.name.toLowerCase().indexOf(q) >= 0 || x.clubName.toLowerCase().indexOf(q) >= 0))
+            .sort((a, b) => sort === 'name'
+                ? a.name.localeCompare(b.name, 'ar')
+                : sort === 'priceDesc' ? (b.price - a.price || a.name.localeCompare(b.name, 'ar'))
+                : (a.price - b.price || a.name.localeCompare(b.name, 'ar')));
+    }, [p.players, pos, p.query, team, sort]);
+
+    // A position view shows every player in that position; only the mixed view pages.
+    const shown = pos === 'all' ? rows.slice(0, p.limit) : rows;
+    const posName = pos === 'all' ? 'كل المراكز' : POS_LABEL[pos];
+    const bench = p.target === 'bench';
+
+    // Grouped by position so the list reads as four squads, not one long list.
+    const groups = useMemo(() => {
+        const order = pos === 'all' ? POS_ORDER : [pos as Pos];
+        return order.map((pos) => ({ pos, list: shown.filter((x) => x.pos === pos) })).filter((g) => g.list.length > 0);
+    }, [shown, pos]);
+
+    const row = (x: Player, i: number) => {
+        const club = CLUB_COLOR[x.club] || '#585254';
+        const added = p.inSquad(x.id);
+        const pt = p.points ? p.points.get(x.id) : undefined;
+        return <li key={x.id}>
+            <button type="button" className={added ? 'fz-pk-row is-added' : 'fz-pk-row'} data-pid={x.id}
+                style={{ '--club': club } as React.CSSProperties}
+                disabled={added} onClick={() => p.onAdd(x)}
+                aria-label={added ? `${x.name} — في فريقك` : `أضف ${x.name} للفريق`}>
+                <span className="fz-pk-rank">{i + 1}</span>
+                <span className="fz-pk-kit">
+                    <Kit club={x.club} />
+                    <ShirtMark club={x.club} num={x.num} small />
+                </span>
+                <span className="fz-pk-name">
+                    <span className="fz-pk-pname">{x.name}</span>
+                    <span className="fz-pk-pmeta">{posText(x.pos, x.posUnknown)}</span>
+                </span>
+                <span className="fz-pk-club"><ClubCrest club={x.club} small /></span>
+                <span className="fz-pk-stats">
+                    <span className="fz-pk-price">{millions(x.price)}</span>
+                    <span className={pt && pt.value !== null ? 'fz-pk-points is-num' : 'fz-pk-points'}
+                        title={pt ? (pt.value !== null ? `نقاطه في الجولة ${p.pointsRound ?? ''}` : pt.reason) : 'مفيش إحصائيات للجولة دي لسه'}>
+                        <span className="fz-pk-pval">{pt && pt.value !== null ? pt.value : '—'}</span>
+                        <span className="fz-pk-plabel">نقاط</span>
+                    </span>
+                </span>
+                <span className="fz-pk-tick" aria-hidden="true">✓</span>
+            </button>
+        </li>;
+    };
+
+    let counter = 0;
+    return <div className={bench ? 'fz-sheet fz-pk is-bench' : 'fz-sheet fz-pk'}>
+        <div className="fz-pk-bar">
+            <button type="button" className="fz-pk-filter" aria-pressed={filtersOpen}
+                onClick={() => { setDraftQuery(p.query); setFiltersOpen((v) => !v); }}
+                aria-label="فلتر وترتيب">
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                    <path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0" />
+                    <circle cx="16" cy="7" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="17" r="2" />
+                </svg>
+            </button>
+            <span className="fz-pk-bar-pos">{posName}</span>
+            <span className="fz-pk-bar-count">{`${rows.length}`}</span>
+            <button type="button" className="fz-pk-close" onClick={p.onClose} aria-label="إغلاق">✕</button>
+        </div>
+
+        <div className="fz-pk-chips" role="group" aria-label="المركز">
+            {(['all', ...POS_ORDER] as (Pos | 'all')[]).map((v) => <button type="button" key={v}
+                className="fz-pk-chip" aria-pressed={pos === v} onClick={() => { setPos(v); p.onPosChange(v); }}>
+                {v === 'all' ? 'الكل' : POS_LABEL[v]}
+            </button>)}
+        </div>
+
+        {filtersOpen
+            ? <div className="fz-pk-filters">
+                <span className="fz-pk-filters-title">بحث</span>
+                <div className="fz-pk-frow fz-pk-frow-sort">
+                    <span className="fz-pk-flabel">ترتيب حسب</span>
+                    <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'priceAsc'} onClick={() => setSort('priceAsc')}>الأرخص أولاً</button>
+                    <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'priceDesc'} onClick={() => setSort('priceDesc')}>الأغلى أولاً</button>
+                    <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'name'} onClick={() => setSort('name')}>الاسم أ→ي</button>
+                </div>
+                <div className="fz-pk-frow fz-pk-frow-team">
+                    <span className="fz-pk-flabel">الفريق</span>
+                    <select className="fz-pk-select" value={team} onChange={(e) => setTeam(e.target.value)} aria-label="الفريق">
+                        <option value="all">كل الفرق</option>
+                        {CLUBS.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar')).map((c) =>
+                            <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                </div>
+                <input className="fz-pk-search" type="text" value={draftQuery} placeholder="بحث باسم اللاعب"
+                    aria-label="بحث باسم اللاعب" onChange={(e) => setDraftQuery(e.target.value)} />
+                <button type="button" className="fz-pk-go" onClick={() => { p.onQuery(draftQuery); setFiltersOpen(false); }}>بحث</button>
+            </div>
+            : null}
+
+        <div className="fz-pk-head" aria-hidden="true">
+            <span className="fz-pk-head-rank">#</span>
+            <span className="fz-pk-head-name">إسم اللاعب</span>
+            <span className="fz-pk-head-club" title="الفريق">النادي</span>
+            <span className="fz-pk-head-price">السعر</span>
+            <span className="fz-pk-head-points">النقاط</span>
+            <span className="fz-pk-head-kit">القميص</span>
+        </div>
+
+        {(() => {
+            const hasAny = Boolean(p.points && p.points.size > 0);
+            if (!hasAny) return <p className="fz-pk-note">
+                {`${rows.length} لاعب${pos === 'all' ? '' : ' في المركز'}، ومعروض منهم ${Math.min(p.limit, rows.length)}. مفيش إحصائيات ماتشات للجولة ${p.pointsRound ?? ''} لسه، فمكان النقاط «—».`}
+            </p>;
+            const withPts = p.points ? shown.filter((x) => { const v = p.points!.get(x.id); return v && v.value !== null; }).length : 0;
+            const dash = p.points ? shown.filter((x) => { const v = p.points!.get(x.id); return !v || v.value === null; }) : [];
+            const noPos = dash.filter((x) => { const v = p.points!.get(x.id); return v && v.reason === 'مركزه مش معروف'; }).length;
+            const noMatch = dash.filter((x) => { const v = p.points!.get(x.id); return v && v.reason.indexOf('ما خلصش') >= 0; }).length;
+            const noPlay = dash.filter((x) => { const v = p.points!.get(x.id); return v && v.reason === 'ملعبش في الجولة'; }).length;
+            const other = dash.length - noPos - noMatch - noPlay;
+            const parts: string[] = [];
+            if (noPos > 0) parts.push(`${noPos} مركزه مش معروف`);
+            if (noMatch > 0) parts.push(`${noMatch} ماتشه في الجولة لسه ما خلصش`);
+            if (noPlay > 0) parts.push(`${noPlay} ملعبش في الجولة (صفر)`);
+            if (other > 0) parts.push(`${other} فيه خانة في إحصائياته لسه من غير مصدر`);
+            return <p className="fz-pk-note">
+                {`${rows.length} لاعب${pos === 'all' ? '' : ' في المركز'}، ومعروض منهم ${Math.min(p.limit, rows.length)}.`}
+                {p.points ? ` النقاط دي نقاط الجولة ${p.pointsRound ?? ''} من إحصائيات الماتشات (${withPts} لاعب ليه رقم).` : ''}
+                {parts.length > 0 ? ` «—» عند ${parts.join('، و')}.` : ''}
+            </p>;
+        })()}
+
+        {shown.length === 0
+            ? <p className="fz-pk-empty">مفيش لاعب مطابق. جرّب اسم تاني أو غيّر الفريق.</p>
+            : <div className="fz-pk-list">
+                {groups.map((g) => <div className="fz-pk-group" key={g.pos}>
+                    {pos === 'all' ? <div className="fz-pk-group-head">
+                        <span className="fz-pk-group-name">{POS_LABEL[g.pos]}</span>
+                        <span className="fz-pk-group-line" />
+                        <span className="fz-pk-group-count">{`${g.list.length}`}</span>
+                    </div> : null}
+                    <ul className="fz-pk-rows">{g.list.map((x) => row(x, counter++))}</ul>
+                </div>)}
+            </div>}
+
+        {rows.length > p.limit
+            ? <button type="button" className="fz-pk-more" onClick={p.onMore}>{`اعرض ١٢ لاعب كمان (${rows.length - p.limit} فاضلين)`}</button>
+            : null}
+
+    </div>;
+}

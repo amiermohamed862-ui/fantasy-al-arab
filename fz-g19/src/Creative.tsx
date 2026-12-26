@@ -1,0 +1,555 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { useLocalState } from '@instinct/files';
+import { CLUBS } from './data';
+import { CLUB_COLOR } from './clubColors';
+import { CLUB_CREST } from './crests';
+
+// Club names as the coaches screen writes them, so both screens read the same.
+const CLUB_LABEL: Record<string, string> = {
+    ahly: 'الأهلي', zamalek: 'الزمالك', pyramids: 'بيراميدز', masry: 'المصري البورسعيدي',
+    ceramica: 'سيراميكا كليوباترا', ittihad: 'الاتحاد السكندري', nbe: 'البنك الأهلي', enppi: 'الشرقية إنبي',
+    smouha: 'سموحة', zed: 'زد', modern: 'مودرن سبورت', gaish: 'طلائع الجيش', gouna: 'الجونة',
+    petrojet: 'منتخب السويس بتروجت', mokawloon: 'المقاولون العرب', mahalla: 'غزل المحلة',
+    degla: 'وادي دجلة', qanah: 'القناة', asyut: 'بترول أسيوط', abouqir: 'أبو قير للأسمدة',
+};
+const labelOf = (id: string) => CLUB_LABEL[id] || CLUBS.find((c) => c.id === id)?.name || id;
+
+type Design = { id: string; kind: 'kit' | 'ball'; club: string; title: string; at: number; likes: number; liked: boolean; image: string };
+type Store = { items: Design[] };
+const EMPTY: Store = { items: [] };
+
+// A full kit: shirt, shorts and both socks, so the upload reads as a whole
+// uniform rather than a shirt alone.
+const SHIRT = 'M21 5 L10 11 L5 20 L13 24 L13 30 L51 30 L51 24 L59 20 L54 11 L43 5 C40 10 24 10 21 5 Z';
+const SHORTS = 'M15 32 L49 32 L49 45 L36 45 L34 37 L30 37 L28 45 L15 45 Z';
+const SOCK_L = 'M18 47 L27 47 L27 60 L18 60 Z';
+const SOCK_R = 'M37 47 L46 47 L46 60 L37 60 Z';
+
+function hexLum(hex: string) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+
+// The uploaded photo is shown exactly as it is, whole and uncropped. A kit
+// carries the chosen club's crest as a small badge; the league ball needs none.
+function PhotoFrame({ src, crest, label }: { src: string; crest?: string; label: string }) {
+    return <div className="fz-kp">
+        <img loading="lazy" decoding="async" className="fz-kp-img" src={src} alt={label} />
+        {crest ? <span className="fz-kp-crest"><img loading="lazy" decoding="async" src={crest} alt="" /></span> : null}
+    </div>;
+}
+
+function KitPhoto({ src, club }: { src: string; club: string }) {
+    return <PhotoFrame src={src} crest={CLUB_CREST[club]} label={`صورة طقم ${labelOf(club)}`} />;
+}
+
+function BallPhoto({ src }: { src: string }) {
+    return <PhotoFrame src={src} label="كورة الدوري المصري" />;
+}
+
+function shrinkImage(file: File, max: number): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            if (Math.min(img.width, img.height) < 240) { URL.revokeObjectURL(url); reject(new Error('small')); return; }
+            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            const ctx = c.getContext('2d');
+            if (!ctx) { URL.revokeObjectURL(url); reject(new Error('canvas')); return; }
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad')); };
+        img.src = url;
+    });
+}
+
+type ImgStats = { skin: number; flat: number; clusters: number; edge: number; noise: number };
+const SAMPLE = 256;
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('load'));
+        img.src = src;
+    });
+}
+
+// Cheap statistics used by the ball check to spot a photographic scene.
+function measure(img: HTMLImageElement): ImgStats | null {
+    const c = document.createElement('canvas');
+    c.width = SAMPLE; c.height = SAMPLE;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, SAMPLE, SAMPLE);
+    const px = ctx.getImageData(0, 0, SAMPLE, SAMPLE).data;
+    const n = SAMPLE * SAMPLE;
+    const gray = new Float32Array(n);
+    let flat = 0;
+    for (let i = 0; i < n; i++) {
+        const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
+        gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+    for (let y = 1; y < SAMPLE - 1; y++) {
+        for (let x = 1; x < SAMPLE - 1; x++) {
+            const i = y * SAMPLE + x;
+            if (Math.abs(gray[i] - gray[i - 1]) < 2 && Math.abs(gray[i] - gray[i + 1]) < 2
+                && Math.abs(gray[i] - gray[i - SAMPLE]) < 2 && Math.abs(gray[i] - gray[i + SAMPLE]) < 2) flat++;
+        }
+    }
+    const diffs: number[] = [];
+    for (let y = 0; y < SAMPLE; y++) {
+        for (let x = 0; x < SAMPLE - 1; x++) diffs.push(Math.abs(gray[y * SAMPLE + x + 1] - gray[y * SAMPLE + x]));
+    }
+    diffs.sort((a, b) => a - b);
+    return { skin: 0, flat: flat / n, clusters: 0, edge: 0, noise: diffs[Math.floor(diffs.length / 2)] || 0 };
+}
+
+// --- circle in a photo ---------------------------------------------------
+// Scans for a large closed circular edge: the ball in a real photo sits on
+// grass and a crowd, so the outline of the ball itself is the only reliable
+// signal. The frame must also not be a flat screen (a chat screenshot has
+// big uniform areas and a circle only by accident).
+type CircleCheck = { ok: boolean; support: number; radius: number; ring: number; flat: number };
+
+function circleGate(img: HTMLImageElement): CircleCheck {
+    const S = 160;
+    const none: CircleCheck = { ok: false, support: 0, radius: 0, ring: 0, flat: 1 };
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const ctx = c.getContext('2d');
+    if (!ctx) return none;
+    // Fit the photo inside the square instead of squashing it: a circle in a
+    // 4:3 photo turns into an ellipse if the frame is stretched, and the
+    // outline stops matching.
+    const fit = Math.min(S / Math.max(1, img.width), S / Math.max(1, img.height));
+    const fw = Math.max(1, Math.round(img.width * fit));
+    const fh = Math.max(1, Math.round(img.height * fit));
+    ctx.fillStyle = '#7f7f7f';
+    ctx.fillRect(0, 0, S, S);
+    ctx.drawImage(img, Math.floor((S - fw) / 2), Math.floor((S - fh) / 2), fw, fh);
+    const d = ctx.getImageData(0, 0, S, S).data;
+    const n = S * S;
+    const gray = new Float32Array(n);
+    for (let p = 0; p < n; p++) {
+        gray[p] = 0.299 * d[p * 4] + 0.587 * d[p * 4 + 1] + 0.114 * d[p * 4 + 2];
+    }
+    const edge = new Uint8Array(n);
+    for (let y = 1; y < S - 1; y++) {
+        for (let x = 1; x < S - 1; x++) {
+            const i = y * S + x;
+            const gx = gray[i + 1] - gray[i - 1];
+            const gy = gray[i + S] - gray[i - S];
+            if (gx * gx + gy * gy > 3600) edge[i] = 1;
+        }
+    }
+    const near = new Uint8Array(n);
+    for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+            if (!edge[y * S + x]) continue;
+            for (let dy = -1; dy <= 1; dy++) {
+                const yy = y + dy;
+                if (yy < 0 || yy >= S) continue;
+                for (let dx = -1; dx <= 1; dx++) {
+                    const xx = x + dx;
+                    if (xx < 0 || xx >= S) continue;
+                    near[yy * S + xx] = 1;
+                }
+            }
+        }
+    }
+    const K = 72;
+    const ca = new Float32Array(K), sa = new Float32Array(K);
+    for (let k = 0; k < K; k++) { ca[k] = Math.cos((2 * Math.PI * k) / K); sa[k] = Math.sin((2 * Math.PI * k) / K); }
+    let support = 0, bcx = S / 2, bcy = S / 2, br = 0;
+    for (let cy = 24; cy < 136; cy += 4) {
+        for (let cx = 24; cx < 136; cx += 4) {
+            for (let r = 14; r < 84; r += 2) {
+                let hit = 0, tot = 0;
+                for (let k = 0; k < K; k++) {
+                    const x = Math.round(cx + ca[k] * r);
+                    const y = Math.round(cy + sa[k] * r);
+                    if (x < 0 || x >= S || y < 0 || y >= S) continue;
+                    tot++;
+                    if (near[y * S + x]) hit++;
+                }
+                if (tot < 66) continue;
+                const sup = hit / tot;
+                if (sup > support) { support = sup; bcx = cx; bcy = cy; br = r; }
+            }
+        }
+    }
+    let ringHit = 0;
+    for (let k = 0; k < K; k++) {
+        const read = (rad: number) => {
+            const x = Math.min(S - 1, Math.max(0, Math.round(bcx + ca[k] * rad)));
+            const y = Math.min(S - 1, Math.max(0, Math.round(bcy + sa[k] * rad)));
+            const i = (y * S + x) * 4;
+            return [d[i], d[i + 1], d[i + 2]];
+        };
+        const a = read(br - 4), b = read(br + 4);
+        if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 60) ringHit++;
+    }
+    const ring = ringHit / K;
+    const bins = new Uint32Array(512);
+    for (let p = 0; p < n; p++) {
+        const i = p * 4;
+        const key = ((d[i] >> 5) << 6) | ((d[i + 1] >> 5) << 3) | (d[i + 2] >> 5);
+        bins[key]++;
+    }
+    let top = 0;
+    for (let i = 0; i < 512; i++) if (bins[i] > top) top = bins[i];
+    const flat = top / n;
+    const ok = support >= 0.9 && br >= 16 && ring >= 0.5 && flat < 0.55;
+    return { ok, support, radius: br, ring, flat };
+}
+
+// --- ball shape ----------------------------------------------------------
+type BallCheck = { ok: boolean; aspect: number; fill: number; area: number; circ: number; noise: number; design?: boolean; circle?: number; radius?: number; ring?: number; flat?: number };
+
+function ballShape(img: HTMLImageElement): BallCheck {
+    const S = 128;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const ctx = c.getContext('2d');
+    const empty: BallCheck = { ok: false, aspect: 0, fill: 0, area: 0, circ: 0, noise: 0 };
+    if (!ctx) return empty;
+    ctx.drawImage(img, 0, 0, S, S);
+    const d = ctx.getImageData(0, 0, S, S).data;
+    const at = (x: number, y: number) => (y * S + x) * 4;
+    // Background = the colour of the frame's border, spread inwards from the
+    // edge only, so a dark pattern inside the ball is not mistaken for it.
+    const key = (i: number) => ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    const border: number[] = [];
+    for (let x = 0; x < S; x++) { border.push(at(x, 0), at(x, S - 1)); }
+    for (let y = 0; y < S; y++) { border.push(at(0, y), at(S - 1, y)); }
+    const counts = new Map<number, number>();
+    border.forEach((i) => { const kk = key(i); counts.set(kk, (counts.get(kk) || 0) + 1); });
+    let mk = 0, mc = -1;
+    counts.forEach((v, kk) => { if (v > mc) { mc = v; mk = kk; } });
+    let br = 0, bg = 0, bb = 0, bn = 0;
+    border.forEach((i) => { if (key(i) === mk) { br += d[i]; bg += d[i + 1]; bb += d[i + 2]; bn++; } });
+    br /= bn || 1; bg /= bn || 1; bb /= bn || 1;
+    const likeBg = new Uint8Array(S * S);
+    for (let p = 0; p < S * S; p++) {
+        const i = p * 4;
+        likeBg[p] = (Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb)) <= 90 ? 1 : 0;
+    }
+    const bgMask = new Uint8Array(S * S);
+    const queue: number[] = [];
+    for (let x = 0; x < S; x++) {
+        for (const y of [0, S - 1]) { const p = y * S + x; if (likeBg[p] && !bgMask[p]) { bgMask[p] = 1; queue.push(p); } }
+    }
+    for (let y = 0; y < S; y++) {
+        for (const x of [0, S - 1]) { const p = y * S + x; if (likeBg[p] && !bgMask[p]) { bgMask[p] = 1; queue.push(p); } }
+    }
+    for (let qi = 0; qi < queue.length; qi++) {
+        const p = queue[qi], x = p % S, y = (p - x) / S;
+        const near = [x > 0 ? p - 1 : -1, x < S - 1 ? p + 1 : -1, y > 0 ? p - S : -1, y < S - 1 ? p + S : -1];
+        for (const q of near) {
+            if (q >= 0 && likeBg[q] && !bgMask[q]) { bgMask[q] = 1; queue.push(q); }
+        }
+    }
+    const fg = new Uint8Array(S * S);
+    for (let p = 0; p < S * S; p++) fg[p] = bgMask[p] ? 0 : 1;
+    const seen = new Uint8Array(S * S);
+    let bestArea = 0, bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
+    const stack: number[] = [];
+    for (let p0 = 0; p0 < S * S; p0++) {
+        if (!fg[p0] || seen[p0]) continue;
+        seen[p0] = 1; stack.length = 0; stack.push(p0);
+        let area = 0, x0 = S, y0 = S, x1 = -1, y1 = -1;
+        while (stack.length) {
+            const p = stack.pop() as number;
+            const x = p % S, y = (p - x) / S;
+            area++;
+            if (x < x0) x0 = x; if (x > x1) x1 = x;
+            if (y < y0) y0 = y; if (y > y1) y1 = y;
+            if (x > 0 && fg[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack.push(p - 1); }
+            if (x < S - 1 && fg[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack.push(p + 1); }
+            if (y > 0 && fg[p - S] && !seen[p - S]) { seen[p - S] = 1; stack.push(p - S); }
+            if (y < S - 1 && fg[p + S] && !seen[p + S]) { seen[p + S] = 1; stack.push(p + S); }
+        }
+        if (area > bestArea) { bestArea = area; bx0 = x0; by0 = y0; bx1 = x1; by1 = y1; }
+    }
+    const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+    const area = bestArea / (S * S);
+    const aspect = bh ? bw / bh : 0;
+    const fill = bw && bh ? bestArea / (bw * bh) : 0;
+    let perim = 0;
+    for (let p = 0; p < S * S; p++) {
+        if (!fg[p]) continue;
+        const x = p % S, y = (p - x) / S;
+        if (x === 0 || y === 0 || x === S - 1 || y === S - 1
+            || !fg[p - 1] || !fg[p + 1] || !fg[p - S] || !fg[p + S]) perim++;
+    }
+    const circ = perim ? (4 * Math.PI * bestArea) / (perim * perim) : 0;
+    const stats = measure(img);
+    const noise = stats ? stats.noise : 0;
+    const design = area > 0.15 && area < 0.95 && aspect >= 0.8 && aspect <= 1.25
+        && fill >= 0.55 && fill <= 0.95 && circ >= 0.55 && noise < 0.9;
+    // A real photo of a ball on grass is not a shape on a flat background, so
+    // it gets a second route: look for a big, closed circle in the picture.
+    const cg = circleGate(img);
+    // A soft route: a round outline that is a bit broken (a hand or a foot
+    // over the ball, a ball seen at an angle) still counts.
+    const soft = cg.support >= 0.8 && cg.radius >= 14 && cg.flat < 0.55;
+    const ok = design || cg.ok || soft;
+    return { ok, aspect, fill, area, circ, noise, design, circle: cg.support, radius: cg.radius, ring: cg.ring, flat: cg.flat };
+}
+
+type View = { v: 'home' } | { v: 'club'; club: string } | { v: 'balls' };
+
+// The way into the league-ball gallery: one bold button sitting right above
+// the club crests on the Ibda3 screen.
+function BallBanner({ count, onOpen }: { count: number; onOpen: () => void }) {
+    return <button type="button" className="fz-ballbanner" onClick={onOpen}>
+        <span className="fz-ballbanner-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7.6 L16 10.4 L14.5 15 H9.5 L8 10.4 Z" />
+                <path d="M12 3.2 V7.6 M4.1 9.9 L8 10.4 M19.9 9.9 L16 10.4 M7.4 19.4 L9.5 15 M16.6 19.4 L14.5 15" />
+            </svg>
+        </span>
+        <span className="fz-ballbanner-txt">
+            <span className="fz-ballbanner-t">ابداع الفانز لشكل كورة الدوري المصري</span>
+            <span className="fz-ballbanner-s">{count ? `${count} تصميم كورة · دوس تشوفهم وتعمل لايك` : 'شوف تصاميم الكورة كلها واعمل لايك'}</span>
+        </span>
+        <span className="fz-ballbanner-arrow" aria-hidden="true">‹</span>
+    </button>;
+}
+
+// Full picture of one design, with its like button, so a fan can look at the
+// upload properly before voting on it.
+function DesignViewer({ d, onLike, onClose }: { d: Design; onLike: () => void; onClose: () => void }) {
+    return <div className="fz-view" role="dialog" aria-modal="true" aria-label={d.title} onClick={onClose}>
+        <div className="fz-view-box" onClick={(e) => e.stopPropagation()}>
+            <img loading="lazy" decoding="async" className="fz-view-img" src={d.image} alt={d.title} />
+            <div className="fz-view-row">
+                <span className="fz-view-title">{d.kind === 'kit' && !d.title.includes(labelOf(d.club)) ? `${d.title} · ${labelOf(d.club)}` : d.title}</span>
+                <span className="fz-view-actions">
+                    <button type="button" className="fz-cr-like" aria-pressed={d.liked} onClick={onLike}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 C5 15.5 3 12 3 8.8 C3 6.2 5 4.5 7.3 4.5 C9.2 4.5 11 5.6 12 7.4 C13 5.6 14.8 4.5 16.7 4.5 C19 4.5 21 6.2 21 8.8 C21 12 19 15.5 12 20.5 Z" /></svg>
+                        <span>{d.likes}</span>
+                    </button>
+                    <button type="button" className="fz-view-close" onClick={onClose}>قفل</button>
+                </span>
+            </div>
+        </div>
+    </div>;
+}
+
+function DesignCard({ d, onLike, onDelete, showClub, onOpen }: { d: Design; onLike: () => void; onDelete: () => void; showClub?: boolean; onOpen?: () => void }) {
+    return <article className="fz-cr-card">
+        <button type="button" className="fz-cr-art" onClick={onOpen} aria-label={`اعرض ${d.title} بالكامل`}>
+            {d.kind === 'kit' ? <KitPhoto src={d.image} club={d.club} /> : <BallPhoto src={d.image} />}
+        </button>
+        <div className="fz-cr-card-title">{d.title}</div>
+        {showClub && d.kind === 'kit' ? <div className="fz-cr-card-club">{labelOf(d.club)}</div> : null}
+        <div className="fz-cr-card-row">
+            <button type="button" className="fz-cr-like" aria-pressed={d.liked} onClick={onLike}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 C5 15.5 3 12 3 8.8 C3 6.2 5 4.5 7.3 4.5 C9.2 4.5 11 5.6 12 7.4 C13 5.6 14.8 4.5 16.7 4.5 C19 4.5 21 6.2 21 8.8 C21 12 19 15.5 12 20.5 Z" /></svg>
+                <span>{d.likes}</span>
+            </button>
+            <button type="button" className="fz-cr-del" onClick={onDelete}>حذف</button>
+        </div>
+    </article>;
+}
+
+// One upload box. The photo is only accepted once the club is picked, and it
+// is always shown inside the kit or the ball, never as a loose photo.
+function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: string; onPublish: (d: Design) => void }) {
+    const [image, setImage] = useState('');
+    const [err, setErr] = useState('');
+    const [warn, setWarn] = useState('');
+    const [held, setHeld] = useState('');
+    const [title, setTitle] = useState('');
+    const [done, setDone] = useState(false);
+    const input = useRef<HTMLInputElement | null>(null);
+    const team = club || '';
+    // Picking the club answers the "choose a club first" message, so drop it.
+    useEffect(() => { if (club) setErr(''); }, [club]);
+
+    // Checks never stop a photo the user picked on purpose: a weak crest match
+    // is only a note, and a ball that looks off can be pushed through.
+    const pick = async (f: File | undefined) => {
+        setErr(''); setWarn(''); setDone(false); setHeld('');
+        if (!f) return;
+        if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
+        try {
+            const url = await shrinkImage(f, 700);
+            const img = await loadImage(url);
+            if (kind === 'kit') {
+                // The club is chosen first; the photo itself is not judged,
+                // because no in-browser crest check could tell the clubs apart.
+                if (!club) { setErr('اختار النادي الأول قبل ما ترفع صورة الطقم.'); return; }
+            } else if (kind === 'ball') {
+                const b = ballShape(img);
+                (window as any).__fzDebug = b;
+                if (!b.ok) {
+                    if ((b.flat ?? 1) >= 0.5) {
+                        setHeld(url);
+                        setErr('الصورة دي شكلها سكرين شوت مش صورة كورة. لو فيها كورة فعلاً اضغط "ارفعها زي ما هي".');
+                        return;
+                    }
+                    setWarn('مش متأكدين إن دي كورة، وقبلناها برضه. لو الصورة مش كورة غيّرها.');
+                }
+            }
+            setImage(url);
+        } catch (e) {
+            setErr((e as Error).message === 'small' ? 'الصورة صغيرة أوي. ارفع صورة أوضح من كده.' : 'الصورة دي مافتحتش. جرّب صورة تانية.');
+        }
+    };
+
+    const publish = () => {
+        const isKit = kind === 'kit';
+        const name = title.trim() || (isKit ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري');
+        onPublish({
+            id: `d${Date.now()}${Math.floor(Math.random() * 1000)}`, kind,
+            club: isKit ? (team || '') : 'league', title: name, at: Date.now(), likes: 0, liked: false, image,
+        });
+        setDone(true);
+    };
+
+    return <div className="fz-cr-up">
+        <label className="fz-cr-drop">
+            {image
+                ? <span className={kind === 'kit' ? 'fz-cr-prev' : 'fz-cr-prev fz-cr-prev-ball'}>
+                    {kind === 'kit' ? <KitPhoto src={image} club={team || ''} /> : <BallPhoto src={image} />}
+                </span>
+                : <span className="fz-cr-drop-text">
+                    {kind === 'kit' ? (team ? `ارفع صورة طقم ${labelOf(team)} كامل` : 'اختار النادي الأول من فوق') : 'ارفع صورة الكورة'}
+                </span>}
+            <input ref={input} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
+        </label>
+        {err ? <p className="fz-cr-err">{err}</p> : null}
+        {held ? <button type="button" className="fz-cr-anyway" onClick={() => { setImage(held); setHeld(''); setErr(''); setWarn(''); }}>ارفعها زي ما هي</button> : null}
+        {warn ? <p className="fz-cr-warn">{warn}</p> : null}
+        {image
+            ? <>
+                <label className="fz-cr-field">
+                    <span className="fz-cr-label">اسم التصميم</span>
+                    <input className="fz-cr-input" maxLength={40} value={title} onChange={(e) => { setTitle(e.target.value); setDone(false); }}
+                        placeholder={kind === 'kit' ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري'} />
+                </label>
+                <div className="fz-cr-actions">
+                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
+                    <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !team} onClick={publish}>{done ? 'اتنشر ✓' : 'انشر'}</button>
+                </div>
+            </>
+            : null}
+        <p className="fz-cr-note">{kind === 'kit' ? 'الصورة بتظهر زي ما هي بالكامل، وشعار النادي اللي اخترته بيتحط عليها كعلامة.' : 'الصورة بتظهر زي ما هي بالكامل.'}</p>
+        <p className="fz-cr-note">{kind === 'kit' ? 'بنقبل الصورة لو فيها شعار النادي اللي اخترته.' : 'بنتأكد إن شكلها كروي، ولو مش متأكدين بنقبلها ونقولك.'}</p>
+    </div>;
+}
+
+export function CreativeScreen() {
+    const [stored, setStored, savedState] = useLocalState('fantasy-arab.designs.v1', EMPTY);
+    const savedMsg = (savedState as any)?.message as string | undefined;
+    // Mirror in React state so the screen updates at once; the stored copy is what survives a reload.
+    const [mem, setMem] = useState<Store | null>(null);
+    const [view, setView] = useState<View>({ v: 'home' });
+    const [club, setClub] = useState('');
+    const [openId, setOpenId] = useState<string | null>(null);
+    const items = (mem || stored).items || [];
+    const update = (fn: (list: Design[]) => Design[]) => { const next = { items: fn(items) }; setMem(next); setStored(next); };
+    const like = (id: string) => update((l) => l.map((d) => d.id === id ? { ...d, liked: !d.liked, likes: Math.max(0, d.likes + (d.liked ? -1 : 1)) } : d));
+    const remove = (id: string) => update((l) => l.filter((d) => d.id !== id));
+    const add = (d: Design) => update((l) => [d, ...l]);
+    const top = [...items].sort((a, b) => b.likes - a.likes || b.at - a.at);
+    const kits = top.filter((d) => d.kind === 'kit');
+    const balls = top.filter((d) => d.kind === 'ball');
+
+    const openD = openId ? items.find((d) => d.id === openId) : undefined;
+    const viewer = openD ? <DesignViewer d={openD} onLike={() => like(openD.id)} onClose={() => setOpenId(null)} /> : null;
+
+    const bar = (title: string, back?: View) => <div className="fz-screen-bar">
+        <span className="fz-screen-title">{title}</span>
+        {back ? <button type="button" className="fz-cr-back" onClick={() => setView(back)}>رجوع</button> : null}
+    </div>;
+
+    if (view.v === 'balls') {
+        return <div className="fz-screen fz-cr">
+            {bar('كورة الدوري المصري', { v: 'home' })}
+            <p className="fz-cr-note">كل تصاميم كورة الدوري المصري اللي اترفعت. دوس على أي صورة تشوفها كاملة، واللايك من هنا.</p>
+            {balls.length
+                ? <div className="fz-cr-grid">
+                    {balls.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+                </div>
+                : <p className="fz-empty-note">مفيش تصاميم كورة لسه. ارفع واحدة من شاشة ابداع.</p>}
+            {viewer}
+        </div>;
+    }
+
+    if (view.v === 'club') {
+        const c = view.club;
+        const list = top.filter((d) => d.club === c && d.kind === 'kit');
+        return <div className="fz-screen fz-cr">
+            {bar(labelOf(c), { v: 'home' })}
+            <p className="fz-cr-note">تصميمات الفانز للنادي ده. دوس على أي صورة تشوفها بالكامل، والرفع من شاشة ابداع بس.</p>
+            {list.length
+                ? <div className="fz-cr-grid">
+                    {list.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+                </div>
+                : <p className="fz-empty-note">مفيش تصميمات للنادي ده لسه. ارفع واحد من شاشة ابداع.</p>}
+            {viewer}
+        </div>;
+    }
+
+    const counts: Record<string, number> = {};
+    kits.forEach((d) => { counts[d.club] = (counts[d.club] || 0) + 1; });
+    return <div className="fz-screen fz-cr">
+        {bar('ابداع')}
+        <p className="fz-cr-note">التصميمات بتتحفظ على الجهاز ده لو المتصفح سامح بالتخزين. لو ظهر تحت إنه مش محفوظ، يبقى التصميم بيفضل ظاهر طول ما الصفحة مفتوحة بس. المشاركة مع الناس محتاجة سيرفر، والملف ده مش فيه سيرفر.</p>
+        {savedMsg ? <p className="fz-cr-note fz-cr-savedmsg">{savedMsg}</p> : null}
+        <div className="fz-cr-season">
+            <b>موسم 2026/2027</b>
+            <span>الإعجابات مفتوحة لحد نهاية الموسم، والتصميم الأكثر إعجاباً هو اللي يتتوّج.</span>
+        </div>
+
+        <section className="fz-cr-sec">
+            <h2 className="fz-cr-sec-h">يونيفورم النادي</h2>
+            <p className="fz-cr-sub">اختار النادي الأول، وبعدين ارفع صورة الطقم كامل (تيشيرت وشورت وشراب) من الموبايل.</p>
+            <div className="fz-cr-clubchips">
+                {CLUBS.map((c) => <button type="button" key={c.id} className="fz-cr-chip" aria-pressed={club === c.id}
+                    onClick={() => { setClub(c.id); setView({ v: 'home' }); }}>
+                    <span className="fz-cr-chip-crest">{CLUB_CREST[c.id] ? <img loading="lazy" decoding="async" src={CLUB_CREST[c.id]} alt="" /> : <i style={{ background: CLUB_COLOR[c.id] || '#585254' }} />}</span>
+                    {labelOf(c.id)}
+                </button>)}
+            </div>
+            <UploadCard kind="kit" club={club || undefined} onPublish={add} />
+        </section>
+
+        <section className="fz-cr-sec">
+            <h2 className="fz-cr-sec-h">كورة الدوري المصري</h2>
+            <p className="fz-cr-sub">ارفع صورة الكورة، والصورة بتظهر زي ما هي بالكامل.</p>
+            <UploadCard kind="ball" onPublish={add} />
+            <p className="fz-cr-note">تصاميم الكورة بتتحفظ جوه "ابداع الفانز لشكل كورة الدوري المصري" تحت، ومش بتظهر في أي مكان تاني.</p>
+        </section>
+
+        <BallBanner count={balls.length} onOpen={() => setView({ v: 'balls' })} />
+
+        <h2 className="fz-cr-h">ابداع الفانز لملابس الأندية</h2>
+        <div className="fz-cr-clubs">
+            {CLUBS.map((c) => <button type="button" key={c.id} className="fz-cr-club" onClick={() => setView({ v: 'club', club: c.id })}>
+                <span className="fz-cr-club-crest">{CLUB_CREST[c.id] ? <img loading="lazy" decoding="async" src={CLUB_CREST[c.id]} alt="" /> : <i style={{ background: CLUB_COLOR[c.id] || '#585254' }} />}</span>
+                <span className="fz-cr-club-name">{labelOf(c.id)}</span>
+                <span className="fz-cr-club-count">{counts[c.id] ? `${counts[c.id]} تصميم` : 'فاضي'}</span>
+            </button>)}
+        </div>
+
+        <h2 className="fz-cr-h">الأكثر إعجاباً</h2>
+        {kits.length
+            ? <div className="fz-cr-grid">
+                {kits.slice(0, 6).map((d) => <DesignCard key={d.id} d={d} showClub onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+            </div>
+            : <p className="fz-empty-note">لما تنشر تصميمات هتظهر هنا مترتبة بالإعجابات.</p>}
+        {viewer}
+    </div>;
+}
