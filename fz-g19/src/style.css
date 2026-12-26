@@ -2221,6 +2221,22 @@ img {
 /* فريقي: السحب من التيشيرت، فالمتصفح مايسحبش الصفحة من نقطة بداية التيشيرت. */
 .fz-mine .fz-kit-wrap,
 .fz-mine .fz-bench-kit { touch-action: none; }
+.fz-scout-inline {
+    margin: 12px 10px 0;
+    border: 1px solid var(--fz-line-2);
+    border-radius: 16px;
+    background: var(--fz-surface);
+    overflow: hidden;
+}
+.fz-scout-inline-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--fz-line);
+}
+.fz-scout-inline-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: var(--fz-ink); }
+.fz-scout-inline-step { font-size: 11px; font-weight: 700; color: var(--fz-lime); }
 .fz-bench-cap {
     position: absolute;
     inset-inline-end: -3px;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DataStamp } from './stamp';
 import { CLUBS, GAMEWEEKS, PLAYERS, Club, Player, Pos } from './data';
 import { PickerSheet } from './picker';
@@ -341,6 +341,10 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     // اختيار لاعب من بيكر اسكاوتنج مابيحطش اللاعب في الخانة على طول: بيفتح خطوة «ترشحه لمين؟»،
     // وبعد ما يترشح ينزل الخانة. مفيش لاعب في التشكيلة من غير ترشيح.
     const [pendingPlace, setPendingPlace] = useState<{ area: 'xi' | 'bench'; index: number; id: string } | null>(null);
+    const slotRef = useRef<HTMLDivElement | null>(null);
+    useEffect(() => {
+        if (slot && slotRef.current) slotRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, [slot]);
     const startSlotNominate = (pl: Player) => {
         if (!slot) return;
         if (slot.area === 'xi' && slotPos && pl.pos !== slotPos) {
@@ -1012,14 +1016,15 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         return out;
     }, [slot, slotEntry, slotPos, slotQuery, extras, byIdAll]);
 
+    // البيكر إنلاين تحت الملعب زي انتقالات بالظبط: مفيش شاشة منفصلة ولا سهم رجوع.
     const slotView = slot
-        ? <div className="fz-scout-flow">
-            <div className="fz-scout-flow-head">
-                <button type="button" className="fz-scout-back" onClick={() => { setSlot(null); setSlotQuery(''); }} aria-label="رجوع">→</button>
-                <span className="fz-scout-flow-title">
+        ? <div className="fz-scout-inline" ref={slotRef}>
+            <div className="fz-scout-inline-head">
+                <span className="fz-scout-inline-title">
                     {slotEntry ? slotEntry.name : `مين في ال${POS_LABEL[slotPos || 'MF']}؟`}
                 </span>
-                <span className="fz-scout-flow-step">{slot.area === 'bench' ? 'بدلاء' : POS_LABEL[slotPos || 'MF']}</span>
+                <span className="fz-scout-inline-step">{slot.area === 'bench' ? 'بدلاء' : POS_LABEL[slotPos || 'MF']}</span>
+                <button type="button" className="fz-x" onClick={() => { setSlot(null); setSlotQuery(''); }} aria-label="إغلاق">✕</button>
             </div>
             {slotEntry
                 ? <>
@@ -1405,7 +1410,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         </div>
 
         {(() => {
-            const openSheet = stepOne || abroadClubStep || stepTwo || stepThree || slotView || topScreen || topExtrasBoard || extrasBoard || extraNewSheet || extraMenuSheet || rankSheet || playerSheet || nomsSheet || myClubSheet;
+            const openSheet = stepOne || abroadClubStep || stepTwo || stepThree || topScreen || topExtrasBoard || extrasBoard || extraNewSheet || extraMenuSheet || rankSheet || playerSheet || nomsSheet || myClubSheet;
             if (openSheet) return openSheet;
             return <>
             <div className="fz-scout-pitchwrap">
@@ -1460,6 +1465,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                         })}
                     </div>
                 </div>
+                {slotView}
                 <button type="button" className="fz-scout-extras-btn" onClick={() => setSheet('extras')}>
                     <span className="fz-scout-extras-ic" aria-hidden="true"><Kit empty /></span>
                     <span className="fz-scout-extras-body">
