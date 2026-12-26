@@ -2,6 +2,7 @@
 // على أندرويد، new Notification من الصفحة مش بتظهر في الشريط؛ showNotification من
 // registration هي اللي بتظهر. الإشعار بيتطلب مرة واحدة بإذن من المستخدم.
 import type { MatchAlert } from './alerts';
+import { bannerFor } from './banner';
 
 const ICON = '/icons/icon-192.png';
 const BADGE = '/icons/icon-96.png';
@@ -73,10 +74,13 @@ export async function notifyMatchAlert(a: MatchAlert): Promise<boolean> {
     const reg = await registration();
     if (!reg) return false;
     try {
+        // صورة كبيرة بالتصميم (بانر بألوان النادي) — لو الرسم فشل، الإشعار يطلع نص بس.
+        const image = await bannerFor(a);
         await reg.showNotification(title(a), {
             body: body(a),
             icon: ICON,
             badge: BADGE,
+            ...(image ? { image } : {}),
             tag: a.id,                 // نفس الحدث = إشعار واحد، بيستبدل نفسه لو اتكرر
             renotify: false,
             data: { tab: a.kind === 'pred' ? 'mine' : 'points', id: a.id },
