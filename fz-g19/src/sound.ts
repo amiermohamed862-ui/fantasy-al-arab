@@ -1,7 +1,9 @@
 // صفارة الافتتاح: التسجيل اللي أمير اختاره (public/sounds/whistle.mp3).
 // المتصفح بيمنع الصوت قبل أول تفاعل، فبنحمّل الملف بعد أول رسم وبنشغّله مرة واحدة
 // أول ما المستخدم يلمس الشاشة — مش أوتوماتيك، ومش مع كل دوسة.
-const SRC = '/sounds/whistle.mp3';
+// المسار بيتحول لمجلد المشروع على GitHub Pages وقت البيلد، والـ?lease بتاع نسخة الملف
+// لازم يمشي مع الطلب زي الصور، وإلا الملف بيرفضه.
+const SRC = '/sounds/whistle.mp3' + (typeof window === 'undefined' ? '' : window.location.search);
 
 let el: HTMLAudioElement | null = null;
 let played = false;

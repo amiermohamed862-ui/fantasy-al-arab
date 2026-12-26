@@ -98,7 +98,7 @@ cpSync(path.join(root, 'fz-g19/public'), dist, { recursive: true });
 
 // تحويل المسارات المطلقة لمسارات تحت مجلد المشروع (Pages) — في الـHTML والـJS والـCSS
 if (BASE) {
-    const prefixes = ['/main.', '/chunk.', '/data/', '/crests/', '/photos/', '/leagues/', '/fonts/', '/icons/', '/sw.js', '/manifest.webmanifest'];
+    const prefixes = ['/main.', '/chunk.', '/data/', '/crests/', '/photos/', '/leagues/', '/fonts/', '/icons/', '/sounds/', '/sw.js', '/manifest.webmanifest'];
     const fix = (text) => {
         let out = text;
         for (const pre of prefixes) {
