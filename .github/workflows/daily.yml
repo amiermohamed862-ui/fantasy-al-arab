@@ -54,7 +54,9 @@ jobs:
       # 4) بيلد الموقع الثابت -> dist/
       - run: npm run build
 
-      # 5) سجّل الداتا الجديدة في الريبو
+      # 5) سجّل الداتا الجديدة في الريبو — بس لو فيه تغيير حقيقي في البيانات.
+      # سطر الوقت (generatedAt/fetchedAt) بيتغير مع كل تشغيل، فمش تغيير:
+      # بنقارن الملفات من غيره، ولو مفيش فرق حقيقي بنرجّع الملفات زي ما كانت وما بنعملش كوميت.
       - name: commit refreshed data
         run: |
           git config user.name "fantasy-arab-bot"
@@ -62,10 +64,37 @@ jobs:
           git add -A
           if git diff --cached --quiet; then
             echo "no data changes"
-          else
-            git commit -m "daily data refresh $(date -u +%Y-%m-%d)"
-            git push
+            exit 0
           fi
+          strip_stamps() { sed -E 's/"(generatedAt|fetchedAt)":"[^"]*"/"\1":""/g'; }
+          real=0
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            if [ ! -f "$f" ]; then
+              echo "real change (deleted): $f"
+              real=1
+              break
+            fi
+            if old=$(git show "HEAD:$f" 2>/dev/null); then
+              old=$(printf '%s' "$old" | strip_stamps)
+            else
+              old="__new_file__"
+            fi
+            new=$(strip_stamps < "$f")
+            if [ "$old" != "$new" ]; then
+              echo "real change: $f"
+              real=1
+              break
+            fi
+          done <<< "$(git diff --cached --name-only)"
+          if [ "$real" = "0" ]; then
+            echo "only timestamps changed — nothing to commit"
+            git reset -q
+            git checkout -- .
+            exit 0
+          fi
+          git commit -m "daily data refresh $(date -u +%Y-%m-%d)"
+          git push
 
       # 6) النشر على Netlify
       - name: deploy to Netlify
