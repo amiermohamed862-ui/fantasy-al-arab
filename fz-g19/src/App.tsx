@@ -491,7 +491,7 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
         if (!slot) return [];
         const club = slot.side === 'home' ? f.home : f.away;
         return PLAYERS
-            .filter((p) => p.club === club && matchesName(p, query))
+            .filter((p) => p.club === club && p.posSelectable !== false && matchesName(p, query))
             .sort((a, b) => (b.goals || 0) - (a.goals || 0) || b.price - a.price)
             .slice(0, 40);
     }, [slot, query, f.home, f.away]);
@@ -502,7 +502,7 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
     const firstList = useMemo(() => {
         const q = firstQuery.trim();
         return PLAYERS
-            .filter((p) => scopeClubs.indexOf(p.club) >= 0 && matchesName(p, q))
+            .filter((p) => scopeClubs.indexOf(p.club) >= 0 && p.posSelectable !== false && matchesName(p, q))
             .sort((a, b) => (b.goals || 0) - (a.goals || 0) || b.price - a.price)
             .slice(0, 40);
     }, [firstQuery, f.home, f.away, firstSide]);
@@ -510,7 +510,7 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
         const q = motmQuery.trim();
         const club = pick.motmSide === 'home' ? f.home : f.away;
         return PLAYERS
-            .filter((p) => p.club === club && matchesName(p, q))
+            .filter((p) => p.club === club && p.posSelectable !== false && matchesName(p, q))
             .sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.price - a.price)
             .slice(0, 40);
     }, [motmQuery, f.home, f.away, pick.motmSide]);
@@ -1438,13 +1438,20 @@ export function App() {
         const xi: string[] = [];
         const overflow: string[] = [];
         const missing: string[] = [];
+        const dropped: string[] = [];
         squad.ids.forEach((id) => {
             const p = byId.get(id);
+            if (p && p.posSelectable === false) { missing.push(id); dropped.push(p.name); return; }
             if (!p) { missing.push(id); return; }
             if (counts[p.pos] < need[p.pos] && xi.length < SQUAD_SIZE) { counts[p.pos] += 1; xi.push(id); }
             else overflow.push(id);
         });
-        const bench = (Array.isArray(squad.bench) ? squad.bench : []).filter((id) => Boolean(byId.get(id)));
+        const bench = (Array.isArray(squad.bench) ? squad.bench : []).filter((id) => {
+            const p = byId.get(id);
+            if (!p) return false;
+            if (p.posSelectable === false) { dropped.push(p.name); return false; }
+            return true;
+        });
         const toBench: string[] = [];
         const out: string[] = [];
         overflow.forEach((id) => {
@@ -1453,6 +1460,7 @@ export function App() {
             else out.push(p.name);
         });
         if (overflow.length === 0 && missing.length === 0) return;
+        const gone = dropped.filter((n, i, all) => all.indexOf(n) === i);
         const changed = overflow.map((id) => {
             const p = byId.get(id) as Player;
             const from = p.posChangedFrom ? POS_LABEL[p.posChangedFrom] : '';
@@ -1461,7 +1469,8 @@ export function App() {
         const parts: string[] = [];
         if (toBench.length > 0) parts.push(`${toBench.join('، ')} نزل للدكة`);
         if (out.length > 0) parts.push(`${out.join('، ')} خرج من الفريق`);
-        if (missing.length > 0) parts.push(`${arDigits(missing.length)} لاعب مبقاش في الداتا`);
+        if (gone.length > 0) parts.push(`${gone.join('، ')} مش في قائمة النادي الحالية وخرج من التشكيلة`);
+        else if (missing.length > 0) parts.push(`${arDigits(missing.length)} لاعب مبقاش في الداتا`);
         setSquad({
             ...squad, ids: xi, bench,
             captain: xi.concat(bench).indexOf(squad.captain) >= 0 ? squad.captain : '',

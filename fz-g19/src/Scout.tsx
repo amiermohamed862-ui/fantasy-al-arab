@@ -436,12 +436,13 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     // The abroad list is the whole league: the top-club exclusion is only for the club-to-club nominations.
     const abroadResults = useMemo(() => {
         const term = normAr(query.trim());
-        if (term === '') return PLAYERS;
-        return PLAYERS.filter((p) => normAr(p.name).indexOf(term) >= 0 || normAr(p.clubName).indexOf(term) >= 0);
+        const pool = PLAYERS.filter((p) => p.posSelectable !== false);
+        if (term === '') return pool;
+        return pool.filter((p) => normAr(p.name).indexOf(term) >= 0 || normAr(p.clubName).indexOf(term) >= 0);
     }, [query]);
 
     const results = useMemo(() => {
-        const pool = PLAYERS.filter((p) => !outOfScout(p.club, p.clubName));
+        const pool = PLAYERS.filter((p) => p.posSelectable !== false && !outOfScout(p.club, p.clubName));
         const term = normAr(query.trim());
         if (term === '') return pool;
         return pool.filter((p) => normAr(p.name).indexOf(term) >= 0 || normAr(p.clubName).indexOf(term) >= 0);
