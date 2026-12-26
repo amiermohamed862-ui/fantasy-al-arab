@@ -13,10 +13,10 @@ import { EMPTY_LINEUP } from './scouttypes';
 import { PickerSheet } from './picker';
 import { ClubCrest, Dots, Kit, POS_LABEL, Pitch, PlayerSlot, EmptySlot, ROW_ORDER, ROW_PAD, inkFor, isLight, lum, millions, rgba, shortName } from './pitchkit';
 import { forecastScorers, goalDataCoverage } from './predict';
-import { dueAlerts, MatchAlert, playChime, playWhistle, unlockAudio } from './alerts';
+import { dueAlerts, MatchAlert, playChime, unlockAudio } from './alerts';
 import { fetchDay, fetchFacts, FeedGame, MatchFacts, todayCairo } from './livefeed';
 import { gradePick, Grade, Verdict, VERDICT_MARK, playerById } from './grade';
-import { playOpeningSound, preloadOpeningSound, stopOpeningSound } from './sound';
+import { playLeagueIntro, preloadLeagueIntro, stopLeagueIntro } from './sound';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
@@ -1347,10 +1347,13 @@ export function App() {
     // الصوت بيتفتح بأول لمسة، وصفارة الافتتاح بتشتغل معاها مرة واحدة بس في كل فتحة.
     const soundOnRef = useRef(alertsSound);
     soundOnRef.current = alertsSound;
+    const leagueRef = useRef(league);
+    leagueRef.current = league;
     useEffect(() => {
-        // تحميل الملف بعد أول رسم، مش قبل كده.
-        const t = window.setTimeout(() => preloadOpeningSound(), 1200);
-        const unlock = () => { unlockAudio(); playOpeningSound(soundOnRef.current); };
+        // تحميل تراك الدوري بعد أول رسم، مش قبل كده.
+        const t = window.setTimeout(() => preloadLeagueIntro(leagueRef.current), 1000);
+        // المتصفح بيمنع الصوت قبل أول تفاعل: أول لمسة بتفتح الصوت وبتشغّل مقدمة الدوري.
+        const unlock = () => { unlockAudio(); playLeagueIntro(leagueRef.current, soundOnRef.current); };
         window.addEventListener('pointerdown', unlock, { once: true });
         return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', unlock); };
     }, []);
@@ -1393,7 +1396,8 @@ export function App() {
         setAlertQueue(rest);
         if (alertsSound) {
             // الجون وملخص التوقعات بنغمة خفيفة، وضربة البداية والنتيجة النهائية بصفارة الحكم.
-            if (next.kind === 'goal' || next.kind === 'pred') playChime(); else playWhistle();
+            // الصفارة اتشالت خالص (طلب أمير): كل التنبيهات بنغمة خفيفة واحدة.
+            playChime();
         }
     }, [alertNow, alertQueue, alertsSound]);
 
@@ -2037,7 +2041,14 @@ export function App() {
         {pickLeague
             ? <LeaguePicker current={league}
                 onClose={league !== '' ? () => { setLeagueOpen(false); setStatus(''); } : undefined}
-                onPick={(id) => { setLeague(id); setLeagueOpen(false); setStatus(''); }}
+                onPick={(id) => {
+                    setLeague(id);
+                    setLeagueOpen(false);
+                    setStatus('');
+                    // مقدمة الدوري بتشتغل عند فتحه/التبديل عليه — مش مع كل تنقل بين التابات.
+                    preloadLeagueIntro(id);
+                    playLeagueIntro(id, soundOnRef.current);
+                }}
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
             : null}
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
@@ -2173,7 +2184,7 @@ export function App() {
                     aria-pressed={alertsSound}
                     aria-label={alertsSound ? 'الصوت شغال — اقفله' : 'الصوت مقفول — شغّله'}
                     title={alertsSound ? 'الصوت شغال' : 'الصوت مقفول'}
-                    onClick={() => { unlockAudio(); if (alertsSound) stopOpeningSound(); setAlertsSound(!alertsSound); }}>
+                    onClick={() => { unlockAudio(); if (alertsSound) stopLeagueIntro(); setAlertsSound(!alertsSound); }}>
                     {alertsSound
                         ? <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M4 9.5 H7.5 L12 6 V18 L7.5 14.5 H4 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />

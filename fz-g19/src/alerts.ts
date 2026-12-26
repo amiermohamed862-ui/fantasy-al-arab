@@ -90,8 +90,6 @@ export function playChime() {
     });
 }
 
-// The referee whistle, made in the browser: two short bursts of two close high tones with a
-// trill on top. No audio file, so nothing extra to download.
 let ctx: AudioContext | null = null;
 
 export function unlockAudio(): AudioContext | null {
@@ -105,35 +103,3 @@ export function unlockAudio(): AudioContext | null {
     return ctx;
 }
 
-export function playWhistle() {
-    const ac = unlockAudio();
-    if (!ac || ac.state !== 'running') return;
-    const start = ac.currentTime + 0.02;
-    [0, 0.46].forEach((offset) => {
-        const t = start + offset;
-        const gain = ac.createGain();
-        const a = ac.createOscillator();
-        const b = ac.createOscillator();
-        const trill = ac.createOscillator();
-        const trillDepth = ac.createGain();
-        a.type = 'sine';
-        b.type = 'sine';
-        a.frequency.value = 2320;
-        b.frequency.value = 2860;
-        trill.type = 'sine';
-        trill.frequency.value = 26;
-        trillDepth.gain.value = 95;
-        trill.connect(trillDepth);
-        trillDepth.connect(a.frequency);
-        trillDepth.connect(b.frequency);
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.2, t + 0.03);
-        gain.gain.setValueAtTime(0.2, t + 0.3);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
-        a.connect(gain);
-        b.connect(gain);
-        gain.connect(ac.destination);
-        a.start(t); b.start(t); trill.start(t);
-        a.stop(t + 0.38); b.stop(t + 0.38); trill.stop(t + 0.38);
-    });
-}

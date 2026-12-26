@@ -1,16 +1,24 @@
-// صفارة الافتتاح: التسجيل اللي أمير اختاره (public/sounds/whistle.mp3).
-// المتصفح بيمنع الصوت قبل أول تفاعل، فبنحمّل الملف بعد أول رسم وبنشغّله مرة واحدة
-// أول ما المستخدم يلمس الشاشة — مش أوتوماتيك، ومش مع كل دوسة.
-// المسار بيتحول لمجلد المشروع على GitHub Pages وقت البيلد، والـ?lease بتاع نسخة الملف
-// لازم يمشي مع الطلب زي الصور، وإلا الملف بيرفضه.
-const SRC = '/sounds/whistle.mp3' + (typeof window === 'undefined' ? '' : window.location.search);
+// موسيقى كل دوري: ١٠ ثواني، ١٦٠k، جوه التطبيق نفسه (public/sounds) مش لينك خارجي.
+// المصرية = التراك اللي أمير بعته. السعودية والمغربية تراكين مختلفين، كل واحد بطابع مختلف.
+// المتصفح بيمنع الصوت قبل أول تفاعل، فبنحمّل الملف بعد أول رسم وبنجهّزه،
+// وبنشغّله عند فتح/تبديل الدوري لو الصوت مسموح؛ ولو المتصفح رفض، بيتشغّل مع أول لمسة.
+const TRACKS: Record<string, string> = {
+    egypt: '/sounds/egypt.mp3',
+    saudi: '/sounds/saudi.mp3',
+    morocco: '/sounds/morocco.mp3',
+};
 
-let el: HTMLAudioElement | null = null;
-let played = false;
+// الـ?lease بتاع نسخة الملف لازم يمشي مع الطلب زي الصور، وإلا الملف بيرفضه.
+const Q = typeof window === 'undefined' ? '' : window.location.search;
 
-function make() {
+const cache: Record<string, HTMLAudioElement> = {};
+let current = '';
+
+function make(league: string): HTMLAudioElement | null {
+    const src = TRACKS[league];
+    if (!src) return null;
     try {
-        const a = new Audio(SRC);
+        const a = new Audio(src + Q);
         a.preload = 'auto';
         a.volume = 0.9;
         return a;
@@ -19,20 +27,28 @@ function make() {
     }
 }
 
-// تحميل هادي بعد أول رسم: الملف ٢٢ كيلوبايت، فمش بيأثر على الفتحة الأولى.
-export function preloadOpeningSound() {
-    if (typeof window === 'undefined' || el) return;
-    el = make();
-    if (el) { try { el.load(); } catch (e) { /* المتصفح رفض التحميل المسبق */ } }
+// تحميل هادي بعد أول رسم: كل ملف ~٢٠٠ كيلوبايت، فمش بيأثر على الفتحة الأولى.
+export function preloadLeagueIntro(league: string) {
+    if (typeof window === 'undefined' || !league || cache[league]) return;
+    const a = make(league);
+    if (!a) return;
+    cache[league] = a;
+    try { a.load(); } catch (e) { /* المتصفح رفض التحميل المسبق */ }
 }
 
-// بترجع true لو الصوت اتشغّل فعلًا. لو مكتوم أو اتشغّل قبل كده في نفس الفتحة، مش بتعمل حاجة.
-export function playOpeningSound(on: boolean): boolean {
-    if (typeof window === 'undefined' || !on || played) return false;
-    played = true;
-    if (!el) el = make();
+// بترجع true لو الموسيقى اتشغّلت فعلًا. مش بتعيد نفس الدوري لو هو شغال،
+// وبتحترم زرار الصوت: لو مقفول مفيش موسيقى.
+export function playLeagueIntro(league: string, on: boolean): boolean {
+    if (typeof window === 'undefined' || !on || !league) return false;
+    if (!TRACKS[league]) return false;
+    if (current === league) return false;
+    stopLeagueIntro();
+    if (!cache[league]) cache[league] = make(league) as HTMLAudioElement;
+    const el = cache[league];
     if (!el) return false;
+    current = league;
     try {
+        el.currentTime = 0;
         const p = el.play();
         if (p && typeof p.catch === 'function') p.catch(() => undefined);
         return true;
@@ -41,7 +57,10 @@ export function playOpeningSound(on: boolean): boolean {
     }
 }
 
-// بيتنادى من زرار الكتم: الصوت يشتغل تاني بعد ما يتفتح، ولو المستخدم قفله يفضل مقفول.
-export function stopOpeningSound() {
-    if (el) { try { el.pause(); el.currentTime = 0; } catch (e) { /* مفيش صوت شغال */ } }
+export function stopLeagueIntro() {
+    Object.keys(cache).forEach((k) => {
+        const el = cache[k];
+        if (el) { try { el.pause(); el.currentTime = 0; } catch (e) { /* مفيش صوت شغال */ } }
+    });
+    current = '';
 }
