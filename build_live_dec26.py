@@ -239,7 +239,8 @@ for p in merged['players']:
     rev = POS_REVIEW.get(pid) or {}
     # المراجعة مدمجة جوه ملف اللاعبين نفسه (positionGroup)؛ الخريطة القديمة احتياطي بس.
     # المجموعات بالإنجليزي (MID/FWD) والتطبيق بيشتغل بـMF/FW.
-    group = p.get('positionGroup') or rev.get('g')
+    # لو الملف فيه الحقل، هو المرجع حتى لو فاضي (None = غير مؤكد) — الخريطة احتياطي للملفات القديمة بس.
+    group = p['positionGroup'] if 'positionGroup' in p else rev.get('g')
     if group is not None:
         pos = {'GK': 'GK', 'DEF': 'DF', 'MID': 'MF', 'FWD': 'FW'}.get(group)
     club = club_by_id[cid]
@@ -249,8 +250,8 @@ for p in merged['players']:
         'nameEn': p.get('nameTm') or p.get('name') or '',
         'pos': pos or 'MF',
         'posUnknown': pos is None,
-        'posSelectable': (p.get('positionSelectable') if p.get('positionSelectable') is not None else rev.get('s', True)) is not False,
-        'posChangedFrom': {'GK': 'GK', 'DF': 'DF', 'MID': 'MF', 'FWD': 'FW'}.get(p.get('positionChangedFrom') or rev.get('f') or ''),
+        'posSelectable': (p['positionSelectable'] if 'positionSelectable' in p else rev.get('s', True)) is not False,
+        'posChangedFrom': {'GK': 'GK', 'DF': 'DF', 'MID': 'MF', 'FWD': 'FW'}.get((p.get('positionChangedFrom') if 'positionChangedFrom' in p else rev.get('f')) or ''),
         'posConfidence': p.get('positionConfidence') or rev.get('c'),
         'club': club['appId'], 'clubName': club['name'],
         'price': (p.get('price') if p.get('price') is not None else OLD_PRICE.get(pid)),
