@@ -129,10 +129,10 @@ export function PickerSheet(p: Props) {
     // سطر تشخيص مؤقت: نسخة البيلد + التخزين + وقت آخر دوسة. بيتشال بعد ما الباج يتأكد منه.
     const buildTag = (() => {
         try {
-            const el = Array.from(document.querySelectorAll('script[src]')).find((s) => (s.getAttribute('src') || '').indexOf('main.') >= 0);
+            const el = Array.from(document.querySelectorAll('script[src]')).find((s) => (s.getAttribute('src') || '').indexOf('/main.') >= 0);
             const src = el ? el.getAttribute('src') || '' : '';
-            const m = src.split('main.').pop() || '';
-            return m.replace('.js', '');
+            const seg = (src.split('/').pop() || '').replace('.js', '');
+            return seg && seg.length < 40 ? seg : '—';
         } catch (e) { return '—'; }
     })();
     const storageTag = (() => {
