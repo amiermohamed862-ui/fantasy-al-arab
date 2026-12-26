@@ -2,7 +2,9 @@
 // built from data the app already holds: the league table, each player's position,
 // market value and the goals he has actually scored this season.
 import { PLAYERS, Player } from './data';
-import LIVE from './liveData.json';
+// الداتا بقت ملف لوحده (/data/liveData.js) بيتحمّل بالتوازي مع main.js بدل ما تبقى جوه الباندل،
+// فالباندل بيصغر والصفحة الأولى بتبدأ أسرع. الملف بيتولّد في web/build.mjs.
+const LIVE: any = (window as any).__LIVE__ || { leagues: [], egyptPlayers: [], generatedAt: '' };
 
 type Row = { clubId: string; played: number; gf: number; ga: number };
 const LEAGUE = LIVE.leagues[0];

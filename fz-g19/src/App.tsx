@@ -1060,9 +1060,9 @@ function CoachesScreen() {
 // البطولات: مصر شغالة، والمغرب والسعودية معروضة «قريبًا» لحد ما دورياتهم تجهز.
 // شعارات الدوريات الرسمية من TheSportsDB (راجع التقرير لمصدر كل شعار).
 const LEAGUES: { id: string; name: string; comp: string; logo: string; ready: boolean }[] = [
-    { id: 'egypt', name: 'فانتزي مصر', comp: 'الدوري المصري الممتاز', logo: '/leagues/eg.png', ready: true },
-    { id: 'morocco', name: 'فانتزي المغرب', comp: 'البطولة الاحترافية', logo: '/leagues/ma.png', ready: false },
-    { id: 'saudi', name: 'فانتزي السعودية', comp: 'دوري روشن السعودي', logo: '/leagues/sa.png', ready: false },
+    { id: 'egypt', name: 'فانتزي مصر', comp: 'الدوري المصري الممتاز', logo: '/leagues/eg.webp', ready: true },
+    { id: 'morocco', name: 'فانتزي المغرب', comp: 'البطولة الاحترافية', logo: '/leagues/ma.webp', ready: false },
+    { id: 'saudi', name: 'فانتزي السعودية', comp: 'دوري روشن السعودي', logo: '/leagues/sa.webp', ready: false },
 ];
 
 function LeaguePicker({ current, onPick, onClose, onSoon }: {

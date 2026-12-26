@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import LIVE from './liveData.json';
+// الداتا بقت ملف لوحده (/data/liveData.js) بيتحمّل بالتوازي مع main.js بدل ما تبقى جوه الباندل،
+// فالباندل بيصغر والصفحة الأولى بتبدأ أسرع. الملف بيتولّد في web/build.mjs.
+const LIVE: any = (window as any).__LIVE__ || { leagues: [], egyptPlayers: [], generatedAt: '' };
 import { CLUB_CREST } from './crests';
 import { DATA_DATE_AR } from './data';
 
