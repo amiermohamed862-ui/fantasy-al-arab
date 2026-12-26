@@ -1,0 +1,55 @@
+{
+ "generatedAt": "2026-12-26T07:57:23.199Z",
+ "leagues": [
+  {
+   "key": "egypt",
+   "nameAr": "الدوري المصري الممتاز",
+   "clubs": 20,
+   "games": 50,
+   "gamesFinished": 30,
+   "players": 496,
+   "playersWithStats": 44,
+   "seasonNum": 74
+  },
+  {
+   "key": "saudi",
+   "nameAr": "دوري روشن السعودي",
+   "clubs": 18,
+   "games": 45,
+   "gamesFinished": 27,
+   "players": 381,
+   "playersWithStats": 39,
+   "seasonNum": 68
+  },
+  {
+   "key": "morocco",
+   "nameAr": "البطولة الاحترافية",
+   "clubs": 16,
+   "games": 37,
+   "gamesFinished": 22,
+   "players": 382,
+   "playersWithStats": 23,
+   "seasonNum": 84
+  }
+ ],
+ "sources": [
+  {
+   "name": "365Scores public web endpoint (webws.365scores.com)",
+   "covers": "clubs, league table, fixtures, results, player match stats, player/club images",
+   "access": "no key, CORS-enabled; undocumented private API, may change or rate-limit",
+   "competitionId": 552
+  },
+  {
+   "name": "365Scores public web endpoint (webws.365scores.com)",
+   "covers": "clubs, league table, fixtures, results, player match stats, player/club images",
+   "access": "no key, CORS-enabled; undocumented private API, may change or rate-limit",
+   "competitionId": 649
+  },
+  {
+   "name": "365Scores public web endpoint (webws.365scores.com)",
+   "covers": "clubs, league table, fixtures, results, player match stats, player/club images",
+   "access": "no key, CORS-enabled; undocumented private API, may change or rate-limit",
+   "competitionId": 557
+  }
+ ]
+}
