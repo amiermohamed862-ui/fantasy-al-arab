@@ -37,7 +37,16 @@ const result = await build({
     chunkNames: 'chunk.[hash]',
     assetNames: 'asset.[hash]',
     loader: { '.png': 'file', '.webp': 'file', '.jpg': 'file', '.svg': 'file', '.woff2': 'file' },
-    alias: { '@instinct/files': path.join(root, 'web/instinct-files-shim.tsx') },
+    // Preact بدل React: نفس الـAPI (hooks + createRoot + lazy/Suspense) بحجم أقل بكتير،
+    // وده اللي بيقلل وقت تحليل الـJS على الموبايل.
+    alias: {
+        '@instinct/files': path.join(root, 'web/instinct-files-shim.tsx'),
+        'react-dom/client': 'preact/compat/client',
+        'react-dom': 'preact/compat',
+        'react/jsx-runtime': 'preact/jsx-runtime',
+        'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
+        'react': 'preact/compat',
+    },
     define: { 'process.env.NODE_ENV': '"production"' },
     plugins: [keepAbsolute],
     metafile: true,
@@ -57,8 +66,12 @@ mkdirSync(path.join(dist, 'data'), { recursive: true });
 writeFileSync(path.join(dist, 'data/liveData.js'), `window.__LIVE__=JSON.parse(${JSON.stringify(liveRaw)});`);
 
 // index.html + static assets (crests, photos, leagues, fonts, icons, manifest)
+// الـCSS بيتحط جوه الـHTML: طلب أقل قبل أول رسم، والملف نفسه مش بيتغير مع كل بيلد
+// (الـindex.html بيتحقق من السيرفر كل مرة فمش بيتنزّل تاني لو مش متغير).
+const cssText = readFileSync(entryCss, 'utf8');
+rmSync(entryCss, { force: true });
 let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
-    .replace('/main.css', '/' + path.basename(entryCss))
+    .replace('<link rel="stylesheet" href="/main.css" />', '<style>' + cssText + '</style>')
     .replace('/main.js', '/' + path.basename(entryJs));
 writeFileSync(path.join(dist, 'index.html'), html);
 cpSync(path.join(root, 'web/manifest.webmanifest'), path.join(dist, 'manifest.webmanifest'));
