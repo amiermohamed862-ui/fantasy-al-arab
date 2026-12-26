@@ -253,8 +253,10 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     </div>;
 }
 
-export function Bench({ bench, onOpenPlayer, onOpenSlot, drag }: {
+export function Bench({ bench, points, onOpenPlayer, onOpenSlot, drag }: {
     bench: Player[];
+    // نقاط الجولة على البدلاء: نفس مصدر نقاط الأساسيين، و«—» لما النقاط مش متاحة.
+    points?: Record<string, number | null>;
     onOpenPlayer: (id: string) => void;
     onOpenSlot: () => void;
     drag?: boolean;
@@ -273,6 +275,9 @@ export function Bench({ bench, onOpenPlayer, onOpenSlot, drag }: {
                 <span className="fz-bench-kit">
                     <Kit club={p.club} />
                     <ShirtMark club={p.club} num={p.num} small />
+                    {points && p.id in points
+                        ? <span className="fz-bench-pts">{points[p.id] === null ? '—' : points[p.id]}</span>
+                        : null}
                 </span>
                 <span className="fz-bench-name">{p.name}</span>
                 <span className="fz-bench-club">{p.clubName}</span>

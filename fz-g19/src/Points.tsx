@@ -4,7 +4,7 @@ import { gameweekScores, MISSING_EVENT_FIELDS, MatchEvent, SCORE_ROWS } from './
 import { FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, arClock, arDay, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 import { PPos, RoundResult, RoundResults, roundPoints, roundResultFor, seasonPoints } from './pointcalc';
 import { FEED_EVENTS_COMPLETE, STAT_SOURCES, hasRoundFeed, roundFeed } from './statsfeed';
-import { Bench, Pitch, attachTeamDrag, teamSaveError } from './pitchkit';
+import { Bench, Pitch, attachTeamDrag } from './pitchkit';
 
 // تاريخ غلاف العدد بأرقام عربية، وشكل الغلاف المعدني (mix-v12) اللي أمير اختاره.
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -18,7 +18,7 @@ const POS_AR: Record<Pos, string> = { GK: 'حراسة', DF: 'دفاع', MF: 'و�
 
 // نقاطي: نقاط تشكيلته في كل جولة، محسوبة من إحصائيات كل لاعب في كل ماتش.
 // اللي مصدره مش موجود بيتعرض «—» ومجموع الجولة يبقى «—» كمان لو ناقص.
-export function Points({ ids, captain, vice, bench, formation, players, byId, positions, fixed, roundResults, onStoreRound, onSwap, onPromote, onDemote, onSaveTeam }: {
+export function Points({ ids, captain, vice, bench, formation, players, byId, positions, fixed, roundResults, onStoreRound, onSwap, onPromote, onDemote }: {
     ids: string[];
     captain: string;
     vice: string;
@@ -30,11 +30,10 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
     fixed?: Record<string, RoundFix>;
     roundResults?: RoundResults;
     onStoreRound?: (result: RoundResult) => void;
-    // تبديل بديل بأساسي في نفس المركز، وحفظ التشكيلة.
+    // تبديل بديل بأساسي في نفس المركز. الحفظ بقى في تاب «فريقي» بس.
     onSwap?: (starterId: string, benchId: string) => void;
     onPromote?: (benchId: string) => void;
     onDemote?: (starterId: string) => void;
-    onSaveTeam?: () => string;
 }) {
     const rounds = useMemo(() => GAMEWEEKS.slice().reverse(), []);
     const latestWithSquad = rounds.find((g) => g.done > 0) || rounds[0];
@@ -113,13 +112,10 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
     // تبديل البدلاء بالأساسيين: دوسة على البديل ثم دوسة على الأساسي في نفس المركز.
     const [selBench, setSelBench] = useState<string | null>(null);
     const [swapMsg, setSwapMsg] = useState<string | null>(null);
-    const [saveMsg, setSaveMsg] = useState<string | null>(null);
-    const [saveOk, setSaveOk] = useState(false);
 
     const pickBench = (id: string) => {
         const bp = byId.get(id);
         setSelBench(id);
-        setSaveMsg(null);
         setSwapMsg(bp ? `اخترت ${bp.name} (${POS_AR[bp.pos]}) — دوس على أساسي في نفس المركز.` : null);
     };
     const pickStarter = (id: string) => {
@@ -147,22 +143,13 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
         return attachTeamDrag(root, { byId, onSwap, onPromote, onDemote, onMessage: setSwapMsg, onDone: () => setSelBench(null) });
     }, [byId, onSwap, onPromote, onDemote, JSON.stringify(squadForRound.ids), JSON.stringify(squadForRound.bench)]);
 
-    // الحفظ بيقول إيه الناقص قبل ما يحفظ أي حاجة — مش بيحفظ بصمت.
-    const saveTeam = () => {
-        const err = teamSaveError(xi, benchPlayers, pitchNeed);
-        if (err) {
-            setSaveOk(false);
-            setSaveMsg(err);
-            return;
-        }
-        const res = onSaveTeam ? onSaveTeam() : 'اتحفظت التشكيلة';
-        setSaveOk(true);
-        setSaveMsg(res);
-    };
     // أندية ماتشاتها لسه ما خلصتش: نقاط لاعيبتها «—» لحد صافرة النهاية، مش صفر.
     const pendingClubs = feed ? feed.pendingClubs : [];
     const waitingMatch = (club: string) => pendingClubs.indexOf(club) >= 0;
+    // كل لاعب في التشكيلة (أساسي أو بديل) بياخد نقطة الجولة. لو الجولة لسه مالهاش
+    // بيانات، بتظهر «—» على الكل بدل ما تختفي أو تبقى صفر.
     const pointMap: Record<string, number | null> = {};
+    squadForRound.ids.concat(squadForRound.bench).forEach((id) => { pointMap[id] = null; });
     (shown ? shown.players : []).forEach((p) => { pointMap[p.id] = p.points; });
     const transfersUsed = transfersForRound(fixed, round, squadForRound.ids);
 
@@ -191,17 +178,13 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
                         points={pointMap}
                         drag onOpenPlayer={(id) => pickStarter(id)} onOpenSlot={() => {}} />
                     {benchPlayers.length > 0
-                        ? <Bench drag bench={benchPlayers} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
+                        ? <Bench drag bench={benchPlayers} points={pointMap} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
                         : null}
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}
                     </span>
                     <p className="fz-team-hint">للتبديل: امسك النقطة الصغيرة على الكارت واسحب اللاعب لحد ما يبقى فوق اللاعب التاني، وسيب — لازم نفس المركز.</p>
                     {swapMsg ? <p className="fz-team-swap-msg">{swapMsg}</p> : null}
-                    <button type="button" className={saveOk ? 'fz-team-save is-ok' : 'fz-team-save'} onClick={saveTeam}>
-                        {saveOk ? 'اتحفظت ✓' : 'حفظ التشكيلة'}
-                    </button>
-                    {saveMsg ? <p className={saveOk ? 'fz-team-save-msg is-ok' : 'fz-team-save-msg'}>{saveMsg}</p> : null}
                 </div>
                 <div className="fz-cv12-facts">
                     <span><b>{num(season.total)}</b>{season.rounds > 0 ? `الموسم (${season.rounds} جولة)` : 'الموسم'}</span>
@@ -241,7 +224,7 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
         {!hasSquad
             ? <div className="fz-pt-note">
                 <p className="fz-pt-note-title">لسه مفيش تشكيل</p>
-                <p className="fz-pt-note-text">ابنِ فريقك من تاب «فريقي»، والنقاط هتتحسب على التشكيل اللي بتحفظه.</p>
+                <p className="fz-pt-note-text">ابنِ فريقك من تاب «فريقي»، والنقاط هتتحسب على التشكيلة اللي فيه.</p>
             </div>
             : <>
                 {feed && shown

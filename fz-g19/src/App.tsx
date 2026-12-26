@@ -1837,7 +1837,6 @@ export function App() {
                         onSwap={swapBenchWithStarter}
                         onPromote={(benchId) => { const p = byId.get(benchId); if (p) moveToXI(p); }}
                         onDemote={(starterId) => { const p = byId.get(starterId); if (p) moveToBench(p); }}
-                        onSaveTeam={() => saveTeam()}
                         formation={squad.formation} bench={benchIds} players={PLAYERS} byId={byId} positions={posById}
                         fixed={squad.fixed} roundResults={squad.roundResults}
                         onStoreRound={(r: RoundResult) => setSquad((prev) => {
