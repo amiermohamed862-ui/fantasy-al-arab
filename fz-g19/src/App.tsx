@@ -1351,14 +1351,10 @@ export function App() {
     leagueRef.current = league;
     useEffect(() => {
         // تحميل تراك الدوري بعد أول رسم، مش قبل كده.
-        const t = window.setTimeout(() => {
-            preloadLeagueIntro(leagueRef.current);
-            // محاولة تشغيل عند الفتح لو المتصفح سامح (بيحصل لما يكون المستخدم تفاعل مع الموقع قبل كده).
-            // لو رفض، أول لمسة بتشغّلها.
-            playLeagueIntro(leagueRef.current, soundOnRef.current);
-        }, 1000);
-        // المتصفح بيمنع الصوت قبل أول تفاعل: أول لمسة بتفتح الصوت وبتشغّل مقدمة الدوري.
-        const unlock = () => { unlockAudio(); playLeagueIntro(leagueRef.current, soundOnRef.current); };
+        // تحميل الملف بس — من غير أي تشغيل عند الفتح (طلب أمير: الموسيقى عند الضغط على «فانتزي مصر» فقط).
+        const t = window.setTimeout(() => preloadLeagueIntro(leagueRef.current), 1000);
+        // أول لمسة بتفتح الصوت في المتصفح بس؛ مفيش تشغيل موسيقى هنا.
+        const unlock = () => { unlockAudio(); };
         window.addEventListener('pointerdown', unlock, { once: true });
         return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', unlock); };
     }, []);
