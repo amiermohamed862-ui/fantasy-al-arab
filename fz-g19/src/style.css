@@ -3059,7 +3059,8 @@ img {
 .fz-pitch-xv .fz-slot { max-width: 86px; }
 .fz-pitch-xv .fz-kit-wrap { width: 46px; height: 46px; }
 .fz-pitch-xv .fz-price { font-size: 9.5px; padding: 1px 5px; }
-.fz-pitch-xv .fz-name { font-size: 9px; }
+.fz-pitch-xv .fz-name { font-size: 9px; display: block; }
+/* اسم اللاعب في ملعب الانتقالات سطر واحد بيصغر لوحده، زي أسماء الأندية (أمير، ٢٧ ديسمبر). */
 .fz-pitch-xv .fz-club { font-size: 8.5px; line-height: 1.15; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .fz-pill-fixed { cursor: default; white-space: normal; text-align: center; max-width: calc(100% - 24px); }
 @media (max-width: 380px) {
