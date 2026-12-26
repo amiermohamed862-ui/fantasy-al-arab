@@ -76,7 +76,11 @@ export const ABROAD_TARGET = 'الاحتراف الخارجي';
 // Scouting candidates are players from outside the big three: nominations are for players who are not already at the top.
 export const SCOUT_OUT_CLUBS = BIG_THREE.slice();
 const SCOUT_OUT_NAMES = CLUBS.filter((c) => SCOUT_OUT_CLUBS.indexOf(c.id) >= 0).map((c) => c.name);
-const outOfScout = (clubId?: string, clubName?: string) =>
+// أندية القمة رجعت للقوايم (طلب أمير ٢٦ ديسمبر): لاعيبة الأهلي والزمالك وبيراميدز
+// بيظهروا ويتختاروا عادي — اللي بيتغير هو أهداف الترشيح بتاعتهم، مش ظهورهم.
+const outOfScout = () => false;
+// هل اللاعب من التلاتة؟ دول مالهمش غير الترشيح للاحتراف الخارجي.
+const isBigThree = (clubId?: string, clubName?: string) =>
     SCOUT_OUT_CLUBS.indexOf(clubId || '') >= 0 || SCOUT_OUT_NAMES.indexOf(clubName || '') >= 0;
 
 function normAr(s: string) {
@@ -100,7 +104,7 @@ function Crest({ club }: { club: Club }) {
     return <span className="fz-scout-dot" style={{ background: CLUB_COLOR[club.id] || '#585254' }} />;
 }
 
-type Draft = { name: string; from: string; playerId?: string; pos?: Pos; typed?: boolean };
+type Draft = { name: string; from: string; clubId?: string; playerId?: string; pos?: Pos; typed?: boolean };
 type FlowKind = 'typed-league' | 'squad-club' | 'typed-club' | 'abroad' | 'any';
 type View = null | { kind: FlowKind; step: 1 | 2 | 3; draft?: Draft };
 
@@ -352,7 +356,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             return;
         }
         setPendingPlace({ area: slot.area, index: slot.index, id: pl.id });
-        openNominate({ name: pl.name, from: pl.clubName, playerId: pl.id, pos: pl.pos, typed: pl.id.indexOf('x-') === 0 });
+        openNominate({ name: pl.name, from: pl.clubName, clubId: pl.club, playerId: pl.id, pos: pl.pos, typed: pl.id.indexOf('x-') === 0 });
     };
 
     // نقاط الجولة للبيكر: نفس اللي بتعرضه خانات انتقالات.
@@ -801,6 +805,21 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-scout-last-name">{mine.name}</span>
                 </button>
                 : null}
+            {isBigThree(view.draft.clubId, view.draft.from)
+                ? <div className="fz-scout-abroad-only">
+                    <p className="fz-scout-label">احتراف خارجي — اكتب اسم النادي</p>
+                    <input className="fz-search" type="text" value={tTo} placeholder="اسم النادي اللي هيترشح له"
+                        aria-label="اسم النادي اللي هيترشح له" onChange={(e) => setTTo(e.target.value)} />
+                    <button type="button" className="fz-save fz-scout-next" disabled={tTo.trim() === ''}
+                        onClick={() => save(view.draft!, ABROAD_TARGET, tTo.trim())}>
+                        احفظ الترشيح
+                    </button>
+                    <button type="button" className="fz-scout-link" onClick={() => save(view.draft!, ABROAD_TARGET)}>
+                        من غير نادي محدد
+                    </button>
+                </div>
+                : null}
+            {isBigThree(view.draft.clubId, view.draft.from) ? null : <>
             <p className="fz-scout-label">أندية القمة</p>
             <div className="fz-scout-clubs">
                 {TOP_CLUBS.map((c) => <button type="button" className="fz-scout-club" key={c.id}
@@ -828,6 +847,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-scout-league-sub">من غير نادي معين</span>
                 </button>
                 : null}
+            </>}
         </div>
         : null;
 
@@ -1378,7 +1398,8 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </span>
                 </button>
                 <button type="button" className="fz-scout-act" onClick={() => openNominate({
-                    name: extraMenuEntry.name, from: extraMenuEntry.club, pos: extraMenuEntry.pos, typed: true,
+                    name: extraMenuEntry.name, from: extraMenuEntry.club, clubId: extraMenuEntry.clubId,
+                    pos: extraMenuEntry.pos, typed: true,
                 })}>
                     <span className="fz-scout-act-title">رشّحه</span>
                     <span className="fz-scout-act-sub">الدوري الممتاز أو نادي</span>
