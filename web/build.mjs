@@ -1,5 +1,6 @@
 // Static build: bundles src/ into dist/ with code splitting, then writes index.html.
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +66,10 @@ const liveRaw = readFileSync(path.join(root, 'fz-g19/src/liveData.json'), 'utf8'
 mkdirSync(path.join(dist, 'data'), { recursive: true });
 writeFileSync(path.join(dist, 'data/liveData.js'), `window.__LIVE__=JSON.parse(${JSON.stringify(liveRaw)});`);
 
+// رقم نسخة على رابط الداتا: من غير كده المتصفح بيفضل يقرا نسخة قديمة من الكاش
+// والتحديث اليومي مبيبانش. الرقم بيتغير مع أي تغيير في محتوى liveData.json.
+const liveVer = createHash('sha1').update(liveRaw).digest('hex').slice(0, 10);
+
 // مسار النشر: GitHub Pages بيخدم المشروع تحت /<repo>/، فكل مسار مطلق بيتحول للمسار ده.
 // على Netlify BASE_PATH فاضي فكل حاجة زي ما هي.
 const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
@@ -76,7 +81,8 @@ const cssText = readFileSync(entryCss, 'utf8');
 rmSync(entryCss, { force: true });
 let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
     .replace('<link rel="stylesheet" href="/main.css" />', '<style>' + cssText + '</style>')
-    .replace('/main.js', '/' + path.basename(entryJs));
+    .replace('/main.js', '/' + path.basename(entryJs))
+    .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer);
 writeFileSync(path.join(dist, 'index.html'), html);
 // الـmanifest بيتولّد بالمسار الصح: start_url وscope وid والأيقونات كلهم تحت مجلد المشروع
 // (على Netlify BASE فاضي فيبقوا من الجذر، وعلى GitHub Pages بيبقوا /fantasy-al-arab/).
