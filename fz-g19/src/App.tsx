@@ -1,3 +1,4 @@
+import './storageSafe';
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalState } from '@instinct/files';
 import PHOTO_KEY_LIST from './photoKeys.json';
