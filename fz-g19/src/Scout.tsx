@@ -353,6 +353,27 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     useEffect(() => {
         if (slot && slotRef.current) slotRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, [slot]);
+
+    // خطوة الترشيح بتظهر فوق خيارات الشاشة، فلو المستخدم داس على كارت تحت (٢/٣/٤)
+    // الشاشة كانت بتبان زي ما هي. بنوّدي الخطوة نفسها لمكانها في الشاشة.
+    useEffect(() => {
+        if (!view) return;
+        const el = document.querySelector('.fz-scout-flow');
+        if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, [view]);
+    // دوسة موحّدة للكروت: click + pointerup، ومن غير تكرار لنفس الدوسة.
+    const tapRef = useRef(0);
+    const tapProps = (fn: () => void) => ({
+        onClick: () => { const n = Date.now(); if (n - tapRef.current < 600) return; tapRef.current = n; fn(); },
+        onPointerUp: (e: React.PointerEvent) => {
+            if (e.pointerType === 'mouse') return;
+            const n = Date.now();
+            if (n - tapRef.current < 600) return;
+            tapRef.current = n;
+            fn();
+        },
+    });
+
     const startSlotNominate = (pl: Player) => {
         if (!slot) return;
         if (slot.area === 'xi' && slotPos && pl.pos !== slotPos) {
@@ -1513,7 +1534,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                 <span className="fz-scout-ranks-go" aria-hidden="true">‹</span>
             </button>
             <div className="fz-scout-options">
-                <button type="button" className="fz-scout-opt" onClick={() => startFlow('typed-league')}>
+                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('typed-league'))}>
                     <span className="fz-scout-opt-n" aria-hidden="true">١</span>
                     <span className="fz-scout-opt-body">
                         <span className="fz-scout-opt-title">ترشيح لاعب من الدرجة التانية للدوري الممتاز</span>
@@ -1521,7 +1542,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </span>
                     <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
                 </button>
-                <button type="button" className="fz-scout-opt" onClick={() => startFlow('squad-club')}>
+                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('squad-club'))}>
                     <span className="fz-scout-opt-n" aria-hidden="true">٢</span>
                     <span className="fz-scout-opt-body">
                         <span className="fz-scout-opt-title">ترشيح لاعب من الدوري الممتاز لنادي</span>
@@ -1529,7 +1550,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </span>
                     <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
                 </button>
-                <button type="button" className="fz-scout-opt" onClick={() => startFlow('typed-club')}>
+                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('typed-club'))}>
                     <span className="fz-scout-opt-n" aria-hidden="true">٣</span>
                     <span className="fz-scout-opt-body">
                         <span className="fz-scout-opt-title">ترشيح لاعب من الدرجة التانية لنادي</span>
@@ -1537,7 +1558,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </span>
                     <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
                 </button>
-                <button type="button" className="fz-scout-opt" onClick={() => startFlow('abroad')}>
+                <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('abroad'))}>
                     <span className="fz-scout-opt-n" aria-hidden="true">٤</span>
                     <span className="fz-scout-opt-body">
                         <span className="fz-scout-opt-title">ترشيح لاعب للاحتراف خارجي</span>
