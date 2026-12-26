@@ -78,7 +78,20 @@ let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
     .replace('<link rel="stylesheet" href="/main.css" />', '<style>' + cssText + '</style>')
     .replace('/main.js', '/' + path.basename(entryJs));
 writeFileSync(path.join(dist, 'index.html'), html);
-cpSync(path.join(root, 'web/manifest.webmanifest'), path.join(dist, 'manifest.webmanifest'));
+// الـmanifest بيتولّد بالمسار الصح: start_url وscope وid والأيقونات كلهم تحت مجلد المشروع
+// (على Netlify BASE فاضي فيبقوا من الجذر، وعلى GitHub Pages بيبقوا /fantasy-al-arab/).
+{
+    const tpl = JSON.parse(readFileSync(path.join(root, 'web/manifest.webmanifest'), 'utf8'));
+    const withBase = (u) => (BASE && u.indexOf('/') === 0 ? BASE + u : u);
+    const man = {
+        ...tpl,
+        id: withBase(tpl.id || '/'),
+        start_url: withBase(tpl.start_url || '/'),
+        scope: withBase(tpl.scope || '/'),
+        icons: (tpl.icons || []).map((ic) => ({ ...ic, src: withBase(ic.src) })),
+    };
+    writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify(man, null, 2));
+}
 cpSync(path.join(root, 'web/sw.js'), path.join(dist, 'sw.js'));
 cpSync(path.join(root, 'web/icons'), path.join(dist, 'icons'), { recursive: true });
 cpSync(path.join(root, 'fz-g19/public'), dist, { recursive: true });
