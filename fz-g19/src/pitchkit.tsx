@@ -137,18 +137,22 @@ export function Dots() {
 }
 
 // نقاط اللاعب في الجولة بتتحط على القميص لما تتبعت، والملعب نفسه ما بيتغيرش من غيرها.
-export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen, drag }: {
+export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen, drag, plain }: {
     player: Player; captain: boolean; vice: boolean; points?: number | null; club?: boolean; bench?: boolean; onOpen: () => void;
     // مقبض السحب: النقطة الصغيرة اللي بتمسك منها الكارت وتحرّكه (زي الفيديو).
     drag?: boolean;
+    // نقاطي: الكارت بنقاط اللاعب بس — من غير سعر ومن غير نقطة السحب فوق.
+    plain?: boolean;
 }) {
     return <button type="button" className={bench ? 'fz-slot is-bench' : 'fz-slot'} data-pid={player.id} onClick={onOpen}
         aria-label={`${player.name}، ${player.clubName}، ${millions(player.price)}. افتح قائمة اللاعب`}>
-        {drag ? <span className="fz-drag-dot" data-drag-id={player.id} aria-hidden="true" /> : null}
-        <span className="fz-price-row">
-            <span className="fz-price">{millions(player.price)}</span>
-            {bench ? null : <span className="fz-dots"><Dots /></span>}
-        </span>
+        {drag && !plain ? <span className="fz-drag-dot" data-drag-id={player.id} aria-hidden="true" /> : null}
+        {plain
+            ? null
+            : <span className="fz-price-row">
+                <span className="fz-price">{millions(player.price)}</span>
+                {bench ? null : <span className="fz-dots"><Dots /></span>}
+            </span>}
         <span className="fz-kit-wrap">
             <Kit club={player.club} />
             <ShirtMark club={player.club} num={player.num} />
@@ -205,7 +209,7 @@ export function PitchChrome() {
     </>;
 }
 
-export function Pitch({ picked, need, captain, vice, points, pad, variant, showClub, benchIds, onOpenPlayer, onOpenSlot, drag }: {
+export function Pitch({ picked, need, captain, vice, points, pad, variant, showClub, benchIds, onOpenPlayer, onOpenSlot, drag, plain }: {
     picked: Player[];
     need: Record<Pos, number>;
     captain: string;
@@ -218,6 +222,7 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     onOpenPlayer: (id: string) => void;
     onOpenSlot: (pos: Pos) => void;
     drag?: boolean;
+    plain?: boolean;
 }) {
     const pads = pad || ROW_PAD;
     return <div className={variant === 'xv' ? 'fz-pitch fz-pitch-xv' : 'fz-pitch'}>
@@ -243,6 +248,7 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
                             club={showClub}
                             bench={benchIds ? benchIds.indexOf(p.id) >= 0 : false}
                             drag={drag}
+                            plain={plain}
                             onOpen={() => onOpenPlayer(p.id)} />)}
                         {Array.from({ length: empty }).map((_, i) => <EmptySlot key={`e-${pos}-${i}`}
                             pos={pos} onOpen={() => onOpenSlot(pos)} />)}
@@ -253,13 +259,14 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     </div>;
 }
 
-export function Bench({ bench, points, captain, vice, onOpenPlayer, onOpenSlot, drag }: {
+export function Bench({ bench, points, captain, vice, onOpenPlayer, onOpenSlot, drag, plain }: {
     bench: Player[];
     // نقاط الجولة على البدلاء: نفس مصدر نقاط الأساسيين، و«—» لما النقاط مش متاحة.
     points?: Record<string, number | null>;
     // الشارة ممكن تكون على بديل، فبتظهر على كارت الدكة زي الأساسي.
     captain?: string;
     vice?: string;
+    plain?: boolean;
     onOpenPlayer: (id: string) => void;
     onOpenSlot: () => void;
     drag?: boolean;
@@ -274,7 +281,7 @@ export function Bench({ bench, points, captain, vice, onOpenPlayer, onOpenSlot, 
         <div className="fz-bench-row">
             {bench.map((p) => <button type="button" className="fz-bench-slot" key={p.id} data-pid={p.id} data-pos={p.pos} onClick={() => onOpenPlayer(p.id)}
                 aria-label={`${p.name}، ${p.clubName}، ${millions(p.price)}، بديل. افتح قائمة اللاعب`}>
-                {drag ? <span className="fz-drag-dot" data-drag-id={p.id} aria-hidden="true" /> : null}
+                {drag && !plain ? <span className="fz-drag-dot" data-drag-id={p.id} aria-hidden="true" /> : null}
                 <span className="fz-bench-kit">
                     <Kit club={p.club} />
                     <ShirtMark club={p.club} num={p.num} small />
@@ -286,7 +293,7 @@ export function Bench({ bench, points, captain, vice, onOpenPlayer, onOpenSlot, 
                 </span>
                 <span className="fz-bench-name">{p.name}</span>
                 <span className="fz-bench-club">{p.clubName}</span>
-                <span className="fz-bench-price">{millions(p.price)}</span>
+                {plain ? null : <span className="fz-bench-price">{millions(p.price)}</span>}
             </button>)}
             {Array.from({ length: empty }).map((_, i) => <button type="button" className="fz-bench-slot fz-bench-empty"
                 key={`b-${i}`} data-pos="BENCH" onClick={onOpenSlot}

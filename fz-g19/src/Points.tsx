@@ -175,15 +175,15 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
                 <div className="fz-cv12-sub">نقطة في جولة واحدة</div>
                 <div className="fz-cv12-win">
                     <Pitch picked={xi} need={pitchNeed} captain={squadForRound.captain} vice={squadForRound.vice}
-                        points={pointMap}
+                        points={pointMap} plain
                         drag onOpenPlayer={(id) => pickStarter(id)} onOpenSlot={() => {}} />
                     {benchPlayers.length > 0
-                        ? <Bench drag bench={benchPlayers} points={pointMap} captain={squadForRound.captain} vice={squadForRound.vice} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
+                        ? <Bench drag plain bench={benchPlayers} points={pointMap} captain={squadForRound.captain} vice={squadForRound.vice} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
                         : null}
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}
                     </span>
-                    <p className="fz-team-hint">للتبديل: امسك النقطة الصغيرة على الكارت واسحب اللاعب لحد ما يبقى فوق اللاعب التاني، وسيب — لازم نفس المركز.</p>
+                    {/* نقاطي: الكارت بنقاط اللاعب بس، فمفيش نقطة سحب هنا — التبديل من «فريقي» أو «انتقالات». */}
                     {swapMsg ? <p className="fz-team-swap-msg">{swapMsg}</p> : null}
                 </div>
                 <div className="fz-cv12-facts">
