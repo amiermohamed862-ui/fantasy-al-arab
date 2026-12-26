@@ -1605,25 +1605,8 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-scout-opt-go" aria-hidden="true">‹</span>
                 </button>
             </div>
-            <button type="button" className="fz-scout-ranks" onClick={() => setSheet('rank')}>
-                <span className="fz-scout-ranks-label">أكتر اللاعبين المرشحين</span>
-                <span className="fz-scout-ranks-count">{`${tallies.length}`}</span>
-                <span className="fz-scout-ranks-go" aria-hidden="true">‹</span>
-            </button>
-            <button type="button" className="fz-scout-ranks fz-scout-ranks-mine" onClick={() => setSheet('noms')}>
-                <svg className="fz-scout-trophy" viewBox="0 0 24 24" aria-hidden="true" fill="none"
-                    stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0v-5Z" />
-                    <path d="M7.5 5.2H4.8v1.1a3.4 3.4 0 0 0 3.1 3.3" />
-                    <path d="M16.5 5.2h2.7v1.1a3.4 3.4 0 0 1-3.1 3.3" />
-                    <path d="M12 13v3.4" />
-                    <path d="M9.6 16.4h4.8" />
-                    <path d="M8.4 20h7.2" />
-                </svg>
-                <span className="fz-scout-ranks-label">ترشيحاتك</span>
-                <span className="fz-scout-ranks-count">{`${noms.length}`}</span>
-                <span className="fz-scout-ranks-go" aria-hidden="true">‹</span>
-            </button>
+            {/* شاشتا «أكتر اللاعبين المرشحين» و«ترشيحاتك» اتشالوا من الشاشة (طلب أمير ٢٧ ديسمبر).
+                الداتا والعدّادات والمنطق زي ما هم — الأكثر ترشيحًا بيعتمد عليهم. */}
             {statusEl}
             </>;
         })()}
