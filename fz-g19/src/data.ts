@@ -26,6 +26,13 @@ export const CLUBS: Club[] = EGYPT.table.map((row) => {
     return { id: club.appId || club.id, name: club.name, tier: row.rank <= 6 ? 1 : 2 };
 });
 
+// ترتيب الأندية في جدول الدوري: بيراميدز ١، الأهلي ٢، … (نفس ترتيب الداتا، مش ترتيب أبجدي).
+export const CLUB_RANK: Record<string, number> = {};
+EGYPT.table.forEach((row) => {
+    const club = EGYPT.clubs.find((c) => c.id === row.clubId);
+    if (club) CLUB_RANK[club.appId || club.id] = row.rank;
+});
+
 export const PLAYERS: Player[] = LIVE.egyptPlayers.map((p) => ({
     id: p.id,
     name: p.name,

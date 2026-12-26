@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Player, Pos, CLUBS } from './data';
+import { CLUB_RANK, Player, Pos, CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { ClubCrest, Kit, POS_LABEL, ShirtMark, millions, posText } from './pitchkit';
 
@@ -7,7 +7,7 @@ import { ClubCrest, Kit, POS_LABEL, ShirtMark, millions, posText } from './pitch
 // a clear column head, one row per player, and a search/filter panel that opens on top.
 // The player sheet markup: one structure, one look.
 
-export type PickerSort = 'priceAsc' | 'priceDesc' | 'name';
+export type PickerSort = 'table' | 'priceAsc' | 'priceDesc' | 'name';
 
 type Props = {
     pos: Pos | 'all';
@@ -31,7 +31,7 @@ const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
 export function PickerSheet(p: Props) {
     const [pos, setPos] = useState<Pos | 'all'>(p.pos);
     const [filtersOpen, setFiltersOpen] = useState(false);
-    const [sort, setSort] = useState<PickerSort>('priceAsc');
+    const [sort, setSort] = useState<PickerSort>('table');
     const [team, setTeam] = useState<string>('all');
     const [draftQuery, setDraftQuery] = useState(p.query);
 
@@ -41,17 +41,43 @@ export function PickerSheet(p: Props) {
         return m;
     }, []);
 
+    // نقاط اللاعب في الجولة (نفس اللي بتعرضه الخانة)، أو null لو مش متاحة.
+    const ptsOf = (x: Player) => {
+        const v = p.points ? p.points.get(x.id) : undefined;
+        return v && typeof v.value === 'number' ? v.value : null;
+    };
+
     const rows = useMemo(() => {
         const q = p.query.trim().toLowerCase();
-        return p.players
+        const list = p.players
             .filter((x) => (pos === 'all' ? true : x.pos === pos))
             .filter((x) => (team === 'all' ? true : x.club === team))
-            .filter((x) => (q === '' ? true : x.name.toLowerCase().indexOf(q) >= 0 || x.clubName.toLowerCase().indexOf(q) >= 0))
-            .sort((a, b) => sort === 'name'
+            .filter((x) => (q === '' ? true : x.name.toLowerCase().indexOf(q) >= 0 || x.clubName.toLowerCase().indexOf(q) >= 0));
+        if (sort !== 'table') {
+            return list.sort((a, b) => sort === 'name'
                 ? a.name.localeCompare(b.name, 'ar')
                 : sort === 'priceDesc' ? (b.price - a.price || a.name.localeCompare(b.name, 'ar'))
                 : (a.price - b.price || a.name.localeCompare(b.name, 'ar')));
-    }, [p.players, pos, p.query, team, sort]);
+        }
+        // ترتيب الجدول: كل لاعيبة النادي وراء بعض، والأندية بترتيب جدول الدوري
+        // (المتصدر الأول)، وجوه النادي الأعلى نقاط أولًا. النادي اللي لسه مالهوش
+        // نقاط بينزل آخر القايمة، وبرضه بترتيب الجدول بينه وبين اللي زيه.
+        const clubHasPoints = new Map<string, boolean>();
+        list.forEach((x) => { if (ptsOf(x) !== null) clubHasPoints.set(x.club, true); });
+        const rank = (club: string) => (CLUB_RANK[club] === undefined ? 999 : CLUB_RANK[club]);
+        return list.sort((a, b) => {
+            const ha = clubHasPoints.get(a.club) ? 0 : 1;
+            const hb = clubHasPoints.get(b.club) ? 0 : 1;
+            if (ha !== hb) return ha - hb;
+            const ra = rank(a.club);
+            const rb = rank(b.club);
+            if (ra !== rb) return ra - rb;
+            const pa = ptsOf(a);
+            const pb = ptsOf(b);
+            if (pa !== pb) return (pb === null ? -1 : pb) - (pa === null ? -1 : pa);
+            return a.name.localeCompare(b.name, 'ar');
+        });
+    }, [p.players, p.points, pos, p.query, team, sort]);
 
     // A position view shows every player in that position; only the mixed view pages.
     const shown = pos === 'all' ? rows.slice(0, p.limit) : rows;
@@ -124,6 +150,7 @@ export function PickerSheet(p: Props) {
                 <span className="fz-pk-filters-title">بحث</span>
                 <div className="fz-pk-frow fz-pk-frow-sort">
                     <span className="fz-pk-flabel">ترتيب حسب</span>
+                    <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'table'} onClick={() => setSort('table')}>ترتيب الجدول</button>
                     <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'priceAsc'} onClick={() => setSort('priceAsc')}>الأرخص أولاً</button>
                     <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'priceDesc'} onClick={() => setSort('priceDesc')}>الأغلى أولاً</button>
                     <button type="button" className="fz-pk-fbtn" aria-pressed={sort === 'name'} onClick={() => setSort('name')}>الاسم أ→ي</button>
