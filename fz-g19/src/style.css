@@ -3065,3 +3065,17 @@ img {
     width: 16px; height: 16px; place-items: center; border-radius: 999px;
     background: var(--fz-lime); color: #0a0b0d; font-size: 10px; font-weight: 900;
 }
+
+/* فريقي/نقاطي: تلميح التبديل، رسالة التبديل، وزرار الحفظ تحت التشكيلة والبدلاء */
+.fz-team-hint { font-size: 11px; color: #98a0ad; text-align: center; margin: 8px 20px 0; line-height: 1.65; }
+.fz-team-swap-msg { font-size: 11px; color: #ffd9a0; text-align: center; margin: 6px 18px 0; line-height: 1.6; }
+.fz-team-save {
+    display: block; width: calc(100% - 28px); margin: 10px 14px 12px; padding: 14px 0;
+    border-radius: 16px; border: 1px solid rgba(212, 255, 63, 0.45);
+    background: var(--fz-lime); color: #0b0e13; font: inherit; font-size: 15px; font-weight: 800;
+    -webkit-tap-highlight-color: transparent;
+}
+.fz-team-save:active { transform: scale(0.99); }
+.fz-team-save.is-ok { background: transparent; color: var(--fz-lime); }
+.fz-team-save-msg { font-size: 11px; color: #ffb4a2; text-align: center; margin: 0 18px 10px; line-height: 1.6; }
+.fz-team-save-msg.is-ok { color: var(--fz-lime); }

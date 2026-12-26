@@ -1681,6 +1681,32 @@ export function App() {
 
     const pickLeague = league === '' || leagueOpen;
 
+    // تبديل بديل بأساسي في نفس المركز (نقاطي مرآة انتقالات، فالتغيير بيظهر في الشاشتين).
+    const swapBenchWithStarter = (starterId: string, benchId: string) => {
+        setSquad((prev) => {
+            const benchList = prev.bench || [];
+            if (prev.ids.indexOf(starterId) < 0 || benchList.indexOf(benchId) < 0) return prev;
+            return {
+                ...prev,
+                ids: prev.ids.map((id) => (id === starterId ? benchId : id)),
+                bench: benchList.map((id) => (id === benchId ? starterId : id)),
+            };
+        });
+        setStatus('تم التبديل — البديل دخل مكان الأساسي في نفس المركز.');
+    };
+
+    // حفظ التشكيلة: نسخة صريحة بتتخزن على الجهاز بالتاريخ، عشان يبقى فيه سجل إنه حفظ.
+    const saveTeam = () => {
+        const at = new Date();
+        try {
+            localStorage.setItem('fantasy-arab.teamsaved.v1', JSON.stringify({
+                at: at.toISOString(), ids: squad.ids, captain: squad.captain, vice: squad.vice,
+                formation: squad.formation, bench: benchIds,
+            }));
+        } catch (e) { /* التخزين مقفول في المتصفح */ }
+        return `اتحفظت التشكيلة · ${arClock(at.getTime())}`;
+    };
+
     // تحميل مسبق هادي بعد ما الصفحة تخلص: التابات التانية تبقى جاهزة قبل ما يدوس عليها.
     useEffect(() => {
         const idle = (cb: () => void) => {
@@ -1795,6 +1821,7 @@ export function App() {
                     : tab === 'table' ? <StandingsScreen />
                     : tab === 'leagues' ? <LeaguesScreen />
                     : tab === 'points' ? <Points ids={squad.ids} captain={squad.captain} vice={squad.vice}
+                        onSwap={swapBenchWithStarter} onSaveTeam={() => saveTeam()}
                         formation={squad.formation} bench={benchIds} players={PLAYERS} byId={byId} positions={posById}
                         fixed={squad.fixed} roundResults={squad.roundResults}
                         onStoreRound={(r: RoundResult) => setSquad((prev) => {

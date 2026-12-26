@@ -14,10 +14,11 @@ function issueDate(ts: number) {
     return `${arNum(d.getDate())} ${AR_MONTHS[d.getMonth()]} ${arNum(d.getFullYear())}`;
 }
 const FULL_NEED: Record<Pos, number> = { GK: 1, DF: 4, MF: 4, FW: 2 };
+const POS_AR: Record<Pos, string> = { GK: 'حراسة', DF: 'دفاع', MF: 'وسط', FW: 'هجوم' };
 
 // نقاطي: نقاط تشكيلته في كل جولة، محسوبة من إحصائيات كل لاعب في كل ماتش.
 // اللي مصدره مش موجود بيتعرض «—» ومجموع الجولة يبقى «—» كمان لو ناقص.
-export function Points({ ids, captain, vice, bench, formation, players, byId, positions, fixed, roundResults, onStoreRound }: {
+export function Points({ ids, captain, vice, bench, formation, players, byId, positions, fixed, roundResults, onStoreRound, onSwap, onSaveTeam }: {
     ids: string[];
     captain: string;
     vice: string;
@@ -29,6 +30,9 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
     fixed?: Record<string, RoundFix>;
     roundResults?: RoundResults;
     onStoreRound?: (result: RoundResult) => void;
+    // تبديل بديل بأساسي في نفس المركز، وحفظ التشكيلة.
+    onSwap?: (starterId: string, benchId: string) => void;
+    onSaveTeam?: () => string;
 }) {
     const rounds = useMemo(() => GAMEWEEKS.slice().reverse(), []);
     const latestWithSquad = rounds.find((g) => g.done > 0) || rounds[0];
@@ -104,6 +108,59 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
     // الخانات الفاضية بتفضل قمصان بيضا، فالمشهد ما بيتغيرش لما تضيف لاعب.
     const pitchNeed = formationById(formation || '4-4-2').need;
     const benchPlayers = squadForRound.bench.map((id) => byId.get(id)).filter((p): p is Player => Boolean(p));
+    // تبديل البدلاء بالأساسيين: دوسة على البديل ثم دوسة على الأساسي في نفس المركز.
+    const [selBench, setSelBench] = useState<string | null>(null);
+    const [swapMsg, setSwapMsg] = useState<string | null>(null);
+    const [saveMsg, setSaveMsg] = useState<string | null>(null);
+    const [saveOk, setSaveOk] = useState(false);
+
+    const pickBench = (id: string) => {
+        const bp = byId.get(id);
+        setSelBench(id);
+        setSaveMsg(null);
+        setSwapMsg(bp ? `اخترت ${bp.name} (${POS_AR[bp.pos]}) — دوس على أساسي في نفس المركز.` : null);
+    };
+    const pickStarter = (id: string) => {
+        if (!selBench) {
+            const st = byId.get(id);
+            setSwapMsg(st ? `${st.name} أساسي — للتبديل: دوس على بديل من تحت الأول.` : null);
+            return;
+        }
+        const st = byId.get(id);
+        const bp = byId.get(selBench);
+        if (!st || !bp) return;
+        if (st.pos !== bp.pos) {
+            setSwapMsg(`مش ينفع: ${bp.name} ${POS_AR[bp.pos]} و${st.name} ${POS_AR[st.pos]} — لازم نفس المركز.`);
+            return;
+        }
+        onSwap?.(st.id, bp.id);
+        setSwapMsg(`${bp.name} دخل مكان ${st.name} · نفس المركز (${POS_AR[st.pos]})`);
+        setSelBench(null);
+    };
+
+    // الحفظ بيقول إيه الناقص قبل ما يحفظ أي حاجة — مش بيحفظ بصمت.
+    const saveTeam = () => {
+        const have: Record<Pos, number> = { GK: 0, DF: 0, MF: 0, FW: 0 };
+        xi.forEach((p) => { have[p.pos] = (have[p.pos] || 0) + 1; });
+        const gaps: string[] = [];
+        (['GK', 'DF', 'MF', 'FW'] as Pos[]).forEach((pos) => {
+            const d = pitchNeed[pos] - have[pos];
+            if (d > 0) gaps.push(`${arNum(d)} ${POS_AR[pos]}`);
+        });
+        if (gaps.length) {
+            setSaveOk(false);
+            setSaveMsg(`التشكيلة ناقصة: ${gaps.join(' · ')}`);
+            return;
+        }
+        if (benchPlayers.length < 4) {
+            setSaveOk(false);
+            setSaveMsg(`ناقص ${arNum(4 - benchPlayers.length)} بديل على الدكة`);
+            return;
+        }
+        const res = onSaveTeam ? onSaveTeam() : 'اتحفظت التشكيلة';
+        setSaveOk(true);
+        setSaveMsg(res);
+    };
     // أندية ماتشاتها لسه ما خلصتش: نقاط لاعيبتها «—» لحد صافرة النهاية، مش صفر.
     const pendingClubs = feed ? feed.pendingClubs : [];
     const waitingMatch = (club: string) => pendingClubs.indexOf(club) >= 0;
@@ -119,7 +176,6 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
 
         <div className="fz-screen fz-cv fz-cv12">
             <div className="fz-cv12-card">
-                <span className="fz-cv12-sheen" aria-hidden="true" />
                 <span className="fz-cv12-edge" aria-hidden="true" />
                 <div className="fz-cv12-top">
                     <span className="fz-cv12-logo">فانتزي العرب</span>
@@ -135,13 +191,19 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
                 <div className="fz-cv12-win">
                     <Pitch picked={xi} need={pitchNeed} captain={squadForRound.captain} vice={squadForRound.vice}
                         points={pointMap}
-                        onOpenPlayer={() => {}} onOpenSlot={() => {}} />
+                        onOpenPlayer={(id) => pickStarter(id)} onOpenSlot={() => {}} />
                     {benchPlayers.length > 0
-                        ? <Bench bench={benchPlayers} onOpenPlayer={() => {}} onOpenSlot={() => {}} />
+                        ? <Bench bench={benchPlayers} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />
                         : null}
                     <span className="fz-cv12-caption">
                         {captainName ? `تشكيلة الجولة · الكابتن ${captainName}` : 'تشكيلة الجولة'}
                     </span>
+                    <p className="fz-team-hint">للتبديل: دوس على بديل من تحت، وبعد كده دوس على أساسي في نفس المركز.</p>
+                    {swapMsg ? <p className="fz-team-swap-msg">{swapMsg}</p> : null}
+                    <button type="button" className={saveOk ? 'fz-team-save is-ok' : 'fz-team-save'} onClick={saveTeam}>
+                        {saveOk ? 'اتحفظت ✓' : 'حفظ التشكيلة'}
+                    </button>
+                    {saveMsg ? <p className={saveOk ? 'fz-team-save-msg is-ok' : 'fz-team-save-msg'}>{saveMsg}</p> : null}
                 </div>
                 <div className="fz-cv12-facts">
                     <span><b>{num(season.total)}</b>{season.rounds > 0 ? `الموسم (${season.rounds} جولة)` : 'الموسم'}</span>
