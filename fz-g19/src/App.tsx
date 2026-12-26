@@ -1726,24 +1726,18 @@ export function App() {
             <div className="fz-menu-actions">
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.captain === selectedPlayer.id}
                     disabled={onBenchSel} onClick={() => toggleCaptain(selectedPlayer)}>
-                    {squad.captain === selectedPlayer.id ? 'شيل شارة الكابتن' : 'خليه كابتن'}
+                    {squad.captain === selectedPlayer.id ? 'شيل الكابتن' : 'تعيين كابتن'}
                 </button>
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.vice === selectedPlayer.id}
                     disabled={onBenchSel} onClick={() => toggleVice(selectedPlayer)}>
-                    {squad.vice === selectedPlayer.id ? 'شيله من النائب' : 'خليه نائب'}
+                    {squad.vice === selectedPlayer.id ? 'شيل نائب الكابتن' : 'تعيين نائب كابتن'}
                 </button>
-                <button type="button" className="fz-menu-btn" onClick={() => setSheet({ kind: 'swap', id: selectedPlayer.id })}>بدّله</button>
-                <button type="button" className="fz-menu-btn" onClick={() => {
-                    setScoutSeed(selectedPlayer);
-                    setSheet(null);
-                    setTab('scout');
-                }}>رشّحه لنادي</button>
                 <button type="button" className="fz-menu-btn fz-menu-btn-danger" onClick={() => {
                     remove(selectedPlayer);
                     setSheet(null);
-                }}>حذف من الفريق</button>
+                }}>إزالته من التشكيلة</button>
             </div>
-            {onBenchSel ? <p className="fz-menu-hint">الكابتن والنائب من الأساسيين بس. استخدم «بدّله» لو عايز تحرّكه للأساسي.</p> : null}
+            {onBenchSel ? <p className="fz-menu-hint">الكابتن والنائب من الأساسيين بس.</p> : null}
             {statusEl}
         </div>
         : null;
