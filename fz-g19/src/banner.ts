@@ -70,8 +70,10 @@ export async function bannerFor(a: MatchAlert): Promise<string> {
         g.fillRect(0, 0, W, H);
 
         // شعارات
-        if (imH) g.drawImage(imH, 34, H / 2 - 52, 104, 104);
-        if (imA) g.drawImage(imA, W - 138, H / 2 - 52, 104, 104);
+        // الصفحة عربية (RTL): نادي البيت على اليمين، والضيف على الشمال،
+        // والنتيجة «١ × ٢» بتتقري من اليمين للشمال — نفس ترتيب الكروت في التطبيق.
+        if (imH) g.drawImage(imH, W - 138, H / 2 - 52, 104, 104);
+        if (imA) g.drawImage(imA, 34, H / 2 - 52, 104, 104);
 
         // النتيجة
         const isGoal = a.kind === 'goal';
