@@ -221,6 +221,8 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const [slot, setSlot] = useState<{ area: 'xi' | 'bench'; index: number } | null>(null);
     const [slotQuery, setSlotQuery] = useState('');
     const [slotLimit, setSlotLimit] = useState(PAGE);
+    // «الأكثر ترشيحًا» بقت شاشتين: الدوري الممتاز والدرجة التانية (طلب أمير ٢٧ ديسمبر).
+    const [topScope, setTopScope] = useState<'pl' | 'div2'>('pl');
     const [addMode, setAddMode] = useState<'' | 'pl' | 'div2'>('');
     const [plPos, setPlPos] = useState<Pos | ''>('');
     const [plQuery, setPlQuery] = useState('');
@@ -443,7 +445,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     }, [noms]);
 
     // The most-nominated players, from his own nominations on this device: count first, then the newest.
-    const ranking = useMemo(() => {
+    const rankingAll = useMemo(() => {
         const rows = new Map<string, Ranked>();
         noms.forEach((n) => {
             const key = n.playerId || n.player;
@@ -459,9 +461,14 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             if (n.date > row.last) row.last = n.date;
         });
         return [...rows.values()]
-            .filter((r) => !outOfScout(r.clubId, r.club) && inPremierLeague(r.clubId, r.club))
+            .filter((r) => !outOfScout(r.clubId, r.club))
             .sort((a, b) => b.count - a.count || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
     }, [noms]);
+
+    // نسختين من الترتيب: لاعيبة الدوري الممتاز، ولاعيبة الدرجة التانية (أي نادي مش في الـ٢٠).
+    const rankingPl = useMemo(() => rankingAll.filter((r) => inPremierLeague(r.clubId, r.club)), [rankingAll]);
+    const rankingDiv2 = useMemo(() => rankingAll.filter((r) => !inPremierLeague(r.clubId, r.club)), [rankingAll]);
+    const ranking = topScope === 'div2' ? rankingDiv2 : rankingPl;
 
     const rankedEntry = (r: Ranked): PoolEntry => byIdAll.get(r.key) || (() => {
         const real = r.playerId ? PLAYERS.find((p) => p.id === r.playerId) : undefined;
@@ -1199,12 +1206,16 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         ? <div className="fz-top">
             <div className="fz-scout-flow-head fz-extras-head">
                 <button type="button" className="fz-scout-back" onClick={() => setSheet('')} aria-label="رجوع">→</button>
-                <span className="fz-scout-flow-title">الأكثر ترشيحًا</span>
+                <span className="fz-scout-flow-title">{topScope === 'div2' ? 'الأكثر ترشيحًا من الدرجة الثانية' : 'الأكثر ترشيحًا من الدوري الممتاز'}</span>
                 <span className="fz-scout-flow-step">{`${ranking.length}`}</span>
             </div>
-            <p className="fz-extras-sub">الأكتر ترشيحًا في كل مركز، والبدلاء اللي بعدهم.</p>
+            <p className="fz-extras-sub">{topScope === 'div2'
+                ? 'ترشيحاتك للاعيبة الدرجة التانية، في كل مركز، والبدلاء اللي بعدهم.'
+                : 'الأكتر ترشيحًا في كل مركز من لاعيبة الدوري الممتاز، والبدلاء اللي بعدهم.'}</p>
             {ranking.length === 0
-                ? <p className="fz-scout-quiet">لسه مفيش ترشيحات. رشّح لاعبين والترتيب هيظهر هنا.</p>
+                ? <p className="fz-scout-quiet">{topScope === 'div2'
+                    ? 'مفيش ترشيحات للدرجة التانية لسه. رشّح لاعب من الدرجة التانية وهو هيظهر هنا.'
+                    : 'لسه مفيش ترشيحات في الدوري الممتاز. رشّح لاعبين والترتيب هيظهر هنا.'}</p>
                 : null}
             <div className="fz-pitch fz-scout-pitch" role="img" aria-label="تشكيل الأكثر ترشيحًا">
                 <PitchChrome />
@@ -1527,15 +1538,39 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-scout-go" aria-hidden="true">‹</span>
                 </button>
             </div>
-            <button type="button" className="fz-scout-ranks fz-scout-top" onClick={() => setSheet('top')}>
-                <svg className="fz-scout-trophy" viewBox="0 0 24 24" aria-hidden="true" fill="none"
-                    stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="8.6" r="5" />
-                    <path d="M9 12.8 7.4 21 12 18.4 16.6 21 15 12.8" />
-                </svg>
-                <span className="fz-scout-ranks-label">الأكثر ترشيحًا</span>
-                <span className="fz-scout-ranks-count">{`${ranking.length}`}</span>
-                <span className="fz-scout-ranks-go" aria-hidden="true">‹</span>
+            <div className="fz-topcards">
+                <button type="button" className="fz-topcard is-pl"
+                    onClick={() => { setTopScope('pl'); setSheet('top'); }}>
+                    <span className="fz-topcard-ic" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="8.6" r="5" />
+                            <path d="M9 12.8 7.4 21 12 18.4 16.6 21 15 12.8" />
+                        </svg>
+                    </span>
+                    <span className="fz-topcard-body">
+                        <span className="fz-topcard-title">الأكثر ترشيحًا من الدوري الممتاز</span>
+                        <span className="fz-topcard-sub">تشكيلة ١١ + ٤ بدلاء من ترشيحاتك في الدوري</span>
+                    </span>
+                    <span className="fz-topcard-count">{`${rankingPl.length}`}</span>
+                    <span className="fz-topcard-go" aria-hidden="true">‹</span>
+                </button>
+                <button type="button" className="fz-topcard is-div2"
+                    onClick={() => { setTopScope('div2'); setSheet('top'); }}>
+                    <span className="fz-topcard-ic" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="8.6" r="5" />
+                            <path d="M9 12.8 7.4 21 12 18.4 16.6 21 15 12.8" />
+                            <path d="M18.5 3.5 21 6l-2.5 2.5" />
+                        </svg>
+                    </span>
+                    <span className="fz-topcard-body">
+                        <span className="fz-topcard-title">الأكثر ترشيحًا من الدرجة الثانية</span>
+                        <span className="fz-topcard-sub">تشكيلة ١١ + ٤ بدلاء من ترشيحاتك في الدرجة التانية</span>
+                    </span>
+                    <span className="fz-topcard-count">{`${rankingDiv2.length}`}</span>
+                    <span className="fz-topcard-go" aria-hidden="true">‹</span>
+                </button>
+            </div>
             </button>
             <div className="fz-scout-options">
                 <button type="button" className="fz-scout-opt" {...tapProps(() => startFlow('typed-league'))}>

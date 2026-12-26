@@ -3290,3 +3290,29 @@ img {
 .fz-notifcard-btn { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid rgba(212,255,63,.45);
     background: rgba(212,255,63,.14); color: var(--fz-lime); font-size: 12px; font-weight: 800; font-family: inherit; }
 .fz-notifcard-note { margin: 9px 0 0; font-size: 10px; line-height: 1.6; color: #ffb4a2; }
+
+/* زرين «الأكثر ترشيحًا»: الدوري الممتاز (ليموني) والدرجة التانية (سماوي هادي) */
+.fz-topcards { display: grid; gap: 10px; margin: 10px 12px 0; }
+.fz-topcard { position: relative; display: flex; align-items: center; gap: 11px; width: 100%;
+    padding: 13px 13px; border-radius: 18px; overflow: hidden; text-align: right;
+    font-family: inherit; color: var(--fz-ink); cursor: pointer; }
+.fz-topcard::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 100% at 100% 0%, rgba(255,255,255,.10), transparent 58%); }
+.fz-topcard.is-pl { border: 1px solid rgba(212,255,63,.42);
+    background: linear-gradient(105deg, rgba(212,255,63,.16) 0%, #12160f 42%, #0e1114 100%);
+    box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(212,255,63,.06); }
+.fz-topcard.is-div2 { border: 1px solid rgba(34,211,238,.34);
+    background: linear-gradient(105deg, rgba(34,211,238,.14) 0%, #0f1418 42%, #0e1114 100%);
+    box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(34,211,238,.05); }
+.fz-topcard-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; }
+.fz-topcard-ic svg { width: 20px; height: 20px; }
+.fz-topcard.is-pl .fz-topcard-ic { background: rgba(212,255,63,.16); color: var(--fz-lime); border: 1px solid rgba(212,255,63,.4); }
+.fz-topcard.is-div2 .fz-topcard-ic { background: rgba(34,211,238,.14); color: var(--fz-cyan); border: 1px solid rgba(34,211,238,.34); }
+.fz-topcard-body { flex: 1 1 auto; min-width: 0; display: block; }
+.fz-topcard-title { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.45; }
+.fz-topcard-sub { display: block; margin-top: 2px; font-size: 9.5px; line-height: 1.6; color: var(--fz-muted); }
+.fz-topcard-count { flex: none; min-width: 26px; text-align: center; font-size: 12px; font-weight: 800;
+    border-radius: 9px; padding: 3px 7px; }
+.fz-topcard.is-pl .fz-topcard-count { color: var(--fz-lime); background: rgba(212,255,63,.14); border: 1px solid rgba(212,255,63,.35); }
+.fz-topcard.is-div2 .fz-topcard-count { color: var(--fz-cyan); background: rgba(34,211,238,.12); border: 1px solid rgba(34,211,238,.3); }
+.fz-topcard-go { flex: none; font-size: 14px; color: var(--fz-muted); }
