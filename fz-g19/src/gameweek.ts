@@ -90,3 +90,16 @@ export function applyFix(
     };
     return next;
 }
+
+// خطط الموسم: نفس الأرقام اللي بتتحسب في الملعب وفي شاشة «نقاطي»، عشان الاسم والأرقام يطابقوا.
+export type Formation = { id: string; need: Record<'GK' | 'DF' | 'MF' | 'FW', number> };
+export const FORMATIONS: Formation[] = [
+    { id: '4-4-2', need: { GK: 1, DF: 4, MF: 4, FW: 2 } },
+    { id: '4-3-3', need: { GK: 1, DF: 4, MF: 3, FW: 3 } },
+    { id: '3-5-2', need: { GK: 1, DF: 3, MF: 5, FW: 2 } },
+    { id: '3-4-3', need: { GK: 1, DF: 3, MF: 4, FW: 3 } },
+];
+export const DEFAULT_FORMATION = FORMATIONS[0].id;
+export function formationById(id: string): Formation {
+    return FORMATIONS.find((f) => f.id === id) || FORMATIONS[0];
+}

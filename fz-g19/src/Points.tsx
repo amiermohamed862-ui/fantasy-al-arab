@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Gameweek, GAMEWEEKS, Player, Pos } from './data';
 import { gameweekScores, MISSING_EVENT_FIELDS, MatchEvent, SCORE_ROWS } from './scoring';
-import { FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, arClock, arDay, gwState, lockAt, transfersForRound } from './gameweek';
+import { FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, arClock, arDay, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 import { PPos, RoundResult, RoundResults, roundPoints, roundResultFor, seasonPoints } from './pointcalc';
 import { FEED_EVENTS_COMPLETE, STAT_SOURCES, hasRoundFeed, roundFeed } from './statsfeed';
 import { Bench, Pitch } from './pitchkit';
@@ -17,11 +17,12 @@ const FULL_NEED: Record<Pos, number> = { GK: 1, DF: 4, MF: 4, FW: 2 };
 
 // نقاطي: نقاط تشكيلته في كل جولة، محسوبة من إحصائيات كل لاعب في كل ماتش.
 // اللي مصدره مش موجود بيتعرض «—» ومجموع الجولة يبقى «—» كمان لو ناقص.
-export function Points({ ids, captain, vice, bench, players, byId, positions, fixed, roundResults, onStoreRound }: {
+export function Points({ ids, captain, vice, bench, formation, players, byId, positions, fixed, roundResults, onStoreRound }: {
     ids: string[];
     captain: string;
     vice: string;
     bench: string[];
+    formation?: string;
     players: Player[];
     byId: Map<string, Player>;
     positions: Record<string, PPos>;
@@ -99,9 +100,9 @@ export function Points({ ids, captain, vice, bench, players, byId, positions, fi
     const captainId = squadForRound.captain;
     const captainName = captainId ? nameOf(captainId) : '';
     const xi = squadForRound.ids.map((id) => byId.get(id)).filter((p): p is Player => Boolean(p));
-    const need: Record<Pos, number> = { GK: 0, DF: 0, MF: 0, FW: 0 };
-    xi.forEach((p) => { need[p.pos] += 1; });
-    const pitchNeed = xi.length > 0 ? need : FULL_NEED;
+    // الملعب مرآة لانتقالات: نفس خطة الفريق بكل خاناتها، واللاعب بينزل في خط مركزه بس.
+    // الخانات الفاضية بتفضل قمصان بيضا، فالمشهد ما بيتغيرش لما تضيف لاعب.
+    const pitchNeed = formationById(formation || '4-4-2').need;
     const benchPlayers = squadForRound.bench.map((id) => byId.get(id)).filter((p): p is Player => Boolean(p));
     // أندية ماتشاتها لسه ما خلصتش: نقاط لاعيبتها «—» لحد صافرة النهاية، مش صفر.
     const pendingClubs = feed ? feed.pendingClubs : [];
