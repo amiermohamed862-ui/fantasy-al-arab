@@ -24,6 +24,25 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      /* بعض الاستضافات (زي معاينة الملف في sandbox) بتمنع localStorage،
+         والتطبيق كان بيقف ساكت من غير ما يضيف لاعب. لو مش متاح: ذاكرة للجلسة بنفس الواجهة. */
+      (function () {
+        var ok = false;
+        try { window.localStorage.setItem('__faa', '1'); window.localStorage.removeItem('__faa'); ok = true; } catch (e) { ok = false; }
+        if (ok) return;
+        var m = Object.create(null);
+        var api = {
+          getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+          setItem: function (k, v) { m[k] = String(v); },
+          removeItem: function (k) { delete m[k]; },
+          clear: function () { m = Object.create(null); },
+          key: function (i) { return Object.keys(m)[i] || null; },
+          get length() { return Object.keys(m).length; }
+        };
+        try { Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return api; } }); } catch (e) {}
+      })();
+    </script>
     <script src="/data/liveData.js"></script>
     <script type="module" src="/main.js"></script>
     <script>
