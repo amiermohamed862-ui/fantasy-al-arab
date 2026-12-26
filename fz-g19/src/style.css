@@ -3079,3 +3079,19 @@ img {
 .fz-team-save.is-ok { background: transparent; color: var(--fz-lime); }
 .fz-team-save-msg { font-size: 11px; color: #ffb4a2; text-align: center; margin: 0 18px 10px; line-height: 1.6; }
 .fz-team-save-msg.is-ok { color: var(--fz-lime); }
+
+/* مقبض السحب + الكارت الطاير أثناء السحب */
+.fz-drag-dot {
+    position: absolute; top: -6px; inset-inline-start: -6px;
+    width: 22px; height: 22px; border-radius: 999px;
+    background: var(--fz-lime); border: 2px solid #0b0e13;
+    box-shadow: 0 2px 6px rgba(0,0,0,.5);
+    touch-action: none; cursor: grab; z-index: 3;
+}
+.fz-drag-dot::after { content: ''; position: absolute; inset: 6px; border-radius: 999px; background: #0b0e13; opacity: .35; }
+.fz-slot, .fz-bench-slot { position: relative; }
+.fz-slot.is-dragging, .fz-bench-slot.is-dragging { opacity: .35; }
+.fz-drag-ghost {
+    position: fixed; z-index: 9999; pointer-events: none;
+    opacity: .95; transform: scale(1.06); filter: drop-shadow(0 12px 24px rgba(0,0,0,.6));
+}

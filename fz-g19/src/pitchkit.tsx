@@ -137,11 +137,14 @@ export function Dots() {
 }
 
 // نقاط اللاعب في الجولة بتتحط على القميص لما تتبعت، والملعب نفسه ما بيتغيرش من غيرها.
-export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen }: {
+export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen, drag }: {
     player: Player; captain: boolean; vice: boolean; points?: number | null; club?: boolean; bench?: boolean; onOpen: () => void;
+    // مقبض السحب: النقطة الصغيرة اللي بتمسك منها الكارت وتحرّكه (زي الفيديو).
+    drag?: boolean;
 }) {
     return <button type="button" className={bench ? 'fz-slot is-bench' : 'fz-slot'} data-pid={player.id} onClick={onOpen}
         aria-label={`${player.name}، ${player.clubName}، ${millions(player.price)}. افتح قائمة اللاعب`}>
+        {drag ? <span className="fz-drag-dot" data-drag-id={player.id} aria-hidden="true" /> : null}
         <span className="fz-price-row">
             <span className="fz-price">{millions(player.price)}</span>
             {bench ? null : <span className="fz-dots"><Dots /></span>}
@@ -159,7 +162,7 @@ export function PlayerSlot({ player, captain, vice, points, club, bench, onOpen 
 }
 
 export function EmptySlot({ pos, onOpen }: { pos: Pos; onOpen: () => void }) {
-    return <button type="button" className="fz-slot fz-kit-empty" onClick={onOpen}
+    return <button type="button" className="fz-slot fz-kit-empty" data-pos={pos} onClick={onOpen}
         aria-label={`خانة فاضية في ${POS_LABEL[pos]}. اضغط لاختيار لاعب`}>
         <span className="fz-spacer" aria-hidden="true" />
         <span className="fz-kit-wrap"><Kit empty /></span>
@@ -202,7 +205,7 @@ export function PitchChrome() {
     </>;
 }
 
-export function Pitch({ picked, need, captain, vice, points, pad, variant, showClub, benchIds, onOpenPlayer, onOpenSlot }: {
+export function Pitch({ picked, need, captain, vice, points, pad, variant, showClub, benchIds, onOpenPlayer, onOpenSlot, drag }: {
     picked: Player[];
     need: Record<Pos, number>;
     captain: string;
@@ -214,6 +217,7 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     benchIds?: string[];
     onOpenPlayer: (id: string) => void;
     onOpenSlot: (pos: Pos) => void;
+    drag?: boolean;
 }) {
     const pads = pad || ROW_PAD;
     return <div className={variant === 'xv' ? 'fz-pitch fz-pitch-xv' : 'fz-pitch'}>
@@ -238,6 +242,7 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
                             points={points ? points[p.id] : undefined}
                             club={showClub}
                             bench={benchIds ? benchIds.indexOf(p.id) >= 0 : false}
+                            drag={drag}
                             onOpen={() => onOpenPlayer(p.id)} />)}
                         {Array.from({ length: empty }).map((_, i) => <EmptySlot key={`e-${pos}-${i}`}
                             pos={pos} onOpen={() => onOpenSlot(pos)} />)}
@@ -248,10 +253,11 @@ export function Pitch({ picked, need, captain, vice, points, pad, variant, showC
     </div>;
 }
 
-export function Bench({ bench, onOpenPlayer, onOpenSlot }: {
+export function Bench({ bench, onOpenPlayer, onOpenSlot, drag }: {
     bench: Player[];
     onOpenPlayer: (id: string) => void;
     onOpenSlot: () => void;
+    drag?: boolean;
 }) {
     const empty = Math.max(0, 4 - bench.length);
     return <div className="fz-bench">
@@ -261,8 +267,9 @@ export function Bench({ bench, onOpenPlayer, onOpenSlot }: {
             <span className="fz-bench-rule" />
         </div>
         <div className="fz-bench-row">
-            {bench.map((p) => <button type="button" className="fz-bench-slot" key={p.id} data-pid={p.id} onClick={() => onOpenPlayer(p.id)}
+            {bench.map((p) => <button type="button" className="fz-bench-slot" key={p.id} data-pid={p.id} data-pos={p.pos} onClick={() => onOpenPlayer(p.id)}
                 aria-label={`${p.name}، ${p.clubName}، ${millions(p.price)}، بديل. افتح قائمة اللاعب`}>
+                {drag ? <span className="fz-drag-dot" data-drag-id={p.id} aria-hidden="true" /> : null}
                 <span className="fz-bench-kit">
                     <Kit club={p.club} />
                     <ShirtMark club={p.club} num={p.num} small />
@@ -272,7 +279,7 @@ export function Bench({ bench, onOpenPlayer, onOpenSlot }: {
                 <span className="fz-bench-price">{millions(p.price)}</span>
             </button>)}
             {Array.from({ length: empty }).map((_, i) => <button type="button" className="fz-bench-slot fz-bench-empty"
-                key={`b-${i}`} onClick={onOpenSlot}
+                key={`b-${i}`} data-pos="BENCH" onClick={onOpenSlot}
                 aria-label="خانة فاضية في البدلاء. اضغط لاختيار لاعب">
                 <span className="fz-bench-kit"><Kit empty /></span>
             </button>)}
