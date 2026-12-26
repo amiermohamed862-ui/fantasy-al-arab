@@ -1592,7 +1592,10 @@ export function App() {
             return;
         }
         setSquad({ ...squad, captain: p.id, vice: squad.vice === p.id ? '' : squad.vice });
-        setStatus(`${p.name} بقى الكابتن، ونقاطه بتتضاعف.`);
+        // الكابتن على الدكة مابيلعبش، فـ×٢ بتروح للنائب — بنقولها بصراحة بدل وعد مش حقيقي.
+        setStatus(benchIds.indexOf(p.id) >= 0
+            ? `${p.name} بقى الكابتن. وهو على الدكة، ×٢ بتروح للنائب.`
+            : `${p.name} بقى الكابتن، ونقاطه بتتضاعف.`);
     };
 
     const toggleVice = (p: Player) => {
