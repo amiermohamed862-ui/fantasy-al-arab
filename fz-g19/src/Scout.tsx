@@ -1551,10 +1551,16 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                         }} />;
                                     }
                                     const pl = { id: r.key, name: shortName(r.name), pos: (r.pos || 'MF') as Pos, club: '', clubName: r.club, price: 0 } as Player;
-                                    return <PlayerSlot key={`d2-f-${r.key}`} player={pl} captain={false} vice={false} club plain
-                                        onOpen={() => {
-                                            setD2Sel(r.key); setD2Pos(''); setStatus('');
-                                        }} />;
+                                    // زرار حذف ظاهر على الكارت نفسه: دوسة واحدة تشيل الترشيح.
+                                    return <span className="fz-d2-slotwrap" key={`d2-f-${r.key}`}>
+                                        <PlayerSlot player={pl} captain={false} vice={false} club plain
+                                            onOpen={() => {
+                                                setD2Sel(r.key); setD2Pos(''); setStatus('');
+                                            }} />
+                                        <button type="button" className="fz-d2-del"
+                                            aria-label={`شيل ترشيح ${r.name}`}
+                                            onClick={(e) => { e.stopPropagation(); removeDiv2(r.key); }}>✕</button>
+                                    </span>;
                                 })}
                             </div>
                         </div>)}
