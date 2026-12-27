@@ -5,6 +5,7 @@ import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
 import { moderateText } from './kitcheck';
 import { verifyKit } from './kitverify';
+import { clearVisionKey, getVisionKey, setVisionKey } from './visioncheck';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -375,6 +376,12 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // فحص الطقم: نتيجة واحدة بس — عدّى ولا مرفوض وليه.
     const [checked, setChecked] = useState(false);
     const [checking, setChecking] = useState(false);
+    // مفتاح Gemini: بيتخزن على الجهاز بس. مش بيتبعت لأي حد ومش بيتكتب في الكود.
+    const [hasKey, setHasKey] = useState<boolean>(() => Boolean(getVisionKey()));
+    const [keyDraft, setKeyDraft] = useState('');
+    const [keyMsg, setKeyMsg] = useState('');
+    // أنهي فحص اللي اشتغل على آخر صورة: موديل الرؤية ولا الفحص المحلي.
+    const [which, setWhich] = useState<'' | 'vision' | 'local'>('');
     const input = useRef<HTMLInputElement | null>(null);
     const team = club || '';
     // Picking the club answers the "choose a club first" message, so drop it.
@@ -387,7 +394,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setHeld('');
-        setChecked(false);
+        setChecked(false); setWhich('');
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
@@ -400,6 +407,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                 const v = await verifyKit(img, club, labelOf(club), labelOf);
                 setChecking(false);
                 (window as any).__fzKit = v.debug;
+                setWhich(((v.debug as any)?.check as 'vision' | 'local') || 'local');
                 if (!v.ok) {
                     setErr(v.message || 'الصورة مش مقبولة.');
                     if (input.current) input.current.value = '';
@@ -462,8 +470,36 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
         {kind === 'kit' && checking
             ? <p className="fz-cr-check">{`بنفحص الصورة… بنطابق شعار ${labelOf(team)} ونتأكد إن فيها تيشيرت وشورت ومفيش شخص.`}</p>
             : null}
+        {kind === 'kit' && !checking && which
+            ? <p className="fz-cr-key-note">{which === 'vision' ? 'الفحص اللي اشتغل: موديل رؤية (Gemini).' : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
+            : null}
         {kind === 'kit' && image && checked
             ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص.`}</p>
+            : null}
+
+        {kind === 'kit'
+            ? <div className="fz-cr-key">
+                <p className="fz-cr-key-title">فحص بموديل رؤية (Gemini) — اختياري</p>
+                {hasKey
+                    ? <>
+                        <p className="fz-cr-key-on">المفتاح متسجل على الجهاز ده ✓ — الفحص بيتم بموديل رؤية حقيقي.</p>
+                        <button type="button" className="fz-cr-sec" onClick={() => { clearVisionKey(); setHasKey(false); setKeyDraft(''); setKeyMsg('اتمسح. رجعنا للفحص المحلي.'); }}>امسح المفتاح</button>
+                    </>
+                    : <>
+                        <p className="fz-cr-key-note">من غير مفتاح، الفحص المحلي هو اللي شغال. لو حطيت مفتاح Gemini، الصورة بتتراجع بموديل رؤية بيفهم الصورة نفسها.</p>
+                        <label className="fz-cr-field">
+                            <span className="fz-cr-label">مفتاح Gemini</span>
+                            <input className="fz-cr-input" type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)}
+                                placeholder="الصق المفتاح هنا" autoComplete="off" spellCheck={false} />
+                        </label>
+                        <button type="button" className="fz-cr-sec" onClick={() => {
+                            if (setVisionKey(keyDraft)) { setHasKey(true); setKeyDraft(''); setKeyMsg('اتحفظ على الجهاز ده بس — مش بيتبعت لأي حد.'); }
+                            else setKeyMsg('المفتاح ده شكله مش كامل. الصقه كامل من Google AI Studio.');
+                        }}>احفظ المفتاح</button>
+                    </>}
+                {keyMsg ? <p className="fz-cr-key-note">{keyMsg}</p> : null}
+                <p className="fz-cr-key-note">المفتاح بيتخزن في المتصفح ده بس، ومابيتكتبش في الكود ولا في أي ملف بننشره.</p>
+            </div>
             : null}
 
         {image

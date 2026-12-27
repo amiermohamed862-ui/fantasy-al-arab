@@ -3,6 +3,7 @@
 import { crestVerdict, kitShape } from './kitcheck';
 import { personCheck } from './personcheck';
 import { garmentCheck } from './garmentcheck';
+import { visionCheck } from './visioncheck';
 
 export type KitVerdict = {
     ok: boolean;
@@ -16,9 +17,27 @@ export async function verifyKit(
     clubLabel: string,
     labelOf: (id: string) => string,
 ): Promise<KitVerdict> {
+    // لو المستخدم حاطط مفتاح Gemini، الفحص بيبقى بموديل رؤية حقيقي. لو مفيش مفتاح
+    // أو النداء فشل/اتأخر، بنرجع للفحص المحلي — مش بنوقف الرفع.
+    const vision = await visionCheck(img, clubLabel);
+    if (vision.state === 'fail') {
+        const why = vision.reason ? ` ${vision.reason}` : '';
+        const msg = vision.rule === 'kit'
+            ? `الصورة دي مش يونيفورم فريق — لازم تيشيرت وشورت.${why}`
+            : vision.rule === 'person'
+                ? `الصورة فيها شخص. ارفع تصميم اليونيفورم بس، من غير أي حد في الصورة.${why}`
+                : vision.rule === 'offensive'
+                    ? `الصورة فيها كلام أو محتوى مش مناسب.${why}`
+                    : `شعار ${clubLabel} مش باين في الصورة.${why}`;
+        return { ok: false, message: msg, debug: { check: 'vision', vision } };
+    }
+
+    // موديل الرؤية وافق: خلصنا، من غير ما نشغّل الفحص المحلي.
+    if (vision.state === 'ok') return { ok: true, debug: { check: 'vision', vision } };
+
     const shape = kitShape(img);
     const [garment, person, crest] = await Promise.all([garmentCheck(img), personCheck(img), crestVerdict(img, club)]);
-    const debug = { shape, garment, person, crest };
+    const debug = { check: 'local', vision, shape, garment, person, crest };
 
     if (person === 'unavailable') {
         return {

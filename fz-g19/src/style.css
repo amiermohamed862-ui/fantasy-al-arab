@@ -966,6 +966,11 @@ body { background: #08090b; }
 
 /* creative screen */
 .fz-cr-back { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--fz-line-2); background: var(--fz-surface); color: var(--fz-ink); font-size: 11.5px; cursor: pointer; }
+/* مفتاح فحص الرؤية: صندوق هادي تحت خانة الرفع */
+.fz-cr-key { margin: 10px 0 4px; padding: 10px; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; background: rgba(255,255,255,0.03); display: flex; flex-direction: column; gap: 6px; }
+.fz-cr-key-title { font-size: 11px; font-weight: 800; color: #fff; }
+.fz-cr-key-on { font-size: 10.5px; color: var(--fz-lime); font-weight: 700; }
+.fz-cr-key-note { font-size: 9.5px; line-height: 1.6; color: var(--fz-muted); }
 .fz-cr-note { margin: 8px 12px 0; font-size: 10.5px; line-height: 1.6; color: var(--fz-muted); text-align: center; }
 .fz-cr-season { display: flex; flex-direction: column; gap: 2px; margin: 10px 12px 0; padding: 10px 12px; border: 1px solid rgba(212,255,63,0.3); border-radius: 14px; background: rgba(212,255,63,0.06); font-size: 11px; line-height: 1.6; color: #d9dde4; }
 .fz-cr-season b { color: var(--fz-lime); font-size: 12px; }
