@@ -7,7 +7,6 @@ import { CLUB_CREST } from './crests';
 
 export type CrestCheck = { score: number; confident: boolean; rival?: number };
 export type KitShapeCheck = { state: 'full' | 'fragment' | 'unsure'; ratio: number; area: number };
-export type FaceCheck = 'none' | 'found' | 'unsupported';
 
 function makeCanvas(w: number, h: number) {
     const c = document.createElement('canvas');
@@ -193,21 +192,6 @@ export async function crestMatch(photo: HTMLImageElement, club: string): Promise
     const score = Math.round(mine * 100) / 100;
     const other2 = Math.round(rival * 100) / 100;
     return { score, rival: other2, confident: mine >= 0.6 && mine - rival >= 0.05 };
-}
-
-// --- الوشوش ---------------------------------------------------------------
-// FaceDetector موجود في كروم بس (وأحيانًا متقفل). لما مايكونش موجود بنقولها بصراحة،
-// ومابنقولش إن الفحص اتعمل.
-export async function faceCheck(img: HTMLImageElement): Promise<FaceCheck> {
-    const FD = (window as unknown as { FaceDetector?: new (o?: { fastMode?: boolean; maxDetectedFaces?: number }) => { detect: (s: CanvasImageSource) => Promise<unknown[]> } }).FaceDetector;
-    if (!FD) return 'unsupported';
-    try {
-        const det = new FD({ fastMode: true, maxDetectedFaces: 6 });
-        const faces = await det.detect(img);
-        return Array.isArray(faces) && faces.length > 0 ? 'found' : 'none';
-    } catch (e) {
-        return 'unsupported';
-    }
 }
 
 // --- الكلام المكتوب -------------------------------------------------------
