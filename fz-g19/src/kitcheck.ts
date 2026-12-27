@@ -74,6 +74,10 @@ export function kitShape(img: HTMLImageElement): KitShape {
 }
 
 // --- الشعار: مطابقة قالب على بكسلات الصورة بس ---------------------------
+// بحث من الخشن للدقيق: بنلف على أحجام مختلفة في نسخة صغيرة من الصورة (سريع وبيغطي
+// الإزاحة)، وبعدها بندقّق حول أحسن المواضع في النسخة الكبيرة. المقارنة بالألوان
+// على البكسلات اللي الشعار مش شفاف فيها. أي حاجة بنضيفها على الصورة ممنوعة —
+// الفحص بيقرا اللي المستخدم رفعه بس.
 type PhotoData = { r: Float32Array; g: Float32Array; b: Float32Array; W: number; H: number };
 
 function prepPhoto(img: HTMLImageElement, maxSide: number): PhotoData | null {
@@ -104,62 +108,97 @@ function loadCrest(club: string): Promise<HTMLImageElement | null> {
     });
 }
 
-// أعلى تطابق بين شعار واحد والصورة: أحجام مختلفة ومواضع مختلفة، ومتوسط القنوات التلاتة.
-function matchScore(photo: PhotoData, crest: HTMLImageElement, scales: number[], strideDiv: number): number {
-    const { r, g, b, W, H } = photo;
-    const minSide = Math.min(W, H);
-    let best = 0;
-    for (const frac of scales) {
-        const ts = Math.max(12, Math.round(minSide * frac));
-        if (ts > minSide) continue;
-        const t = makeCanvas(ts, ts);
-        const tctx = t.getContext('2d', { willReadFrequently: true });
-        if (!tctx) continue;
-        tctx.clearRect(0, 0, ts, ts);
-        tctx.drawImage(crest, 0, 0, ts, ts);
-        const td = tctx.getImageData(0, 0, ts, ts).data;
-        const idx: number[] = [];
-        const tr = new Float32Array(ts * ts), tg = new Float32Array(ts * ts), tb = new Float32Array(ts * ts);
-        for (let i = 0; i < ts * ts; i++) {
-            tr[i] = td[i * 4]; tg[i] = td[i * 4 + 1]; tb[i] = td[i * 4 + 2];
-            if (td[i * 4 + 3] > 120) idx.push(i);
+type Tmpl = { r: Float32Array; g: Float32Array; b: Float32Array; m: Uint8Array; n: number; ts: number; mr: number; mg: number; mb: number; vr: number; vg: number; vb: number };
+
+function makeTemplate(crest: HTMLImageElement, ts: number): Tmpl | null {
+    const t = makeCanvas(ts, ts);
+    const tctx = t.getContext('2d', { willReadFrequently: true });
+    if (!tctx) return null;
+    tctx.clearRect(0, 0, ts, ts);
+    tctx.drawImage(crest, 0, 0, ts, ts);
+    const td = tctx.getImageData(0, 0, ts, ts).data;
+    const r = new Float32Array(ts * ts), g = new Float32Array(ts * ts), b = new Float32Array(ts * ts);
+    const m = new Uint8Array(ts * ts);
+    let n = 0, sr = 0, sg = 0, sb = 0;
+    for (let i = 0; i < ts * ts; i++) {
+        r[i] = td[i * 4]; g[i] = td[i * 4 + 1]; b[i] = td[i * 4 + 2];
+        if (td[i * 4 + 3] > 110) { m[i] = 1; n++; sr += r[i]; sg += g[i]; sb += b[i]; }
+    }
+    if (n < ts * ts * 0.15) return null;
+    const mr = sr / n, mg = sg / n, mb = sb / n;
+    let vr = 0, vg = 0, vb = 0;
+    for (let i = 0; i < ts * ts; i++) {
+        if (!m[i]) continue;
+        const dr = r[i] - mr, dg = g[i] - mg, db = b[i] - mb;
+        vr += dr * dr; vg += dg * dg; vb += db * db;
+    }
+    return { r, g, b, m, n, ts, mr, mg, mb, vr, vg, vb };
+}
+
+// ارتباط نورمالايزد بين باتش الصورة والقالب على بكسلات القالب بس (اللي مش شفافة).
+function nccAt(photo: PhotoData, t: Tmpl, x: number, y: number): number {
+    const { ts, m } = t;
+    let sumR = 0, sumG = 0, sumB = 0;
+    for (let ty = 0; ty < ts; ty++) {
+        const row = (y + ty) * photo.W + x;
+        const trow = ty * ts;
+        for (let tx = 0; tx < ts; tx++) {
+            const mi = trow + tx;
+            if (!m[mi]) continue;
+            const pi = row + tx;
+            sumR += photo.r[pi]; sumG += photo.g[pi]; sumB += photo.b[pi];
         }
-        if (idx.length < ts * ts * 0.15) continue;
-        const chan: [Float32Array, Float32Array][] = [[tr, r], [tg, g], [tb, b]];
-        const mean: number[] = [], sdev: number[] = [];
-        for (const [tt] of chan) {
-            let m = 0;
-            for (const i of idx) m += tt[i];
-            m /= idx.length;
-            let v = 0;
-            for (const i of idx) { const dd = tt[i] - m; v += dd * dd; }
-            mean.push(m);
-            sdev.push(Math.sqrt(v));
+    }
+    const mr = sumR / t.n, mg = sumG / t.n, mb = sumB / t.n;
+    let numR = 0, numG = 0, numB = 0, vpR = 0, vpG = 0, vpB = 0;
+    for (let ty = 0; ty < ts; ty++) {
+        const row = (y + ty) * photo.W + x;
+        const trow = ty * ts;
+        for (let tx = 0; tx < ts; tx++) {
+            const mi = trow + tx;
+            if (!m[mi]) continue;
+            const pi = row + tx;
+            const pr = photo.r[pi] - mr, pg = photo.g[pi] - mg, pb = photo.b[pi] - mb;
+            numR += pr * (t.r[mi] - t.mr);
+            numG += pg * (t.g[mi] - t.mg);
+            numB += pb * (t.b[mi] - t.mb);
+            vpR += pr * pr; vpG += pg * pg; vpB += pb * pb;
         }
-        if (sdev[0] < 1 && sdev[1] < 1 && sdev[2] < 1) continue;
-        const stride = Math.max(2, Math.round(ts / strideDiv));
-        for (let y = 0; y + ts <= H; y += stride) {
-            for (let x = 0; x + ts <= W; x += stride) {
-                let total = 0, used = 0;
-                for (let ci = 0; ci < 3; ci++) {
-                    const [tt, pp] = chan[ci];
-                    if (sdev[ci] < 1) continue;
-                    let pm = 0;
-                    for (const i of idx) pm += pp[(y + ((i / ts) | 0)) * W + x + (i % ts)];
-                    pm /= idx.length;
-                    let num = 0, varI = 0;
-                    for (const i of idx) {
-                        const iv = pp[(y + ((i / ts) | 0)) * W + x + (i % ts)] - pm;
-                        num += iv * (tt[i] - mean[ci]);
-                        varI += iv * iv;
-                    }
-                    if (varI < 1) continue;
-                    total += num / (Math.sqrt(varI) * sdev[ci]);
-                    used++;
-                }
-                if (used === 0) continue;
-                const score = total / used;
-                if (score > best) best = score;
+    }
+    let total = 0, used = 0;
+    if (vpR >= 1 && t.vr >= 1) { total += numR / (Math.sqrt(vpR) * Math.sqrt(t.vr)); used++; }
+    if (vpG >= 1 && t.vg >= 1) { total += numG / (Math.sqrt(vpG) * Math.sqrt(t.vg)); used++; }
+    if (vpB >= 1 && t.vb >= 1) { total += numB / (Math.sqrt(vpB) * Math.sqrt(t.vb)); used++; }
+    return used === 0 ? 0 : total / used;
+}
+
+type Hit = { score: number; ts: number; x: number; y: number };
+
+function coarseSearch(photo: PhotoData, t: Tmpl, strideDiv: number, minScore: number, out: Hit[]) {
+    const { W, H } = photo;
+    const { ts } = t;
+    const stride = Math.max(2, Math.round(ts / strideDiv));
+    for (let y = 0; y + ts <= H; y += stride) {
+        for (let x = 0; x + ts <= W; x += stride) {
+            const s = nccAt(photo, t, x, y);
+            if (s >= minScore) out.push({ score: s, ts, x, y });
+        }
+    }
+}
+
+function bestAt(photo: PhotoData, crest: HTMLImageElement, ts: number, cx: number, cy: number, spread: number): Hit {
+    let best: Hit = { score: 0, ts, x: cx, y: cy };
+    const sizes = [ts - 2, ts, ts + 2];
+    for (const s2 of sizes) {
+        if (s2 < 12 || s2 > Math.min(photo.W, photo.H)) continue;
+        const t = makeTemplate(crest, s2);
+        if (!t) continue;
+        const x0 = Math.max(0, cx - spread), y0 = Math.max(0, cy - spread);
+        const x1 = Math.min(photo.W - s2, cx + spread), y1 = Math.min(photo.H - s2, cy + spread);
+        for (let y = y0; y <= y1; y += 1) {
+            for (let x = x0; x <= x1; x += 1) {
+                const s = nccAt(photo, t, x, y);
+                if (s > best.score) best = { score: s, ts: s2, x, y };
             }
         }
     }
@@ -168,49 +207,88 @@ function matchScore(photo: PhotoData, crest: HTMLImageElement, scales: number[],
 
 export type CrestVerdict = {
     ok: boolean;
+    /** الشعار اللي في الصورة شعار نادي تاني */
+    other?: string;
     score: number;
     rival: number;
     rivalClub: string;
-    /** false لما الشعار مش موجود خالص */
-    found: boolean;
     ms: number;
 };
 
-// مقارنة الشعار المختار بكل شعارات الأندية: الأول سريع على الصورة الصغيرة،
-// وبعدها تدقيق على الصورة الأكبر للمختار ولأقرب تلات منافسين.
 export async function crestVerdict(img: HTMLImageElement, club: string): Promise<CrestVerdict> {
     const t0 = Date.now();
-    const clubs = Object.keys(CLUB_CREST);
-    const small = prepPhoto(img, 120);
-    const big = prepPhoto(img, 200);
+    const big = prepPhoto(img, 300);
+    const small = prepPhoto(img, 150);
     const chosen = await loadCrest(club);
-    if (!small || !big || !chosen) return { ok: false, score: 0, rival: 0, rivalClub: '', found: false, ms: Date.now() - t0 };
+    const fail = (score: number): CrestVerdict => ({ ok: false, score: Math.round(score * 100) / 100, rival: 0, rivalClub: '', ms: Date.now() - t0 });
+    if (!big || !small || !chosen) return fail(0);
 
-    const quick: { club: string; score: number }[] = [];
-    for (const c of clubs) {
+    // ١) بحث خشن على الصورة الصغيرة، وكل نتيجة بتترجم لمكانها في الصورة الكبيرة.
+    const hits: Hit[] = [];
+    for (let frac = 0.08; frac <= 0.32; frac *= 1.10) {
+        const ts = Math.max(14, Math.round(Math.min(small.W, small.H) * frac));
+        const t = makeTemplate(chosen, ts);
+        if (!t) continue;
+        coarseSearch(small, t, 4, 0.35, hits);
+    }
+    hits.sort((a, b) => b.score - a.score);
+    const top = hits.slice(0, 6).map((h) => ({ ...h, x: h.x * 2, y: h.y * 2, ts: h.ts * 2 }));
+
+    // ٢) تدقيق حول أحسن المواضع في الصورة الكبيرة.
+    let best: Hit = { score: 0, ts: 0, x: 0, y: 0 };
+    for (const h of top) {
+        const r = bestAt(big, chosen, h.ts, h.x, h.y, 5);
+        if (r.score > best.score) best = r;
+    }
+
+    const accepted = best.score >= 0.55;
+
+    // ٣) الشعار ده بتاع النادي المختار ولا نادي تاني؟ بنقارن نفس المكان بنفس الحجم
+    // مع كل شعارات الأندية التانية.
+    if (accepted) {
+        let rival = 0, rivalClub = '';
+        for (const c of Object.keys(CLUB_CREST)) {
+            if (c === club) continue;
+            const cr = await loadCrest(c);
+            if (!cr) continue;
+            const r = bestAt(big, cr, best.ts, best.x, best.y, 3);
+            if (r.score > rival) { rival = r.score; rivalClub = c; }
+        }
+        const ok = best.score - rival >= 0.12;
+        return {
+            ok,
+            other: ok ? undefined : rivalClub,
+            score: Math.round(best.score * 100) / 100,
+            rival: Math.round(rival * 100) / 100,
+            rivalClub,
+            ms: Date.now() - t0,
+        };
+    }
+
+    // ٤) الشعار المختار مش موجود: نشوف لو الصورة فيها شعار نادي تاني واضح، عشان
+    // نقول السبب الصح بدل «مش لاقيين».
+    let otherClub = '', otherScore = 0;
+    for (const c of Object.keys(CLUB_CREST)) {
+        if (c === club) continue;
         const cr = await loadCrest(c);
         if (!cr) continue;
-        quick.push({ club: c, score: matchScore(small, cr, [0.14, 0.22, 0.32], 6) });
+        let clubBest = 0;
+        for (const frac of [0.12, 0.18, 0.26]) {
+            const ts = Math.max(14, Math.round(Math.min(small.W, small.H) * frac));
+            const t = makeTemplate(cr, ts);
+            if (!t) continue;
+            const out: Hit[] = [];
+            coarseSearch(small, t, 5, 0.5, out);
+            for (const h of out) if (h.score > clubBest) clubBest = h.score;
+        }
+        if (clubBest > otherScore) { otherScore = clubBest; otherClub = c; }
     }
-    quick.sort((a, b) => b.score - a.score);
-    const rivals = quick.filter((q) => q.club !== club).slice(0, 3);
-
-    const mine = matchScore(big, chosen, [0.10, 0.14, 0.19, 0.26, 0.34], 8);
-    let rival = 0, rivalClub = '';
-    for (const r of rivals) {
-        const cr = await loadCrest(r.club);
-        if (!cr) continue;
-        const s = matchScore(big, cr, [0.10, 0.14, 0.19, 0.26, 0.34], 8);
-        if (s > rival) { rival = s; rivalClub = r.club; }
-    }
-    const found = mine >= 0.5;
-    const ok = found && mine >= 0.58 && mine - rival >= 0.08;
     return {
-        ok,
-        score: Math.round(mine * 100) / 100,
-        rival: Math.round(rival * 100) / 100,
-        rivalClub,
-        found,
+        ok: false,
+        other: otherScore >= 0.55 ? otherClub : undefined,
+        score: Math.round(best.score * 100) / 100,
+        rival: Math.round(otherScore * 100) / 100,
+        rivalClub: otherClub,
         ms: Date.now() - t0,
     };
 }

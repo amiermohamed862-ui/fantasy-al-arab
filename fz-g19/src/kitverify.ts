@@ -35,12 +35,11 @@ export async function verifyKit(
     if (shape.state === 'short') {
         return { ok: false, message: 'الصورة لازم يكون فيها تيشيرت وشورت على الأقل — اللي مرفوع شكله حتة واحدة.', debug };
     }
-    if (!crest.found) {
-        return { ok: false, message: `مش لاقيين شعار ${clubLabel} في الصورة.`, debug };
-    }
     if (!crest.ok) {
-        const other = crest.rivalClub ? ` — الشعار اللي فيها أقرب لشعار ${labelOf(crest.rivalClub)}` : '';
-        return { ok: false, message: `الشعار اللي في الصورة مش شعار ${clubLabel}${other}.`, debug };
+        if (crest.other) {
+            return { ok: false, message: `الشعار اللي في الصورة مش شعار ${clubLabel} — ده شعار ${labelOf(crest.other)}.`, debug };
+        }
+        return { ok: false, message: `مش لاقيين شعار ${clubLabel} في الصورة.`, debug };
     }
     return { ok: true, debug };
 }

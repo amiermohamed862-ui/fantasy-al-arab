@@ -2,7 +2,7 @@
 // لو الموديل مش حمل، الرفع بيقف برسالة واضحة — مفيش صورة بتعدي من غير فحص،
 // ومابنقولش إن الفحص اتعمل وهو ما اتعملش.
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js';
-const BLAZE_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js';
+const BLAZE_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.umd.js';
 
 type BlazeFace = { estimateFaces: (input: HTMLImageElement, returnTensors?: boolean) => Promise<unknown[]> };
 
