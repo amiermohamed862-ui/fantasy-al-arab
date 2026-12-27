@@ -3473,3 +3473,6 @@ img {
     word-break: keep-all;
 }
 .fz-tab svg { width: 20px; height: 20px; }
+@media (max-width: 380px) {
+    .fz-tab span { font-size: 7.2px; }
+}
