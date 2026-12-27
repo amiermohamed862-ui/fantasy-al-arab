@@ -100,7 +100,8 @@ export function MyTeam({ ids, captain, vice, bench, formation, byId, onSwap, onP
                 </div>
                 <div className="fz-cv12-win" ref={winRef}>
                     {/* فريقي: من غير سعر ومن غير كورة ليموني — السحب من التيشيرت نفسه. */}
-                    <Pitch picked={xi} need={need} captain={captain} vice={vice} plain
+                    {/* اسم النادي تحت كل أساسي زي الدكة بالحرف (أمير، ٢٧ ديسمبر). */}
+                    <Pitch picked={xi} need={need} captain={captain} vice={vice} plain showClub
                         onOpenPlayer={pickStarter} onOpenSlot={emptySlot} />
                     {benchPlayers.length > 0
                         ? <Bench plain bench={benchPlayers} captain={captain} vice={vice} onOpenPlayer={pickBench} onOpenSlot={emptySlot} />
