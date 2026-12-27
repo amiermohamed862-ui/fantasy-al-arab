@@ -139,3 +139,19 @@ export function roundPointsByPlayer(league: string, round: number, players: { id
     }
     return out;
 }
+
+// كروت حمرا في الجولة: كل لاعب أخد طرد، عشان «غيابات الجولة» تتعلم لوحدها.
+// الحقل r في صف اللاعب هو عدد الكروت الحمرا في الماتش.
+export type RedCard = { playerId: string; matchId: string; kickoff: string | null };
+
+export function redCardsInRound(league: string, round: number): RedCard[] {
+    const r = ROUNDS.find((x) => x.league === league && x.round === round);
+    if (!r) return [];
+    const out: RedCard[] = [];
+    for (const m of r.matches) {
+        for (const p of m.players) {
+            if (p.r > 0) out.push({ playerId: p.id, matchId: String(m.gameId), kickoff: m.kickoff });
+        }
+    }
+    return out;
+}

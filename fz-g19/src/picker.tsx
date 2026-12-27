@@ -24,6 +24,8 @@ type Props = {
     onMore?: () => void;
     points?: Map<string, { value: number | null; reason: string }>;
     pointsRound?: number;
+    // غيابات الجولة: بيرجّع سبب الغياب (إصابة/طرد/إيقاف) لو اللاعب مش هيلعب.
+    outOf?: (id: string) => string | undefined;
 };
 
 const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
@@ -151,11 +153,12 @@ export function PickerSheet(p: Props) {
         const club = CLUB_COLOR[x.club] || '#585254';
         const added = p.inSquad(x.id);
         const pt = p.points ? p.points.get(x.id) : undefined;
+        const out = p.outOf ? p.outOf(x.id) : undefined;
         // الاختيار بيحصل على pointerup كمان مش على click بس: على الموبايل الكليك ممكن يتلغى
         // (تمرير بسيط أو إعادة رسم)، فالصف كان بيبان كأنه مش بيستجيب. الحركة أكتر من ١٠ بكسل
         // معناها إنه بيمرّر مش بيدوس. والـclick اللي بعدها مابيكررش الاختيار.
         return <li key={x.id}>
-            <button type="button" className={added ? 'fz-pk-row is-added' : 'fz-pk-row'} data-pid={x.id}
+            <button type="button" className={added ? 'fz-pk-row is-added' : out ? 'fz-pk-row is-out' : 'fz-pk-row'} data-pid={x.id}
                 style={{ '--club': club } as React.CSSProperties}
                 disabled={added}
                 onPointerDown={(e) => { downRef.current = { id: x.id, x: e.clientX, y: e.clientY }; }}
@@ -177,6 +180,7 @@ export function PickerSheet(p: Props) {
                 <span className="fz-pk-name">
                     <span className="fz-pk-pname">{x.name}</span>
                     <span className="fz-pk-pmeta">{posText(x.pos, x.posUnknown)}</span>
+                    {out ? <span className="fz-pk-out">{`مش هيلعب · ${out}`}</span> : null}
                 </span>
                 <span className="fz-pk-club"><ClubCrest club={x.club} small /></span>
                 <span className="fz-pk-stats">

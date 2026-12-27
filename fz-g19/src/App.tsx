@@ -21,6 +21,8 @@ import { askNotificationPermission, notificationPermission, notificationsSupport
 import { startLabelFitter } from './fitText';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
+import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
+import { AbsencesSheet } from './absencesview';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -64,7 +66,8 @@ type Sheet = null
     | { kind: 'player'; id: string }
     | { kind: 'swap'; id: string }
     | { kind: 'formation' }
-    | { kind: 'predict'; id: string };
+    | { kind: 'predict'; id: string }
+    | { kind: 'absences' };
 
 const CLUB_NAME: Record<string, string> = {};
 CLUBS.forEach((c) => { CLUB_NAME[c.id] = c.name; });
@@ -1089,6 +1092,8 @@ export function App() {
     const [matchScope, setMatchScope] = useState<'today' | 'round'>('today');
     const [sheet, setSheet] = useState<Sheet>(null);
     const [status, setStatus] = useState('');
+    // إضافة لاعب معلّم إنه مش هيلعب: أول دوسة تحذير، والتانية تنفيذ.
+    const [pendingAdd, setPendingAdd] = useState<string | null>(null);
     // البطولة المختارة: بتتفتكر على الجهاز، وشاشة الاختيار بتظهر في كل فتحة للتطبيق (طلب أمير ٢٦/١٢).
     const [league, setLeague] = useLocalState<string>('fantasy-arab.league.v1', '');
     const [leagueOpen, setLeagueOpen] = useState(true);
@@ -1613,6 +1618,15 @@ export function App() {
     const add = (p: Player): string | null => {
         if (!ready) return wait();
         const target = sheet && sheet.kind === 'picker' ? sheet.target : 'xi';
+        // تحذير قبل إضافة لاعب من «غيابات الجولة»: الدوسة الأولى تحذير والتانية تنفيذ.
+        const abs = absenceMap.get(p.id);
+        if (abs && pendingAdd !== p.id) {
+            setPendingAdd(p.id);
+            const msg = `${p.name} مش هيلعب الجولة ${arDigits(absenceRound)} (${ABSENCE_REASON_AR[abs.reason]} — ${abs.source}). دوس عليه تاني لو مصمم تضيفه.`;
+            setStatus(msg);
+            return msg;
+        }
+        setPendingAdd(null);
         if (inSquad(p.id)) {
             const msg = `${p.name} في فريقك بالفعل.`; setStatus(msg); return msg;
         }
@@ -1879,6 +1893,11 @@ export function App() {
     const transfersThisRound = gwEdit ? transfersForRound(squad.fixed, gwEdit.round, squad.ids) : 0;
     const freeLeft = Math.max(0, FREE_TRANSFERS_PER_ROUND - transfersThisRound);
     const canFix = Boolean(gwEdit) && gwEdit !== undefined && gwState(gwEdit, now) === 'open' && picked.length >= SQUAD_SIZE && squad.captain !== '';
+
+    // ---- غيابات الجولة: إصابات مؤكدة بمصدر من ملف التحديث + إيقافات من كروت الجولة اللي فاتت.
+    const absenceRound = gwEdit ? gwEdit.round : gwNow ? gwNow.round : 0;
+    const absences = useMemo(() => buildAbsences(absenceRound, absenceRound - 1), [absenceRound]);
+    const absenceMap = useMemo(() => absenceIndex(absences), [absences]);
     const roundStrip = gwNow
         ? <div className="fz-gw">
             <div className="fz-gw-head">
@@ -1905,6 +1924,12 @@ export function App() {
                     ? ' الزيادة عليها خصم نقاط — المقدار مش منشور في القواعد فمش محسوب هنا.'
                     : ''}
             </p>
+            <button type="button" className="fz-gw-abs" onClick={() => setSheet({ kind: 'absences' })}>
+                <span className="fz-gw-abs-t">غيابات الجولة</span>
+                <span className={absences.length > 0 ? 'fz-gw-abs-n is-on' : 'fz-gw-abs-n'}>
+                    {absences.length > 0 ? `${arDigits(absences.length)} مش هيلعبوا` : 'مفيش حد متأكد'}
+                </span>
+            </button>
             {canFix
                 ? <button type="button" className="fz-gw-fix" onClick={fixSquad}>
                     {fixedEdit ? `تحديث تشكيلة الجولة ${gwEdit.round}` : `ثبّت التشكيلة للجولة ${gwEdit.round}`}
@@ -1931,6 +1956,7 @@ export function App() {
             onMore={() => setLimit(limit + PAGE_STEP)}
             points={pickerPoints}
             pointsRound={pickerRound}
+            outOf={(id) => { const a = absenceMap.get(id); return a ? ABSENCE_REASON_AR[a.reason] : undefined; }}
         />
         : null;
 
@@ -1943,6 +1969,17 @@ export function App() {
             <p className="fz-menu-meta">
                 {selectedPlayer.clubName} · {POS_LABEL[selectedPlayer.pos]} · {millions(selectedPlayer.price)} · {onBenchSel ? 'بدلاء' : 'أساسي'}
             </p>
+            {absenceMap.get(selectedPlayer.id)
+                ? (() => {
+                    const a = absenceMap.get(selectedPlayer.id)!;
+                    return <div className="fz-abs-warn" role="status">
+                        <span className="fz-abs-warn-t">{`مش هيلعب الجولة ${arDigits(absenceRound)} — ${ABSENCE_REASON_AR[a.reason]}`}</span>
+                        <span className="fz-abs-warn-s">
+                            {`${a.note ? `${a.note} · ` : ''}المصدر: ${a.source}${a.date ? ` · ${a.date}` : ''}`}
+                        </span>
+                    </div>;
+                })()
+                : null}
             <div className="fz-menu-actions">
                 <button type="button" className="fz-menu-btn" aria-pressed={squad.captain === selectedPlayer.id}
                     onClick={() => toggleCaptain(selectedPlayer)}>
@@ -2051,7 +2088,11 @@ export function App() {
         </div>
         : null;
 
-    const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet;
+    const absencesSheet = sheet && sheet.kind === 'absences'
+        ? <AbsencesSheet round={absenceRound} list={absences} byId={byId} onClose={() => setSheet(null)} />
+        : null;
+
+    const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet || absencesSheet;
 
     const pickLeague = league === '' || leagueOpen;
 
