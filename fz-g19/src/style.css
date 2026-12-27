@@ -3442,3 +3442,28 @@ img {
 .fz-abs-link { color: #ffb3b3; text-decoration: underline; text-underline-offset: 2px; }
 .fz-abs-rounds { font-size: 9.5px; color: #f0a8a8; }
 .fz-abs-foot { margin: 10px 0 0; font-size: 9.5px; line-height: 1.6; color: #7c838d; text-align: center; }
+
+/* ===== تاب «غيابات الجولة» ===== */
+.fz-abs-wrap { padding: 10px 12px 16px; }
+.fz-abs-count {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 82, 82, 0.18);
+    color: #ffb3b3;
+    font-size: 9.5px;
+    font-weight: 900;
+}
+
+/* عشرة تابات في الشريط: الليبل بيتقسم على سطرين بدل ما يتقص، والأيقونات تفضل بنفس الحجم. */
+.fz-tabs { padding-inline: 2px; }
+.fz-tab { gap: 2px; font-size: 8.2px; }
+.fz-tab span {
+    display: block;
+    width: 100%;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+.fz-tab svg { width: 20px; height: 20px; }
+.fz-tab[data-tab="absences"] span { font-size: 7.8px; letter-spacing: -0.2px; }

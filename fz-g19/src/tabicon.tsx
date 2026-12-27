@@ -1,7 +1,7 @@
 // أيقونات التابات في ملف لوحدها: شاشة المدربين (ملف منفصل) بتحتاجها كمان.
 import React from 'react';
 
-export type Tab = 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create' | 'points' | 'mine' | 'leagues' | 'updates' | 'more';
+export type Tab = 'team' | 'stats' | 'scout' | 'absences' | 'table' | 'coaches' | 'create' | 'points' | 'mine' | 'leagues' | 'updates' | 'more';
 
 export function TabIcon({ id }: { id: Tab }) {
     const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -23,6 +23,13 @@ export function TabIcon({ id }: { id: Tab }) {
             <circle cx="10.5" cy="10.5" r="6" {...p} />
             <path d="M15 15 L20.5 20.5" {...p} />
             <path d="M8.4 10.5 L10 12.2 L12.9 8.7" {...p} />
+        </svg>;
+    }
+    if (id === 'absences') {
+        // قميص وعليه علامة إصابة: نفس شكل قميص «انتقالات» بعلامة في النص.
+        return <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 3.5 L4 6 L5.6 10 L7.4 9.2 V20.5 H16.6 V9.2 L18.4 10 L20 6 L15.5 3.5 C14.6 5.6 9.4 5.6 8.5 3.5 Z" {...p} />
+            <path d="M12 10.8 V15.6 M9.6 13.2 H14.4" {...p} />
         </svg>;
     }
     if (id === 'create') {

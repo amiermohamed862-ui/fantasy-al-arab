@@ -22,7 +22,7 @@ import { startLabelFitter } from './fitText';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
-import { AbsencesSheet } from './absencesview';
+import { AbsencesScreen } from './absencesview';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -66,8 +66,7 @@ type Sheet = null
     | { kind: 'player'; id: string }
     | { kind: 'swap'; id: string }
     | { kind: 'formation' }
-    | { kind: 'predict'; id: string }
-    | { kind: 'absences' };
+    | { kind: 'predict'; id: string };
 
 const CLUB_NAME: Record<string, string> = {};
 CLUBS.forEach((c) => { CLUB_NAME[c.id] = c.name; });
@@ -117,6 +116,7 @@ const ALL_TABS: { id: Tab; label: string }[] = [
     { id: 'mine', label: 'فريقي' },
     { id: 'team', label: 'انتقالات' },
     { id: 'scout', label: 'اسكاوتنج' },
+    { id: 'absences', label: 'غيابات الجولة' },
     { id: 'stats', label: 'الإحصائيات' },
     { id: 'table', label: 'الترتيب' },
     { id: 'coaches', label: 'المدربين' },
@@ -952,7 +952,7 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
 
 function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
     return <nav className="fz-tabs" aria-label="أقسام التطبيق">
-        {TAB_ITEMS.map((item) => <button type="button" key={item.id} className="fz-tab"
+        {TAB_ITEMS.map((item) => <button type="button" key={item.id} className="fz-tab" data-tab={item.id}
             aria-current={tab === item.id ? 'page' : undefined}
             onClick={() => onChange(item.id)}>
             <TabIcon id={item.id} />
@@ -961,7 +961,7 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
     </nav>;
 }
 
-const NOT_READY: Record<Exclude<Tab, 'team' | 'stats' | 'scout' | 'table' | 'coaches' | 'create' | 'mine'>, string> = {
+const NOT_READY: Record<Exclude<Tab, 'team' | 'stats' | 'scout' | 'absences' | 'table' | 'coaches' | 'create' | 'mine'>, string> = {
     points: 'هنا هتشوف نقاط كل لاعب في الجولة ومجموع نقاطك.',
     leagues: 'هنا هتعمل دوري مع أصحابك وتشوف الترتيب.',
     updates: 'هنا هتظهر تحديات الجولات والجايزة.',
@@ -1076,7 +1076,7 @@ export function App() {
     const [tab, setTab] = useState<Tab>(() => {
         try {
             const q = new URLSearchParams(window.location.search).get('tab');
-            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'table', 'create', 'mine', 'more'];
+            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more'];
             if (q && ok.indexOf(q as Tab) >= 0) return q as Tab;
         } catch (e) { /* مش مهم */ }
         return 'points';
@@ -1392,7 +1392,7 @@ export function App() {
         const onMsg = (e: MessageEvent) => {
             const d = e.data as { type?: string; tab?: string } | null;
             if (!d || d.type !== 'faa-open-tab' || !d.tab) return;
-            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'table', 'create', 'mine', 'more'];
+            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more'];
             if (ok.indexOf(d.tab as Tab) >= 0) setTab(d.tab as Tab);
         };
         navigator.serviceWorker.addEventListener('message', onMsg);
@@ -1933,12 +1933,6 @@ export function App() {
                     ? ' الزيادة عليها خصم نقاط — المقدار مش منشور في القواعد فمش محسوب هنا.'
                     : ''}
             </p>
-            <button type="button" className="fz-gw-abs" onClick={() => setSheet({ kind: 'absences' })}>
-                <span className="fz-gw-abs-t">غيابات الجولة</span>
-                <span className={absences.length > 0 ? 'fz-gw-abs-n is-on' : 'fz-gw-abs-n'}>
-                    {absences.length > 0 ? `${arDigits(absences.length)} مش هيلعبوا` : 'مفيش حد متأكد'}
-                </span>
-            </button>
             {canFix
                 ? <button type="button" className="fz-gw-fix" onClick={fixSquad}>
                     {fixedEdit ? `تحديث تشكيلة الجولة ${gwEdit.round}` : `ثبّت التشكيلة للجولة ${gwEdit.round}`}
@@ -2097,11 +2091,7 @@ export function App() {
         </div>
         : null;
 
-    const absencesSheet = sheet && sheet.kind === 'absences'
-        ? <AbsencesSheet round={absenceRound} list={absences} byId={byId} onClose={() => setSheet(null)} />
-        : null;
-
-    const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet || absencesSheet;
+    const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet;
 
     const pickLeague = league === '' || leagueOpen;
 
@@ -2242,6 +2232,7 @@ export function App() {
                         </button>
                     </div>
                 </>
+                : tab === 'absences' ? <AbsencesScreen round={absenceRound} list={absences} byId={byId} />
                 : tab === 'stats' ? <StatsScreen />
                 : tab === 'scout' ? <ScoutScreen noms={noms} setNoms={setNoms}
                     myClub={myClub} setMyClub={setMyClub}
