@@ -5,7 +5,7 @@
 // وده كمان بيتقال بصراحة لما المتصفح مايعرفش يفحصها.
 import { CLUB_CREST } from './crests';
 
-export type CrestCheck = { score: number; confident: boolean };
+export type CrestCheck = { score: number; confident: boolean; rival?: number };
 export type KitShapeCheck = { state: 'full' | 'fragment' | 'unsure'; ratio: number; area: number };
 export type FaceCheck = 'none' | 'found' | 'unsupported';
 
@@ -191,7 +191,8 @@ export async function crestMatch(photo: HTMLImageElement, club: string): Promise
     const other = await loadCrest(club === 'ahly' ? 'zamalek' : 'ahly');
     const rival = other ? matchScore(data, other) : 0;
     const score = Math.round(mine * 100) / 100;
-    return { score, confident: mine >= 0.68 && mine - rival >= 0.06 };
+    const other2 = Math.round(rival * 100) / 100;
+    return { score, rival: other2, confident: mine >= 0.6 && mine - rival >= 0.05 };
 }
 
 // --- الوشوش ---------------------------------------------------------------
