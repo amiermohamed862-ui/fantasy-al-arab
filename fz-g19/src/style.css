@@ -3454,16 +3454,22 @@ img {
     font-weight: 900;
 }
 
-/* عشرة تابات في الشريط: الليبل بيتقسم على سطرين بدل ما يتقص، والأيقونات تفضل بنفس الحجم. */
+/* عشرة تابات في الشريط: كل ليبل عنده سطرين مضمونين (والأيقونات على نفس الخط)،
+   والكلمة مش بتتكسر من نصها — «غيابات الجولة» بتنزل سطرين، والباقي سطر واحد. */
 .fz-tabs { padding-inline: 2px; }
-.fz-tab { gap: 2px; font-size: 8.2px; }
+.fz-tab { gap: 2px; }
 .fz-tab span {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: 2.2em;
+    font-size: 7.4px;
     line-height: 1.1;
+    letter-spacing: -0.1px;
     text-align: center;
     white-space: normal;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
+    word-break: keep-all;
 }
 .fz-tab svg { width: 20px; height: 20px; }
-.fz-tab[data-tab="absences"] span { font-size: 7.8px; letter-spacing: -0.2px; }
