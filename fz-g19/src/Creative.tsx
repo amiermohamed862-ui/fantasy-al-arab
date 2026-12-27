@@ -3,6 +3,7 @@ import { useLocalState } from '@instinct/files';
 import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
+import { CrestCheck, FaceCheck, KitShapeCheck, crestMatch, faceCheck, kitShape, moderateText } from './kitcheck';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -371,6 +372,13 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     const [held, setHeld] = useState('');
     const [title, setTitle] = useState('');
     const [done, setDone] = useState(false);
+    // فحص الطقم: الشعار، إن الطقم كامل، والوشوش.
+    const [crest, setCrest] = useState<CrestCheck | null>(null);
+    const [shape, setShape] = useState<KitShapeCheck | null>(null);
+    const [face, setFace] = useState<FaceCheck | null>(null);
+    const [okCrest, setOkCrest] = useState(false);
+    const [okKit, setOkKit] = useState(false);
+    const [checking, setChecking] = useState(false);
     const input = useRef<HTMLInputElement | null>(null);
     const team = club || '';
     // Picking the club answers the "choose a club first" message, so drop it.
@@ -380,15 +388,24 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setHeld('');
+        setCrest(null); setShape(null); setFace(null); setOkCrest(false); setOkKit(false);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
             const url = await shrinkImage(f, 700);
             const img = await loadImage(url);
             if (kind === 'kit') {
-                // The club is chosen first; the photo itself is not judged,
-                // because no in-browser crest check could tell the clubs apart.
                 if (!club) { setErr('اختار النادي الأول قبل ما ترفع صورة الطقم.'); return; }
+                // الفحص كله على الجهاز. الشك بيبقى سؤال، مش رفض.
+                setChecking(true);
+                const sh = kitShape(img);
+                const cr = await crestMatch(img, club);
+                const fc = await faceCheck(img);
+                setShape(sh); setCrest(cr); setFace(fc);
+                setOkKit(sh.state === 'full');
+                setOkCrest(cr.confident);
+                setChecking(false);
+                (window as any).__fzKit = { shape: sh, crest: cr, face: fc };
             } else if (kind === 'ball') {
                 const b = ballShape(img);
                 (window as any).__fzDebug = b;
@@ -407,8 +424,20 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
         }
     };
 
+    // صورة فيها وش شخص = رفض واضح. أي حاجة تانية مش متأكدين منها بتتسأل، مش بتترفض.
+    const faceFound = face === 'found';
+    const kitOk = Boolean(okKit || (shape && shape.state === 'full'));
+    const crestOk = Boolean(okCrest || (crest && crest.confident));
+    const ready = Boolean(image) && !faceFound && kitOk && crestOk;
+
     const publish = () => {
         const isKit = kind === 'kit';
+        const bad = moderateText(title);
+        if (bad) { setErr('الاسم فيه كلمة مش مسموحة. غيّر الاسم وجرّب تاني.'); return; }
+        if (isKit && !ready) {
+            setErr(!kitOk ? 'قولنا الأول: الصورة دي فيها الطقم كامل؟' : 'قولنا الأول: شعار النادي باين في الصورة؟');
+            return;
+        }
         const name = title.trim() || (isKit ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري');
         onPublish({
             id: `d${Date.now()}${Math.floor(Math.random() * 1000)}`, kind,
@@ -431,6 +460,59 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
         {err ? <p className="fz-cr-err">{err}</p> : null}
         {held ? <button type="button" className="fz-cr-anyway" onClick={() => { setImage(held); setHeld(''); setErr(''); setWarn(''); }}>ارفعها زي ما هي</button> : null}
         {warn ? <p className="fz-cr-warn">{warn}</p> : null}
+        {kind === 'kit' && image
+            ? <div className="fz-kc">
+                <p className="fz-kc-head">فحص الصورة قبل النشر</p>
+
+                <div className={crestOk ? 'fz-kc-item is-ok' : 'fz-kc-item'}>
+                    <span className="fz-kc-mark">{crestOk ? '✓' : '؟'}</span>
+                    <span className="fz-kc-text">
+                        <span className="fz-kc-t">{`شعار ${labelOf(team)}`}</span>
+                        <span className="fz-kc-s">
+                            {checking ? 'بيدوّر على الشعار…'
+                                : crest && crest.confident ? 'الشعار ظاهر في الصورة ✓'
+                                    : 'المطابقة الأوتوماتيك مش واثقة'}
+                        </span>
+                    </span>
+                    {crestOk ? null : <div className="fz-kc-ask">
+                        <span className="fz-kc-thumb"><img loading="lazy" src={CLUB_CREST[team]} alt="" /></span>
+                        <span className="fz-kc-q">الشعار باين في الصورة؟</span>
+                        <button type="button" className="fz-kc-btn" onClick={() => { setOkCrest(true); setErr(''); }}>أيوه باين</button>
+                    </div>}
+                </div>
+
+                <div className={kitOk ? 'fz-kc-item is-ok' : 'fz-kc-item'}>
+                    <span className="fz-kc-mark">{kitOk ? '✓' : '؟'}</span>
+                    <span className="fz-kc-text">
+                        <span className="fz-kc-t">الطقم كامل</span>
+                        <span className="fz-kc-s">
+                            {checking ? 'بيتأكد…'
+                                : shape && shape.state === 'full' ? 'قميص وشورت وشراب ✓'
+                                    : shape && shape.state === 'fragment' ? 'شكل الصورة قميص لوحده'
+                                        : 'مش قادرين نتأكد من شكل الصورة'}
+                        </span>
+                    </span>
+                    {kitOk ? null : <div className="fz-kc-ask">
+                        <span className="fz-kc-q">الصورة دي فيها الطقم كامل (قميص + شورت + شراب)؟</span>
+                        <button type="button" className="fz-kc-btn" onClick={() => { setOkKit(true); setErr(''); }}>أيوه كامل</button>
+                    </div>}
+                </div>
+
+                <div className={faceFound ? 'fz-kc-item is-bad' : face === 'unsupported' ? 'fz-kc-item is-soft' : 'fz-kc-item is-ok'}>
+                    <span className="fz-kc-mark">{faceFound ? '!' : face === 'unsupported' ? '—' : '✓'}</span>
+                    <span className="fz-kc-text">
+                        <span className="fz-kc-t">وشوش في الصورة</span>
+                        <span className="fz-kc-s">
+                            {faceFound ? 'الصورة فيها وش شخص — ارفع صورة الطقم لوحده.'
+                                : face === 'unsupported' ? 'المتصفح ده مش بيدعم فحص الوشوش، فمش قادرين نتأكد.'
+                                    : face === 'none' ? 'مفيش وش في الصورة ✓'
+                                        : 'بيتفحص…'}
+                        </span>
+                    </span>
+                </div>
+            </div>
+            : null}
+
         {image
             ? <>
                 <label className="fz-cr-field">
@@ -440,12 +522,17 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                 </label>
                 <div className="fz-cr-actions">
                     <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
-                    <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !team} onClick={publish}>{done ? 'اتنشر ✓' : 'انشر'}</button>
+                    <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !(team && ready)} onClick={publish}>{done ? 'اتنشر ✓' : 'انشر'}</button>
                 </div>
             </>
             : null}
         <p className="fz-cr-note">{kind === 'kit' ? 'الصورة بتظهر زي ما هي بالكامل، وشعار النادي اللي اخترته بيتحط عليها كعلامة.' : 'الصورة بتظهر زي ما هي بالكامل.'}</p>
-        <p className="fz-cr-note">{kind === 'kit' ? 'بنقبل الصورة لو فيها شعار النادي اللي اخترته.' : 'بنتأكد إن شكلها كروي، ولو مش متأكدين بنقبلها ونقولك.'}</p>
+        <p className="fz-cr-note">{kind === 'kit'
+            ? 'بنفحص الصورة على جهازك: بنطابق شعار النادي، وبنشوف الطقم كامل ولا حتة، وبنبص على الوشوش لو المتصفح بيدعمها. لو الفحص مش واثق بنسألك، ومش بنرفض طقم صح.'
+            : 'بنتأكد إن شكلها كروي، ولو مش متأكدين بنقبلها ونقولك.'}</p>
+        {kind === 'kit'
+            ? <p className="fz-cr-note">الكلام المكتوب في خانة الاسم بيتفحص. الكلام المتطبع جوه الصورة نفسها مش بنقدر نقراه من المتصفح.</p>
+            : null}
     </div>;
 }
 
