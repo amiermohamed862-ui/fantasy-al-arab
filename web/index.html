@@ -43,8 +43,42 @@
         try { Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return api; } }); } catch (e) {}
       })();
     </script>
+    <script>
+      /* كل نشر جديد بيغيّر اسم ملف الـJS، والصفحة نفسها بتتخزن على المتصفح ١٠ دقايق.
+         يعني اللي فاتح الصفحة وقت النشر بيلاقي اسم ملف قديم اتشال = شاشة بيضا.
+         الحل: لو التطبيق مرماش على الشاشة، الصفحة بتصلّح نفسها مرة واحدة برقم جديد. */
+      (function () {
+        var KEY = 'faa-selfheal-v';
+        var done = false;
+        var moduleOk = false;
+        function alive() {
+          return !!(document.querySelector('.fz-app') || (document.getElementById('root') || {}).childElementCount);
+        }
+        function heal(why) {
+          if (done || alive()) return;
+          done = true;
+          try {
+            if (sessionStorage.getItem(KEY) === '1') return;
+            sessionStorage.setItem(KEY, '1');
+          } catch (e) { /* التخزين مقفول: بنصلّح برضه */ }
+          var u = new URL(location.href);
+          u.searchParams.set('v', String(Date.now()).slice(-6));
+          location.replace(u.toString());
+        }
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && t.tagName === 'SCRIPT') heal('script');
+        }, true);
+        // المهلة دي للباندل اللي مش حمل خالص بس — مش لصفحة بطيئة شغالة.
+        setTimeout(function () { if (!moduleOk) heal('timeout'); }, 7000);
+        window.addEventListener('load', function () {
+          if (window.__faaModuleOk) moduleOk = true;
+          if (moduleOk) { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+        });
+      })();
+    </script>
     <script src="/data/liveData.js"></script>
-    <script type="module" src="/main.js"></script>
+    <script type="module" src="/main.js" onload="window.__faaModuleOk=1"></script>
     <script>
       /* الـservice worker اتشال (٢٦ ديسمبر): كان بيسيب نسخة قديمة من الـJS على الأجهزة
          المثبّتة، فالتعديلات ماتوصلش. التطبيق مش محتاج أوفلاين.
