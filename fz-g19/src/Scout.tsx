@@ -247,6 +247,8 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const [d2Club, setD2Club] = useState('');
     const [d2To, setD2To] = useState('');
     const [d2Abroad, setD2Abroad] = useState('');
+    // الكارت اللي فتحه في لوحة الدرجة التانية: بيشوف منه ترشيحاته ويشيلها.
+    const [d2Sel, setD2Sel] = useState('');
 
     useEffect(() => {
         if (!status) return;
@@ -659,6 +661,17 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         setNoms([entry, ...noms]);
         setStatus(`تم ترشيح ${name} (${club}) ${abroad !== '' ? `إلى ${abroad}` : `إلى ${to}`}.`);
         setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setD2Pos('');
+    };
+
+    // شيل ترشيح لاعب من لوحة الدرجة التانية: بيشيل كل ترشيحاته (كل نقطة جابها)،
+    // فبيطلع من الملعب ومن عدّاد «الأكثر ترشيحًا من الدرجة الثانية».
+    const removeDiv2 = (key: string) => {
+        const mineNoms = noms.filter((n) => (n.playerId || n.player) === key);
+        if (mineNoms.length === 0) return;
+        const name = mineNoms[0].player;
+        setNoms(noms.filter((n) => (n.playerId || n.player) !== key));
+        setD2Sel('');
+        setStatus(`شلت ترشيح ${name}${mineNoms.length > 1 ? ` و${mineNoms.length} نقطة` : ''}.`);
     };
 
     const stepNo = view ? view.step : 0;
@@ -1511,10 +1524,10 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         ? <div className="fz-sheet fz-predict">
             <div className="fz-sheet-head">
                 <button type="button" className="fz-x fz-scout-sheet-back"
-                    onClick={() => { setSheet(''); setD2Pos(''); }} aria-label="رجوع">→</button>
+                    onClick={() => { setSheet(''); setD2Pos(''); setD2Sel(''); }} aria-label="رجوع">→</button>
                 <span className="fz-sheet-title">ترشيح لاعب من الدرجة الثانية</span>
                 <button type="button" className="fz-x"
-                    onClick={() => { setSheet(''); setD2Pos(''); }} aria-label="إغلاق">✕</button>
+                    onClick={() => { setSheet(''); setD2Pos(''); setD2Sel(''); }} aria-label="إغلاق">✕</button>
             </div>
             <p className="fz-scout-quiet">دوس على أي قميص فاضي في الملعب، ورشّح لاعب من الدرجة التانية في مركزه. كل ترشيح بيتحسب نقطة في «الأكثر ترشيحًا من الدرجة الثانية»، واللاعب بيقعد في خانته على طول.</p>
             <div className="fz-scout-pitchwrap">
@@ -1537,10 +1550,10 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                             setD2Pos(row.pos); setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setStatus('');
                                         }} />;
                                     }
-                                    const pl = { id: r.key, name: r.name, pos: (r.pos || 'MF') as Pos, club: '', clubName: r.club, price: 0 } as Player;
+                                    const pl = { id: r.key, name: shortName(r.name), pos: (r.pos || 'MF') as Pos, club: '', clubName: r.club, price: 0 } as Player;
                                     return <PlayerSlot key={`d2-f-${r.key}`} player={pl} captain={false} vice={false} club plain
                                         onOpen={() => {
-                                            setD2Pos((r.pos || 'MF') as Pos); setD2Name(r.name); setD2Club(r.club); setD2To(''); setD2Abroad(''); setStatus('');
+                                            setD2Sel(r.key); setD2Pos(''); setStatus('');
                                         }} />;
                                 })}
                             </div>
@@ -1548,6 +1561,30 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </div>
                 </div>
             </div>
+            {d2Sel !== ''
+                ? (() => {
+                    const sel = rankingDiv2.find((r) => r.key === d2Sel);
+                    if (!sel) return null;
+                    return <div className="fz-pblock">
+                        <p className="fz-plabel">{sel.name}</p>
+                        <p className="fz-scout-flow-meta">{`${sel.club} · ${POS_LABEL[sel.pos || 'MF']} · ${sel.count === 1 ? 'ترشيح واحد' : `${sel.count} ترشيحات`}`}</p>
+                        <div className="fz-scout-slotacts">
+                            <button type="button" className="fz-scout-act" onClick={() => {
+                                setD2Sel(''); setD2Pos((sel.pos || 'MF') as Pos);
+                                setD2Name(sel.name); setD2Club(sel.club); setD2To(''); setD2Abroad(''); setStatus('');
+                            }}>
+                                <span className="fz-scout-act-title">رشّحه لنادي تاني</span>
+                                <span className="fz-scout-act-sub">نفس اللاعب، ترشيح جديد في نفس الخانة</span>
+                            </button>
+                            <button type="button" className="fz-scout-act fz-scout-act-quiet" onClick={() => removeDiv2(sel.key)}>
+                                <span className="fz-scout-act-title">شيله من التشكيل</span>
+                                <span className="fz-scout-act-sub">{sel.count === 1 ? 'بيشيل ترشيحه ونقطته' : `بيشيل ترشيحاته الـ${sel.count} ونقطهم`}</span>
+                            </button>
+                        </div>
+                        {statusEl}
+                    </div>;
+                })()
+                : null}
             {d2Pos !== ''
                 ? <div className="fz-pblock">
                     <p className="fz-plabel">{`ترشيح في خانة ${POS_LABEL[d2Pos]}`}</p>
@@ -1660,7 +1697,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <span className="fz-scout-go" aria-hidden="true">‹</span>
                 </button>
                 <button type="button" className="fz-scout-extras-btn fz-scout-div2-btn"
-                    onClick={() => { setSheet('div2'); setD2Pos(''); setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setStatus(''); }}>
+                    onClick={() => { setSheet('div2'); setD2Pos(''); setD2Sel(''); setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setStatus(''); }}>
                     <span className="fz-scout-extras-ic" aria-hidden="true"><Kit empty /></span>
                     <span className="fz-scout-extras-body">
                         <span className="fz-scout-extras-title">ترشيح لاعب من الدرجة الثانية</span>
