@@ -100,64 +100,98 @@ function loadCrest(club: string): Promise<HTMLImageElement | null> {
     });
 }
 
-export async function crestMatch(photo: HTMLImageElement, club: string): Promise<CrestCheck> {
-    const crest = await loadCrest(club);
-    if (!crest) return { score: 0, confident: false };
+type PhotoData = { r: Float32Array; g: Float32Array; b: Float32Array; W: number; H: number };
+
+function prepPhoto(photo: HTMLImageElement): PhotoData | null {
     const MAX = 200;
     const k = Math.min(1, MAX / Math.max(1, photo.width, photo.height));
     const W = Math.max(1, Math.round(photo.width * k));
     const H = Math.max(1, Math.round(photo.height * k));
     const c = makeCanvas(W, H);
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return { score: 0, confident: false };
+    if (!ctx) return null;
     ctx.drawImage(photo, 0, 0, W, H);
     const d = ctx.getImageData(0, 0, W, H).data;
-    const gray = new Float32Array(W * H);
-    for (let i = 0; i < W * H; i++) gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const r = new Float32Array(W * H), g = new Float32Array(W * H), b = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) { r[i] = d[i * 4]; g[i] = d[i * 4 + 1]; b[i] = d[i * 4 + 2]; }
+    return { r, g, b, W, H };
+}
 
-    let best = 0;
+// أعلى تطابق بين شعار واحد والصورة: بنلف على أحجام مختلفة وبنجيب أعلى correlation
+// متوسط على القنوات التلاتة (اللون بيفرق شعار عن التاني أكتر من الرمادي).
+function matchScore(photo: PhotoData, crest: HTMLImageElement): number {
+    const { r, g, b, W, H } = photo;
     const minSide = Math.min(W, H);
+    let best = 0;
     for (const frac of [0.10, 0.14, 0.19, 0.26, 0.34, 0.44]) {
         const ts = Math.max(12, Math.round(minSide * frac));
-        if (ts > Math.min(W, H)) continue;
+        if (ts > minSide) continue;
         const t = makeCanvas(ts, ts);
         const tctx = t.getContext('2d', { willReadFrequently: true });
         if (!tctx) continue;
         tctx.clearRect(0, 0, ts, ts);
         tctx.drawImage(crest, 0, 0, ts, ts);
         const td = tctx.getImageData(0, 0, ts, ts).data;
-        const tg = new Float32Array(ts * ts);
         const idx: number[] = [];
-        let sum = 0;
+        const tr = new Float32Array(ts * ts), tg = new Float32Array(ts * ts), tb = new Float32Array(ts * ts);
         for (let i = 0; i < ts * ts; i++) {
-            tg[i] = 0.299 * td[i * 4] + 0.587 * td[i * 4 + 1] + 0.114 * td[i * 4 + 2];
-            if (td[i * 4 + 3] > 120) { idx.push(i); sum += tg[i]; }
+            tr[i] = td[i * 4]; tg[i] = td[i * 4 + 1]; tb[i] = td[i * 4 + 2];
+            if (td[i * 4 + 3] > 120) idx.push(i);
         }
-        if (idx.length < ts * ts * 0.15) continue;   // شعار شبه فاضي
-        const mean = sum / idx.length;
-        let varT = 0;
-        for (const i of idx) { const v = tg[i] - mean; varT += v * v; }
-        varT = Math.sqrt(varT);
-        if (varT < 1) continue;
+        if (idx.length < ts * ts * 0.15) continue;
+        const chan: [Float32Array, Float32Array][] = [[tr, r], [tg, g], [tb, b]];
+        const mean: number[] = [], sdev: number[] = [];
+        for (const [tt] of chan) {
+            let m = 0;
+            for (const i of idx) m += tt[i];
+            m /= idx.length;
+            let v = 0;
+            for (const i of idx) { const d0 = tt[i] - m; v += d0 * d0; }
+            mean.push(m);
+            sdev.push(Math.sqrt(v));
+        }
+        if (sdev[0] < 1 && sdev[1] < 1 && sdev[2] < 1) continue;
         const stride = Math.max(2, Math.round(ts / 8));
         for (let y = 0; y + ts <= H; y += stride) {
             for (let x = 0; x + ts <= W; x += stride) {
-                let s = 0;
-                for (const i of idx) s += gray[(y + ((i / ts) | 0)) * W + x + (i % ts)];
-                const pm = s / idx.length;
-                let num = 0, varI = 0;
-                for (const i of idx) {
-                    const iv = gray[(y + ((i / ts) | 0)) * W + x + (i % ts)] - pm;
-                    num += iv * (tg[i] - mean);
-                    varI += iv * iv;
+                let total = 0, used = 0;
+                for (let ci = 0; ci < 3; ci++) {
+                    const [tt, pp] = chan[ci];
+                    if (sdev[ci] < 1) continue;
+                    let pm = 0;
+                    for (const i of idx) pm += pp[(y + ((i / ts) | 0)) * W + x + (i % ts)];
+                    pm /= idx.length;
+                    let num = 0, varI = 0;
+                    for (const i of idx) {
+                        const iv = pp[(y + ((i / ts) | 0)) * W + x + (i % ts)] - pm;
+                        num += iv * (tt[i] - mean[ci]);
+                        varI += iv * iv;
+                    }
+                    if (varI < 1) continue;
+                    total += num / (Math.sqrt(varI) * sdev[ci]);
+                    used++;
                 }
-                if (varI < 1) continue;
-                const score = num / (Math.sqrt(varI) * varT);
+                if (used === 0) continue;
+                const score = total / used;
                 if (score > best) best = score;
             }
         }
     }
-    return { score: Math.round(best * 100) / 100, confident: best >= 0.62 };
+    return best;
+}
+
+export async function crestMatch(photo: HTMLImageElement, club: string): Promise<CrestCheck> {
+    const chosen = await loadCrest(club);
+    if (!chosen) return { score: 0, confident: false };
+    const data = prepPhoto(photo);
+    if (!data) return { score: 0, confident: false };
+    const mine = matchScore(data, chosen);
+    // شعار تاني للمقارنة: لو الصورة فيها شعار نادي مختلف، الفرق بيبان هنا
+    // وساعتها بنسأل بدل ما ندّعي إن شعار النادي اللي اختاره ظاهر.
+    const other = await loadCrest(club === 'ahly' ? 'zamalek' : 'ahly');
+    const rival = other ? matchScore(data, other) : 0;
+    const score = Math.round(mine * 100) / 100;
+    return { score, confident: mine >= 0.68 && mine - rival >= 0.06 };
 }
 
 // --- الوشوش ---------------------------------------------------------------
