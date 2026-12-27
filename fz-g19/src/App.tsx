@@ -1896,7 +1896,16 @@ export function App() {
 
     // ---- غيابات الجولة: إصابات مؤكدة بمصدر من ملف التحديث + إيقافات من كروت الجولة اللي فاتت.
     const absenceRound = gwEdit ? gwEdit.round : gwNow ? gwNow.round : 0;
-    const absences = useMemo(() => buildAbsences(absenceRound, absenceRound - 1), [absenceRound]);
+    // ملف الغيابات بيربط اللاعب بالـpid أو بالمعرّف، والاتنين موجودين في بيانات اللاعيبة.
+    const playerKey = useMemo(() => {
+        const m = new Map<string, string>();
+        PLAYERS.forEach((p) => { m.set(String(p.id), p.id); if (p.pid) m.set(String(p.pid), p.id); });
+        return m;
+    }, []);
+    const absences = useMemo(
+        () => buildAbsences(absenceRound, absenceRound - 1, (pid) => playerKey.get(String(pid))),
+        [absenceRound, playerKey],
+    );
     const absenceMap = useMemo(() => absenceIndex(absences), [absences]);
     const roundStrip = gwNow
         ? <div className="fz-gw">

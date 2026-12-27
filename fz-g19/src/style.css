@@ -3439,3 +3439,6 @@ img {
     font-weight: 900;
     white-space: nowrap;
 }
+.fz-abs-link { color: #ffb3b3; text-decoration: underline; text-underline-offset: 2px; }
+.fz-abs-rounds { font-size: 9.5px; color: #f0a8a8; }
+.fz-abs-foot { margin: 10px 0 0; font-size: 9.5px; line-height: 1.6; color: #7c838d; text-align: center; }
