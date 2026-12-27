@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocalState } from '@instinct/files';
 import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
+import { CLUB_CREST } from './crests';
 import { moderateText } from './kitcheck';
 import { verifyKit } from './kitverify';
 
