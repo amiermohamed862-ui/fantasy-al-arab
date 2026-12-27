@@ -251,10 +251,12 @@ export async function crestVerdict(img: HTMLImageElement, club: string): Promise
             if (c === club) continue;
             const cr = await loadCrest(c);
             if (!cr) continue;
-            const r = bestAt(big, cr, best.ts, best.x, best.y, 3);
+            const r = bestAt(big, cr, best.ts, best.x, best.y, 5);
             if (r.score > rival) { rival = r.score; rivalClub = c; }
         }
-        const ok = best.score - rival >= 0.12;
+        // شعارات الأندية المصرية قريبة من بعض (أهلي وزمالك الاتنين أحمر وأبيض)،
+        // فالفرق المطلوب صغير لكن لازم المختار يفضل الأول.
+        const ok = best.score - rival >= 0.05;
         return {
             ok,
             other: ok ? undefined : rivalClub,
