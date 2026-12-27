@@ -2,8 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocalState } from '@instinct/files';
 import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
-import { CLUB_CREST } from './crests';
-import { CrestCheck, KitShapeCheck, crestMatch, kitShape, moderateText } from './kitcheck';
+import { moderateText } from './kitcheck';
+import { verifyKit } from './kitverify';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -32,17 +32,16 @@ function hexLum(hex: string) {
     return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 }
 
-// The uploaded photo is shown exactly as it is, whole and uncropped. A kit
-// carries the chosen club's crest as a small badge; the league ball needs none.
-function PhotoFrame({ src, crest, label }: { src: string; crest?: string; label: string }) {
+// The uploaded photo is shown exactly as it is, whole and uncropped — and with
+// nothing drawn on it: no crest, no badge, no watermark.
+function PhotoFrame({ src, label }: { src: string; label: string }) {
     return <div className="fz-kp">
         <img loading="lazy" decoding="async" className="fz-kp-img" src={src} alt={label} />
-        {crest ? <span className="fz-kp-crest"><img loading="lazy" decoding="async" src={crest} alt="" /></span> : null}
     </div>;
 }
 
 function KitPhoto({ src, club }: { src: string; club: string }) {
-    return <PhotoFrame src={src} crest={CLUB_CREST[club]} label={`صورة طقم ${labelOf(club)}`} />;
+    return <PhotoFrame src={src} label={`صورة طقم ${labelOf(club)}`} />;
 }
 
 function BallPhoto({ src }: { src: string }) {
@@ -372,13 +371,8 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     const [held, setHeld] = useState('');
     const [title, setTitle] = useState('');
     const [done, setDone] = useState(false);
-    // فحص الطقم: الشعار، إن الطقم كامل، والوشوش.
-    const [crest, setCrest] = useState<CrestCheck | null>(null);
-    const [shape, setShape] = useState<KitShapeCheck | null>(null);
-    const [okCrest, setOkCrest] = useState(false);
-    // «مفيش شخص في الصورة»: تأكيد منه، لأن كشف الوشوش في المتصفح مش موجود أصلًا.
-    const [okNoPerson, setOkNoPerson] = useState(false);
-    const [okKit, setOkKit] = useState(false);
+    // فحص الطقم: نتيجة واحدة بس — عدّى ولا مرفوض وليه.
+    const [checked, setChecked] = useState(false);
     const [checking, setChecking] = useState(false);
     const input = useRef<HTMLInputElement | null>(null);
     const team = club || '';
@@ -389,7 +383,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setHeld('');
-        setCrest(null); setShape(null); setOkCrest(false); setOkKit(false); setOkNoPerson(false);
+        setChecked(false);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
@@ -397,15 +391,17 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
             const img = await loadImage(url);
             if (kind === 'kit') {
                 if (!club) { setErr('اختار النادي الأول قبل ما ترفع صورة الطقم.'); return; }
-                // الفحص كله على الجهاز. الشك بيبقى سؤال، مش رفض.
+                // الفحص على الصورة زي ما هي: مفيش شعار بنضيفه، ومفيش حاجة بتعدي من غير فحص.
                 setChecking(true);
-                const sh = kitShape(img);
-                const cr = await crestMatch(img, club);
-                setShape(sh); setCrest(cr);
-                setOkKit(sh.state === 'full');
-                setOkCrest(cr.confident);
+                const v = await verifyKit(img, club, labelOf(club), labelOf);
                 setChecking(false);
-                (window as any).__fzKit = { shape: sh, crest: cr };
+                (window as any).__fzKit = v.debug;
+                if (!v.ok) {
+                    setErr(v.message || 'الصورة مش مقبولة.');
+                    if (input.current) input.current.value = '';
+                    return;
+                }
+                setChecked(true);
             } else if (kind === 'ball') {
                 const b = ballShape(img);
                 (window as any).__fzDebug = b;
@@ -424,19 +420,14 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
         }
     };
 
-    // التلاتة كلهم بيقفلوا النشر لحد ما يتأكدوا — والتأكيد بضغطة منه، مفيش رفض.
-    const kitOk = Boolean(okKit || (shape && shape.state === 'full'));
-    const crestOk = Boolean(okCrest || (crest && crest.confident));
-    const ready = Boolean(image) && kitOk && crestOk && okNoPerson;
+    const ready = Boolean(image) && checked;
 
     const publish = () => {
         const isKit = kind === 'kit';
         const bad = moderateText(title);
         if (bad) { setErr('الاسم فيه كلمة مش مسموحة. غيّر الاسم وجرّب تاني.'); return; }
         if (isKit && !ready) {
-            setErr(!kitOk ? 'قولنا الأول: الصورة دي فيها الطقم كامل؟'
-                : !crestOk ? 'قولنا الأول: شعار النادي باين في الصورة؟'
-                    : 'قولنا الأول: الصورة دي مفيهاش شخص؟');
+            setErr('الصورة لسه ما عدّتش الفحص. ارفع صورة تيشيرت وشورت وفيها شعار النادي اللي اخترته.');
             return;
         }
         const name = title.trim() || (isKit ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري');
@@ -459,58 +450,16 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
             <input ref={input} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
         {err ? <p className="fz-cr-err">{err}</p> : null}
+        {kind === 'kit' && err && !image
+            ? <button type="button" className="fz-cr-sec" onClick={() => { setErr(''); if (input.current) { input.current.value = ''; input.current.click(); } }}>غيّر الصورة</button>
+            : null}
         {held ? <button type="button" className="fz-cr-anyway" onClick={() => { setImage(held); setHeld(''); setErr(''); setWarn(''); }}>ارفعها زي ما هي</button> : null}
         {warn ? <p className="fz-cr-warn">{warn}</p> : null}
-        {kind === 'kit' && image
-            ? <div className="fz-kc">
-                <p className="fz-kc-head">فحص الصورة قبل النشر</p>
-
-                <div className={crestOk ? 'fz-kc-item is-ok' : 'fz-kc-item'}>
-                    <span className="fz-kc-mark">{crestOk ? '✓' : '؟'}</span>
-                    <span className="fz-kc-text">
-                        <span className="fz-kc-t">{`شعار ${labelOf(team)}`}</span>
-                        <span className="fz-kc-s">
-                            {checking ? 'بيدوّر على الشعار…'
-                                : crest && crest.confident ? 'الشعار ظاهر في الصورة ✓'
-                                    : 'المطابقة الأوتوماتيك مش واثقة'}
-                        </span>
-                    </span>
-                    {crestOk ? null : <div className="fz-kc-ask">
-                        <span className="fz-kc-thumb"><img loading="lazy" src={CLUB_CREST[team]} alt="" /></span>
-                        <span className="fz-kc-q">الشعار باين في الصورة؟</span>
-                        <button type="button" className="fz-kc-btn" onClick={() => { setOkCrest(true); setErr(''); }}>أيوه باين</button>
-                    </div>}
-                </div>
-
-                <div className={kitOk ? 'fz-kc-item is-ok' : 'fz-kc-item'}>
-                    <span className="fz-kc-mark">{kitOk ? '✓' : '؟'}</span>
-                    <span className="fz-kc-text">
-                        <span className="fz-kc-t">الطقم كامل</span>
-                        <span className="fz-kc-s">
-                            {checking ? 'بيتأكد…'
-                                : shape && shape.state === 'full' ? 'قميص وشورت وشراب ✓'
-                                    : shape && shape.state === 'fragment' ? 'شكل الصورة قميص لوحده'
-                                        : 'مش قادرين نتأكد من شكل الصورة'}
-                        </span>
-                    </span>
-                    {kitOk ? null : <div className="fz-kc-ask">
-                        <span className="fz-kc-q">الصورة دي فيها الطقم كامل (قميص + شورت + شراب)؟</span>
-                        <button type="button" className="fz-kc-btn" onClick={() => { setOkKit(true); setErr(''); }}>أيوه كامل</button>
-                    </div>}
-                </div>
-
-                <div className={okNoPerson ? 'fz-kc-item is-ok' : 'fz-kc-item'}>
-                    <span className="fz-kc-mark">{okNoPerson ? '✓' : '؟'}</span>
-                    <span className="fz-kc-text">
-                        <span className="fz-kc-t">مفيش شخص في الصورة</span>
-                        <span className="fz-kc-s">{okNoPerson ? 'أكدت إن الصورة للطقم لوحده ✓' : 'الشخص في الصورة بتأكده انت'}</span>
-                    </span>
-                    {okNoPerson ? null : <div className="fz-kc-ask">
-                        <span className="fz-kc-q">الصورة دي مفيهاش شخص؟</span>
-                        <button type="button" className="fz-kc-btn" onClick={() => { setOkNoPerson(true); setErr(''); }}>أيوه</button>
-                    </div>}
-                </div>
-            </div>
+        {kind === 'kit' && checking
+            ? <p className="fz-cr-check">{`بنفحص الصورة… بنطابق شعار ${labelOf(team)} ونتأكد إن فيها تيشيرت وشورت ومفيش شخص.`}</p>
+            : null}
+        {kind === 'kit' && image && checked
+            ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص.`}</p>
             : null}
 
         {image
@@ -528,7 +477,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
             : null}
         <p className="fz-cr-note">{kind === 'kit' ? 'الصورة بتظهر زي ما هي بالكامل، وشعار النادي اللي اخترته بيتحط عليها كعلامة.' : 'الصورة بتظهر زي ما هي بالكامل.'}</p>
         <p className="fz-cr-note">{kind === 'kit'
-            ? 'بنفحص الصورة على جهازك: بنطابق شعار النادي، وبنشوف الطقم كامل ولا حتة، وبنطمن إن مفيش شخص. اللي مش واثقين فيه بنسألك عليه، ومش بنرفض طقم صح.'
+            ? 'الصورة بتتعرض زي ما هي بالظبط — مفيش أي شعار أو علامة بنضيفها. والفحص على الصورة نفسها: تيشيرت وشورت، وشعار النادي اللي اخترته فوق، ومفيش شخص. اللي مايعديش الفحص بيترفض وبيقولك السبب.'
             : 'بنتأكد إن شكلها كروي، ولو مش متأكدين بنقبلها ونقولك.'}</p>
         {kind === 'kit'
             ? <p className="fz-cr-note">الكلام المكتوب في خانة الاسم بيتفحص. الكلام المتطبع جوه الصورة نفسها مش بنقدر نقراه من المتصفح.</p>

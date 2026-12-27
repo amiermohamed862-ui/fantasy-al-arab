@@ -1,12 +1,8 @@
-// فحص صورة الطقم قبل النشر: الشعار، إن الطقم كامل، والوشوش. كله على جهاز المستخدم، مفيش سيرفر.
-//
-// قاعدة ثابتة: الفحص مايرفضش طقم واضح وصح أبدًا. أي حاجة مش متأكدين منها بتبقى سؤال
-// للمستخدم («الشعار باين؟» / «الطقم كامل؟») مش رفض. الرفض الوحيد: صورة فيها وش شخص،
-// وده كمان بيتقال بصراحة لما المتصفح مايعرفش يفحصها.
+// فحص صورة الطقم في «ابداع»: الشكل، الشعار، والشخص. كله على الجهاز، ومفيش أي شعار بنضيفه.
+// القاعدة الجديدة (أمير، ٢٧ ديسمبر): الفحص هو اللي يقرر — مفيش «أيوه» تتخطى الرفض.
 import { CLUB_CREST } from './crests';
 
-export type CrestCheck = { score: number; confident: boolean; rival?: number };
-export type KitShapeCheck = { state: 'full' | 'fragment' | 'unsure'; ratio: number; area: number };
+export type KitShape = { state: 'ok' | 'short' | 'unreadable'; ratio: number; area: number };
 
 function makeCanvas(w: number, h: number) {
     const c = document.createElement('canvas');
@@ -15,17 +11,16 @@ function makeCanvas(w: number, h: number) {
     return c;
 }
 
-// --- الطقم كامل ولا حتة قميص؟ -------------------------------------------
-// بنفصل الخلفية من حدود الصورة (flood fill من الأطراف) وبعدها نقيس أبعاد الجسم:
-// الطقم الكامل (قميص + شورت + شراب) طويل بالنسبة لعرضه، والقميص لوحده أقرب للمربع.
-export function kitShape(img: HTMLImageElement): KitShapeCheck {
+// --- الشكل: لازم تيشيرت + شورت على الأقل --------------------------------
+// بنفصل الخلفية من حدود الصورة، وبعدها نسبة الطول للعرض بتقولنا الصورة فيها
+// قطعتين (تيشيرت وشورت) ولا حتة واحدة. قميص لوحده نسبة الطول للعرض أقل من ١.١٥.
+export function kitShape(img: HTMLImageElement): KitShape {
     const S = 128;
     const c = makeCanvas(S, S);
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return { state: 'unsure', ratio: 0, area: 0 };
+    if (!ctx) return { state: 'unreadable', ratio: 0, area: 0 };
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, S, S);
-    // نحافظ على نسبة الصورة بدل ما نضغطها
     const fit = Math.min(S / Math.max(1, img.width), S / Math.max(1, img.height));
     const fw = Math.max(1, Math.round(img.width * fit));
     const fh = Math.max(1, Math.round(img.height * fit));
@@ -34,8 +29,8 @@ export function kitShape(img: HTMLImageElement): KitShapeCheck {
 
     const key = (i: number) => ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
     const border: number[] = [];
-    for (let x = 0; x < S; x++) { border.push((0 * S + x) * 4, ((S - 1) * S + x) * 4); }
-    for (let y = 0; y < S; y++) { border.push((y * S + 0) * 4, (y * S + S - 1) * 4); }
+    for (let x = 0; x < S; x++) { border.push(x * 4, ((S - 1) * S + x) * 4); }
+    for (let y = 0; y < S; y++) { border.push((y * S) * 4, (y * S + S - 1) * 4); }
     const counts = new Map<number, number>();
     border.forEach((i) => { const k = key(i); counts.set(k, (counts.get(k) || 0) + 1); });
     let mk = 0, mc = -1;
@@ -70,22 +65,32 @@ export function kitShape(img: HTMLImageElement): KitShapeCheck {
         if (x < x0) x0 = x; if (x > x1) x1 = x;
         if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
-    if (area < 40) return { state: 'unsure', ratio: 0, area: area / (S * S) };
+    const areaRatio = area / (S * S);
+    if (area < 60 || areaRatio < 0.06) return { state: 'unreadable', ratio: 0, area: areaRatio };
     const bw = Math.max(1, x1 - x0 + 1);
     const bh = Math.max(1, y1 - y0 + 1);
     const ratio = bh / bw;
-    const areaRatio = area / (S * S);
-    if (areaRatio < 0.06) return { state: 'unsure', ratio, area: areaRatio };
-    if (ratio >= 1.45) return { state: 'full', ratio, area: areaRatio };
-    if (ratio <= 1.18) return { state: 'fragment', ratio, area: areaRatio };
-    return { state: 'unsure', ratio, area: areaRatio };
+    return { state: ratio >= 1.15 ? 'ok' : 'short', ratio, area: areaRatio };
 }
 
-// --- الشعار ---------------------------------------------------------------
-// مطابقة قالب: بناخد شعار النادي اللي في التطبيق ونلفّ بيه على الصورة بأحجام مختلفة،
-// وبنسجل أعلى تطابق (normalized cross-correlation) على البكسلات اللي الشعار مش شفاف فيها.
-const crestCache = new Map<string, HTMLImageElement>();
+// --- الشعار: مطابقة قالب على بكسلات الصورة بس ---------------------------
+type PhotoData = { r: Float32Array; g: Float32Array; b: Float32Array; W: number; H: number };
 
+function prepPhoto(img: HTMLImageElement, maxSide: number): PhotoData | null {
+    const k = Math.min(1, maxSide / Math.max(1, img.width, img.height));
+    const W = Math.max(1, Math.round(img.width * k));
+    const H = Math.max(1, Math.round(img.height * k));
+    const c = makeCanvas(W, H);
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, W, H);
+    const d = ctx.getImageData(0, 0, W, H).data;
+    const r = new Float32Array(W * H), g = new Float32Array(W * H), b = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) { r[i] = d[i * 4]; g[i] = d[i * 4 + 1]; b[i] = d[i * 4 + 2]; }
+    return { r, g, b, W, H };
+}
+
+const crestCache = new Map<string, HTMLImageElement>();
 function loadCrest(club: string): Promise<HTMLImageElement | null> {
     const src = CLUB_CREST[club];
     if (!src) return Promise.resolve(null);
@@ -99,30 +104,12 @@ function loadCrest(club: string): Promise<HTMLImageElement | null> {
     });
 }
 
-type PhotoData = { r: Float32Array; g: Float32Array; b: Float32Array; W: number; H: number };
-
-function prepPhoto(photo: HTMLImageElement): PhotoData | null {
-    const MAX = 200;
-    const k = Math.min(1, MAX / Math.max(1, photo.width, photo.height));
-    const W = Math.max(1, Math.round(photo.width * k));
-    const H = Math.max(1, Math.round(photo.height * k));
-    const c = makeCanvas(W, H);
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return null;
-    ctx.drawImage(photo, 0, 0, W, H);
-    const d = ctx.getImageData(0, 0, W, H).data;
-    const r = new Float32Array(W * H), g = new Float32Array(W * H), b = new Float32Array(W * H);
-    for (let i = 0; i < W * H; i++) { r[i] = d[i * 4]; g[i] = d[i * 4 + 1]; b[i] = d[i * 4 + 2]; }
-    return { r, g, b, W, H };
-}
-
-// أعلى تطابق بين شعار واحد والصورة: بنلف على أحجام مختلفة وبنجيب أعلى correlation
-// متوسط على القنوات التلاتة (اللون بيفرق شعار عن التاني أكتر من الرمادي).
-function matchScore(photo: PhotoData, crest: HTMLImageElement): number {
+// أعلى تطابق بين شعار واحد والصورة: أحجام مختلفة ومواضع مختلفة، ومتوسط القنوات التلاتة.
+function matchScore(photo: PhotoData, crest: HTMLImageElement, scales: number[], strideDiv: number): number {
     const { r, g, b, W, H } = photo;
     const minSide = Math.min(W, H);
     let best = 0;
-    for (const frac of [0.10, 0.14, 0.19, 0.26, 0.34, 0.44]) {
+    for (const frac of scales) {
         const ts = Math.max(12, Math.round(minSide * frac));
         if (ts > minSide) continue;
         const t = makeCanvas(ts, ts);
@@ -145,12 +132,12 @@ function matchScore(photo: PhotoData, crest: HTMLImageElement): number {
             for (const i of idx) m += tt[i];
             m /= idx.length;
             let v = 0;
-            for (const i of idx) { const d0 = tt[i] - m; v += d0 * d0; }
+            for (const i of idx) { const dd = tt[i] - m; v += dd * dd; }
             mean.push(m);
             sdev.push(Math.sqrt(v));
         }
         if (sdev[0] < 1 && sdev[1] < 1 && sdev[2] < 1) continue;
-        const stride = Math.max(2, Math.round(ts / 8));
+        const stride = Math.max(2, Math.round(ts / strideDiv));
         for (let y = 0; y + ts <= H; y += stride) {
             for (let x = 0; x + ts <= W; x += stride) {
                 let total = 0, used = 0;
@@ -179,24 +166,56 @@ function matchScore(photo: PhotoData, crest: HTMLImageElement): number {
     return best;
 }
 
-export async function crestMatch(photo: HTMLImageElement, club: string): Promise<CrestCheck> {
+export type CrestVerdict = {
+    ok: boolean;
+    score: number;
+    rival: number;
+    rivalClub: string;
+    /** false لما الشعار مش موجود خالص */
+    found: boolean;
+    ms: number;
+};
+
+// مقارنة الشعار المختار بكل شعارات الأندية: الأول سريع على الصورة الصغيرة،
+// وبعدها تدقيق على الصورة الأكبر للمختار ولأقرب تلات منافسين.
+export async function crestVerdict(img: HTMLImageElement, club: string): Promise<CrestVerdict> {
+    const t0 = Date.now();
+    const clubs = Object.keys(CLUB_CREST);
+    const small = prepPhoto(img, 120);
+    const big = prepPhoto(img, 200);
     const chosen = await loadCrest(club);
-    if (!chosen) return { score: 0, confident: false };
-    const data = prepPhoto(photo);
-    if (!data) return { score: 0, confident: false };
-    const mine = matchScore(data, chosen);
-    // شعار تاني للمقارنة: لو الصورة فيها شعار نادي مختلف، الفرق بيبان هنا
-    // وساعتها بنسأل بدل ما ندّعي إن شعار النادي اللي اختاره ظاهر.
-    const other = await loadCrest(club === 'ahly' ? 'zamalek' : 'ahly');
-    const rival = other ? matchScore(data, other) : 0;
-    const score = Math.round(mine * 100) / 100;
-    const other2 = Math.round(rival * 100) / 100;
-    return { score, rival: other2, confident: mine >= 0.6 && mine - rival >= 0.05 };
+    if (!small || !big || !chosen) return { ok: false, score: 0, rival: 0, rivalClub: '', found: false, ms: Date.now() - t0 };
+
+    const quick: { club: string; score: number }[] = [];
+    for (const c of clubs) {
+        const cr = await loadCrest(c);
+        if (!cr) continue;
+        quick.push({ club: c, score: matchScore(small, cr, [0.14, 0.22, 0.32], 6) });
+    }
+    quick.sort((a, b) => b.score - a.score);
+    const rivals = quick.filter((q) => q.club !== club).slice(0, 3);
+
+    const mine = matchScore(big, chosen, [0.10, 0.14, 0.19, 0.26, 0.34], 8);
+    let rival = 0, rivalClub = '';
+    for (const r of rivals) {
+        const cr = await loadCrest(r.club);
+        if (!cr) continue;
+        const s = matchScore(big, cr, [0.10, 0.14, 0.19, 0.26, 0.34], 8);
+        if (s > rival) { rival = s; rivalClub = r.club; }
+    }
+    const found = mine >= 0.5;
+    const ok = found && mine >= 0.58 && mine - rival >= 0.08;
+    return {
+        ok,
+        score: Math.round(mine * 100) / 100,
+        rival: Math.round(rival * 100) / 100,
+        rivalClub,
+        found,
+        ms: Date.now() - t0,
+    };
 }
 
 // --- الكلام المكتوب -------------------------------------------------------
-// بيتبحث في اللي بيكتبه في خانة الاسم بس. الكلام اللي متطبع جوه الصورة نفسه
-// مش بيتقرأ من المتصفح، وده متقال للمستخدم صريح.
 const BAD_WORDS = [
     'شرموط', 'شراميط', 'قحبه', 'قحاب', 'عرص', 'خول', 'متناك', 'نياك', 'طيز',
     'لبوه', 'خرا', 'زبر', 'عاهر', 'داعر', 'منيوك', 'كس', 'نيك',
