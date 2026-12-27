@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-27T03:20:00+02:00",
+ "generatedAt": "2026-12-27T08:40:00+02:00",
  "season": "2026/27",
  "round": 13,
  "roundLabel": "الجولة 13",
@@ -18,13 +18,13 @@
    "club": "الزمالك",
    "reason": "إصابة",
    "cause": "إصابة",
-   "note": "إصابة في العضلة الخلفية أمام طلائع الجيش ولم يكمل المباراة",
+   "note": "مزق عضلي في العضلة الخلفية أمام طلائع الجيش — غياب من 10 لـ14 يوم",
    "rounds": [
     13
    ],
    "confidence": "confirmed",
-   "source": "يلا كورة",
-   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/579729/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83-%d8%a3%d9%85%d8%a7%d9%85-%d8%a8%d9%8a%d8%b1%d8%a7%d9%85%d9%8a%d8%af%d8%b2-%d9%88%d8%b9%d9%88%d8%af%d8%a9-%d8%ab%d9%84%d8%a7%d8%ab%d9%8a",
+   "source": "القاهرة 24",
+   "sourceUrl": "https://www.cairo24.com/2554152",
    "asOf": "2026-12-26",
    "fixture": {
     "opponentApp": "pyramids",
@@ -150,54 +150,6 @@
     "opponentApp": "pyramids",
     "opponent": "بيراميدز",
     "home": false,
-    "kickoff": "2026-12-27T18:00:00+00:00"
-   }
-  },
-  {
-   "pid": "52830",
-   "name": "وليد الكرتي",
-   "pos": "MF",
-   "num": 18,
-   "clubApp": "pyramids",
-   "club": "بيراميدز",
-   "reason": "إصابة",
-   "cause": "إصابة",
-   "note": "إصابة في العضلة الخلفية أمام سموحة في الجولة 12",
-   "rounds": [
-    13
-   ],
-   "confidence": "confirmed",
-   "source": "FilGoal",
-   "sourceUrl": "https://www.filgoal.com/articles/544954",
-   "asOf": "2026-12-26",
-   "fixture": {
-    "opponentApp": "zamalek",
-    "opponent": "الزمالك",
-    "home": true,
-    "kickoff": "2026-12-27T18:00:00+00:00"
-   }
-  },
-  {
-   "pid": "52008",
-   "name": "مهند لاشين",
-   "pos": "MF",
-   "num": 14,
-   "clubApp": "pyramids",
-   "club": "بيراميدز",
-   "reason": "إصابة",
-   "cause": "إصابة",
-   "note": "إصابة في العضلة الأمامية قبل مباراة المغرب الفاسي",
-   "rounds": [
-    13
-   ],
-   "confidence": "confirmed",
-   "source": "FilGoal",
-   "sourceUrl": "https://www.filgoal.com/articles/544954",
-   "asOf": "2026-12-26",
-   "fixture": {
-    "opponentApp": "zamalek",
-    "opponent": "الزمالك",
-    "home": true,
     "kickoff": "2026-12-27T18:00:00+00:00"
    }
   },
@@ -664,6 +616,55 @@
     "home": false,
     "kickoff": "2026-12-28T18:00:00+00:00"
    }
+  },
+  {
+   "pid": "tm369901",
+   "name": "محمد حمدي",
+   "pos": "DF",
+   "num": 21,
+   "clubApp": "pyramids",
+   "club": "بيراميدز",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة — تأكد غيابه عن مباراة الزمالك (مصدر داخل النادي)",
+   "rounds": [
+    13
+   ],
+   "confidence": "confirmed",
+   "source": "يلا كورة",
+   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/579693/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a8%d9%8a%d8%b1%d8%a7%d9%85%d9%8a%d8%af%d8%b2-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83-%d9%81%d9%8a-%d8%a7%d9%84%d8%af%d9%88%d8%b1%d9%8a",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "zamalek",
+    "opponent": "الزمالك",
+    "home": true,
+    "kickoff": "2026-12-27T18:00:00+00:00"
+   }
+  },
+  {
+   "pid": "52967",
+   "name": "أسامة جلال",
+   "pos": "DF",
+   "num": 6,
+   "clubApp": "pyramids",
+   "club": "بيراميدز",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة — تأكد غيابه عن مباراة الزمالك (مصدر داخل النادي)",
+   "rounds": [
+    13
+   ],
+   "confidence": "confirmed",
+   "source": "يلا كورة",
+   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/579693/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a8%d9%8a%d8%b1%d8%a7%d9%85%d9%8a%d8%af%d8%b2-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83-%d9%81%d9%8a-%d8%a7%d9%84%d8%af%d9%88%d8%b1%d9%8a",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "zamalek",
+    "opponent": "الزمالك",
+    "home": true,
+    "kickoff": "2026-12-27T18:00:00+00:00"
+   }
   }
- ]
+ ],
+ "revision": "2 — تصحيح: لاشين والكرتي اتشالوا (موجودين في قائمة بيراميدز)، واتضاف محمد حمدي وأسامة جلال"
 }
