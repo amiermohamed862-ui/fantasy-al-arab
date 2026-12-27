@@ -264,13 +264,6 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         onSeedHandled();
     }, [seed]);
 
-    // أربع أشكال للزر (معاينة تصميم): ?d2=1..4 — من غير الباراميتر الشكل الحالي زي ما هو.
-    const d2Variant = (() => {
-        try {
-            const v = new URLSearchParams(window.location.search).get('d2') || '';
-            return ['1', '2', '3', '4'].indexOf(v) >= 0 ? v : '';
-        } catch (e) { return ''; }
-    })();
     const mine = CLUBS.find((c) => c.id === myClub);
     const topNames = TOP_CLUBS.map((c) => c.name);
 
@@ -1709,7 +1702,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     </span>
                     <span className="fz-scout-go" aria-hidden="true">‹</span>
                 </button>
-                <button type="button" className={`fz-scout-extras-btn fz-scout-div2-btn${d2Variant ? ` fz-d2v-${d2Variant}` : ''}`}
+                <button type="button" className="fz-scout-extras-btn fz-scout-div2-btn"
                     onClick={() => { setSheet('div2'); setD2Pos(''); setD2Sel(''); setD2Name(''); setD2Club(''); setD2To(''); setD2Abroad(''); setStatus(''); }}>
                     <span className="fz-scout-extras-ic" aria-hidden="true"><Kit empty /></span>
                     <span className="fz-scout-extras-body">

@@ -1773,85 +1773,30 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
 .fz-scout-div2-btn { border-color: rgba(34, 211, 238, 0.34); background: rgba(34, 211, 238, 0.07); }
 .fz-scout-div2-btn .fz-scout-extras-title { color: #eafcff; }
 
-/* ===== أربع أشكال مقترحة لزر «ترشيح لاعب من الدرجة الثانية» (معاينة: ?d2=1..4) =====
-   كلهم بنفس مقاس الزر الحالي بالحرف (نفس العرض والارتفاع والمكان)، اللي بيتغير هو الشكل. */
-.fz-scout-div2-btn { position: relative; }
-
-/* ١) إطار متدرّج ليموني ← سماوي بحواف مضيئة */
-.fz-scout-div2-btn.fz-d2v-1 {
+/* زر «ترشيح لاعب من الدرجة الثانية»: إطار متدرّج ليموني ← سماوي وحوافه مضيئة،
+   بنفس مقاس زر «لاعيبة إضافية» اللي فوقه وبنفس مقاس كارتي «الأكثر ترشيحًا» اللي تحته. */
+.fz-scout-div2-btn {
+    position: relative;
     border: 1px solid transparent;
     background:
         linear-gradient(#0c0f13, #0c0f13) padding-box,
         linear-gradient(100deg, rgba(212, 255, 63, 0.95), rgba(34, 211, 238, 0.95)) border-box;
     box-shadow: 0 6px 20px rgba(34, 211, 238, 0.18), 0 0 0 1px rgba(212, 255, 63, 0.10) inset;
+    animation: fzD2Glow 5.5s ease-in-out infinite;
 }
-.fz-scout-div2-btn.fz-d2v-1 .fz-scout-extras-title { color: #f4ffdd; }
-.fz-scout-div2-btn.fz-d2v-1 .fz-scout-extras-ic { border-radius: 10px; background: linear-gradient(140deg, rgba(212, 255, 63, 0.22), rgba(34, 211, 238, 0.18)); }
-
-/* ٢) لمعة بتمر على الزر + شارة «جديد» */
-.fz-scout-div2-btn.fz-d2v-2 {
-    overflow: hidden;
-    border-color: rgba(212, 255, 63, 0.5);
-    background: linear-gradient(180deg, rgba(212, 255, 63, 0.12), rgba(34, 211, 238, 0.07));
+.fz-scout-div2-btn .fz-scout-extras-title { color: #f4ffdd; }
+.fz-scout-div2-btn .fz-scout-extras-ic {
+    border-radius: 10px;
+    background: linear-gradient(140deg, rgba(212, 255, 63, 0.22), rgba(34, 211, 238, 0.18));
 }
-.fz-scout-div2-btn.fz-d2v-2::after {
-    content: '';
-    position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, 0.18) 50%, transparent 64%);
-    transform: translateX(-130%);
-    animation: fzD2Shine 3.4s ease-in-out infinite;
+@keyframes fzD2Glow {
+    0%, 100% { box-shadow: 0 6px 20px rgba(34, 211, 238, 0.16), 0 0 0 1px rgba(212, 255, 63, 0.10) inset; }
+    50% { box-shadow: 0 8px 24px rgba(212, 255, 63, 0.22), 0 0 0 1px rgba(34, 211, 238, 0.16) inset; }
 }
-@keyframes fzD2Shine {
-    0%, 52% { transform: translateX(-130%); }
-    100% { transform: translateX(130%); }
-}
-.fz-scout-div2-btn.fz-d2v-2 .fz-scout-extras-title { color: #f7ffdf; }
-.fz-scout-div2-btn.fz-d2v-2 .fz-scout-extras-sub::after {
-    content: 'جديد';
-    margin-inline-start: 6px; padding: 0 6px;
-    border-radius: 999px; background: var(--fz-lime); color: #0a0d08;
-    font-size: 8px; font-weight: 800; vertical-align: 1px;
+@media (prefers-reduced-motion: reduce) {
+    .fz-scout-div2-btn { animation: none; }
 }
 
-/* ٣) شريط نجيل صغير على جنب الزر + قميص بـ+ (فكرة الملعب) */
-.fz-scout-div2-btn.fz-d2v-3 {
-    overflow: hidden;
-    border-color: rgba(212, 255, 63, 0.36);
-    background: #0d1014;
-}
-.fz-scout-div2-btn.fz-d2v-3::before {
-    content: '';
-    position: absolute; inset-block: 0; inset-inline-end: 0; width: 58px; pointer-events: none;
-    background:
-        repeating-linear-gradient(90deg, rgba(36, 138, 66, 0.55) 0 9px, rgba(26, 104, 50, 0.55) 9px 18px);
-    border-inline-start: 1px solid rgba(212, 255, 63, 0.3);
-    mask-image: linear-gradient(90deg, transparent, #000 40%);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
-}
-.fz-scout-div2-btn.fz-d2v-3 .fz-scout-extras-ic { position: relative; z-index: 1; }
-.fz-scout-div2-btn.fz-d2v-3 .fz-scout-extras-title { color: #f2ffd9; }
-
-/* ٤) شارة الدرجة التانية على الطرف + خلفية سماوي غامق */
-.fz-scout-div2-btn.fz-d2v-4 {
-    overflow: hidden;
-    border-color: rgba(34, 211, 238, 0.55);
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.20), rgba(10, 13, 16, 0.94) 58%);
-    box-shadow: 0 6px 18px rgba(34, 211, 238, 0.14);
-}
-.fz-scout-div2-btn.fz-d2v-4 .fz-scout-extras-ic {
-    border-radius: 999px; background: rgba(34, 211, 238, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.5);
-}
-.fz-scout-div2-btn.fz-d2v-4 .fz-scout-extras-title { color: #ecfeff; }
-.fz-scout-div2-btn.fz-d2v-4 .fz-scout-go { display: none; }
-.fz-scout-div2-btn.fz-d2v-4::after {
-    content: 'الدرجة التانية';
-    position: absolute; inset-block-start: 7px; inset-inline-end: -30px;
-    width: 104px; padding: 2px 0;
-    transform: rotate(45deg);
-    background: var(--fz-cyan); color: #04191d;
-    font-size: 8px; font-weight: 800; text-align: center;
-}
 /* كارت الترشيح في لوحة الدرجة التانية: زرار حذف ظاهر على الكارت. */
 .fz-d2-slotwrap { position: relative; flex: 1 1 0; min-width: 0; max-width: 86px; display: flex; }
 .fz-d2-slotwrap .fz-slot { width: 100%; max-width: none; }
