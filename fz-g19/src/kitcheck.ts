@@ -205,6 +205,50 @@ function bestAt(photo: PhotoData, crest: HTMLImageElement, ts: number, cx: numbe
     return best;
 }
 
+// تفاصيل المكان اللي الشعار اتطابق فيه: المنطقة اللي الشعار اتلاقى فيها لازم يكون فيها
+// خطوط وتفاصيل وألوان كتير. المنطقة السادة أو اللون الواحد هي اللي كانت بتخلي المطابقة
+// تدّي نتيجة عالية غلط على صور مش يونيفورم، فبترفض هنا.
+export type CrestDetail = { edges: number; colors: number; sd: number; ok: boolean };
+
+function detailAt(photo: PhotoData, x: number, y: number, ts: number): CrestDetail {
+    const x0 = Math.max(0, x), y0 = Math.max(0, y);
+    const x1 = Math.min(photo.W, x + ts), y1 = Math.min(photo.H, y + ts);
+    const w = x1 - x0, h = y1 - y0;
+    if (w < 8 || h < 8) return { edges: 0, colors: 0, sd: 0, ok: false };
+    const luma = new Float32Array(w * h);
+    const colors = new Set<number>();
+    let sum = 0;
+    for (let yy = 0; yy < h; yy++) {
+        for (let xx = 0; xx < w; xx++) {
+            const i = (y0 + yy) * photo.W + (x0 + xx);
+            const r = photo.r[i], g = photo.g[i], b = photo.b[i];
+            const l = 0.299 * r + 0.587 * g + 0.114 * b;
+            luma[yy * w + xx] = l;
+            sum += l;
+            colors.add(((r >> 5) << 10) | ((g >> 5) << 5) | (b >> 5));
+        }
+    }
+    const mean = sum / (w * h);
+    let varSum = 0, edges = 0;
+    for (let yy = 0; yy < h; yy++) {
+        for (let xx = 0; xx < w; xx++) {
+            const l = luma[yy * w + xx];
+            varSum += (l - mean) * (l - mean);
+            if (xx + 1 < w) edges += Math.abs(l - luma[yy * w + xx + 1]);
+            if (yy + 1 < h) edges += Math.abs(l - luma[(yy + 1) * w + xx]);
+        }
+    }
+    const edgeMean = edges / (2 * Math.max(1, (w - 1)) * Math.max(1, (h - 1)));
+    const sd = Math.sqrt(varSum / (w * h));
+    const ok = edgeMean >= 4.5 && colors.size >= 14 && sd >= 12;
+    return {
+        edges: Math.round(edgeMean * 10) / 10,
+        colors: colors.size,
+        sd: Math.round(sd * 10) / 10,
+        ok,
+    };
+}
+
 export type CrestVerdict = {
     ok: boolean;
     /** الشعار اللي في الصورة شعار نادي تاني */
@@ -212,6 +256,8 @@ export type CrestVerdict = {
     score: number;
     rival: number;
     rivalClub: string;
+    /** تفاصيل المكان اللي الشعار اتطابق فيه — لازم يكون فيها تفاصيل مش لون سادة. */
+    detail?: CrestDetail;
     ms: number;
 };
 
@@ -246,6 +292,7 @@ export async function crestVerdict(img: HTMLImageElement, club: string): Promise
     // ٣) الشعار ده بتاع النادي المختار ولا نادي تاني؟ بنقارن نفس المكان بنفس الحجم
     // مع كل شعارات الأندية التانية.
     if (accepted) {
+        const detail = detailAt(big, best.x, best.y, best.ts);
         let rival = 0, rivalClub = '';
         for (const c of Object.keys(CLUB_CREST)) {
             if (c === club) continue;
@@ -256,13 +303,14 @@ export async function crestVerdict(img: HTMLImageElement, club: string): Promise
         }
         // شعارات الأندية المصرية قريبة من بعض (أهلي وزمالك الاتنين أحمر وأبيض)،
         // فالفرق المطلوب صغير لكن لازم المختار يفضل الأول.
-        const ok = best.score - rival >= 0.05;
+        const ok = best.score - rival >= 0.05 && detail.ok;
         return {
             ok,
             other: ok ? undefined : rivalClub,
             score: Math.round(best.score * 100) / 100,
             rival: Math.round(rival * 100) / 100,
             rivalClub,
+            detail,
             ms: Date.now() - t0,
         };
     }

@@ -4,7 +4,8 @@
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js';
 const BLAZE_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.umd.js';
 
-type BlazeFace = { estimateFaces: (input: HTMLImageElement, returnTensors?: boolean) => Promise<unknown[]> };
+type Face = { probability?: number | number[]; topLeft?: number[]; bottomRight?: number[] };
+type BlazeFace = { estimateFaces: (input: HTMLImageElement, returnTensors?: boolean) => Promise<Face[]> };
 
 let modelPromise: Promise<BlazeFace> | null = null;
 
@@ -48,7 +49,24 @@ export async function personCheck(img: HTMLImageElement): Promise<PersonVerdict>
     try {
         const model = await loadModel();
         const faces = await model.estimateFaces(img, false);
-        return Array.isArray(faces) && faces.length > 0 ? 'person' : 'clear';
+        // الوش لازم يكون بثقة عالية وحجمه معقول: النص المكتوب والأشكال الهندسية
+        // ساعات بتطلع «وش» ضعيف، وده مش شخص.
+        const w = Math.max(1, img.width), h = Math.max(1, img.height);
+        const real = (Array.isArray(faces) ? faces : []).filter((f) => {
+            const p = Array.isArray(f.probability) ? f.probability[0] : f.probability;
+            if (typeof p === 'number' && p < 0.9) return false;
+            const tl = f.topLeft, br = f.bottomRight;
+            if (!Array.isArray(tl) || !Array.isArray(br)) return false;
+            // الوش لازم يبقى جوه الصورة، ومش مربع ولا عريض: النص والأشكال بتطلع
+            // مربعات كبيرة بره الحدود وهي مش وشوش.
+            if (tl[0] < -2 || tl[1] < -2 || br[0] > w + 2 || br[1] > h + 2) return false;
+            const fw = br[0] - tl[0], fh = br[1] - tl[1];
+            if (fw <= 0 || fh <= 0) return false;
+            const aspect = fw / fh;
+            if (aspect < 0.45 || aspect > 1.3) return false;
+            return (fw * fh) / (w * h) >= 0.005;
+        });
+        return real.length > 0 ? 'person' : 'clear';
     } catch (e) {
         return 'unavailable';
     }

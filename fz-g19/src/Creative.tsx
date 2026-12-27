@@ -380,6 +380,9 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // Picking the club answers the "choose a club first" message, so drop it.
     useEffect(() => { if (club) setErr(''); }, [club]);
 
+    // خطاف تشخيص: نفس دالة الفحص بالظبط، عشان نقدر نختبرها على اللايف من غير رفع.
+    useEffect(() => { (window as any).__fzVerifyKit = verifyKit; }, []);
+
     // Checks never stop a photo the user picked on purpose: a weak crest match
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
