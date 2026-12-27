@@ -213,8 +213,11 @@ def build_league(key):
     return {
         'key': key, 'nameAr': d['league']['nameAr'], 'clubs': clubs, 'table': table,
         'results': [g(x) for x in fin], 'upcoming': [g(x) for x in up],
+        # العدّادات بقت تيجي من الملفات الجديدة ناقصة، فبنحسبها من الداتا نفسها بدل ما البيلد يقع.
         'counts': {'clubs': len(clubs), 'games': len(games), 'gamesFinished': len(fin),
-                   'players': d['counts']['players'], 'playersWithStats': d['counts']['playersWithStats']},
+                   'players': d['counts'].get('players') or len(d['players']),
+                   'playersWithStats': d['counts'].get('playersWithStats')
+                   or sum(1 for p in d['players'] if p.get('rating') is not None)},
     }
 
 leagues = [build_league(k) for k in ('egypt', 'saudi', 'morocco')]

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-26T07:57:23.199Z",
+ "generatedAt": "2026-12-27T07:31:29.660Z",
  "leagues": [
   {
    "key": "egypt",
@@ -7,7 +7,7 @@
    "clubs": 20,
    "games": 50,
    "gamesFinished": 30,
-   "players": 496,
+   "players": 493,
    "playersWithStats": 44,
    "seasonNum": 74
   },
@@ -26,9 +26,9 @@
    "nameAr": "البطولة الاحترافية",
    "clubs": 16,
    "games": 37,
-   "gamesFinished": 22,
-   "players": 382,
-   "playersWithStats": 23,
+   "gamesFinished": 25,
+   "players": 393,
+   "playersWithStats": 26,
    "seasonNum": 84
   }
  ],
