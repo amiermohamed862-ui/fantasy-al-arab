@@ -1,6 +1,6 @@
 {
  "league": "egypt",
- "generatedAt": "2026-12-27T07:32:33.126Z",
+ "generatedAt": "2026-12-28T07:04:44.656Z",
  "provenance": {
   "transfermarkt": {
    "source": "Transfermarkt",
@@ -38,7 +38,7 @@
   {
    "id": 8200,
    "name": "Al Ahly SC",
-   "nameAr": "أحمد رضا هاشم",
+   "nameAr": "النادي الأهلي (مصر)",
    "nameArSource": "wikipedia",
    "color": "#9A0B14",
    "logo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Competitors/8200",
@@ -111,6 +111,21 @@
    "matchScore": 1
   },
   {
+   "id": 8300,
+   "name": "ENPPI",
+   "nameAr": null,
+   "nameArSource": null,
+   "color": "#330099",
+   "logo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Competitors/8300",
+   "tmId": 9218,
+   "tmName": "El Sharkia Enppi FC",
+   "coach": "Mohamed Barakat",
+   "coachSource": "transfermarkt",
+   "squadSizeTm": 41,
+   "marketValueTotalEur": 7025000,
+   "matchScore": 1
+  },
+  {
    "id": 29732,
    "name": "Zed FC",
    "nameAr": "نادي زد",
@@ -138,21 +153,6 @@
    "coachSource": "transfermarkt",
    "squadSizeTm": 34,
    "marketValueTotalEur": 11100000,
-   "matchScore": 1
-  },
-  {
-   "id": 8300,
-   "name": "ENPPI",
-   "nameAr": null,
-   "nameArSource": null,
-   "color": "#330099",
-   "logo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Competitors/8300",
-   "tmId": 9218,
-   "tmName": "El Sharkia Enppi FC",
-   "coach": "Mohamed Barakat",
-   "coachSource": "transfermarkt",
-   "squadSizeTm": 41,
-   "marketValueTotalEur": 7025000,
    "matchScore": 1
   },
   {
@@ -440,7 +440,7 @@
    "clubId": 8201,
    "clubName": "Zamalek SC",
    "position": "Goalkeeper",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Goalkeeper",
    "number": 99,
    "marketValueEur": 100000,
@@ -452,7 +452,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4.2,
+   "price": 5,
    "tmId": 184818,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/184818-1770920383.png",
    "sources": [
@@ -698,9 +698,9 @@
   },
   {
    "pid": "tm580923",
-   "id": null,
+   "id": 71089,
    "name": "Mostafa El Zenary",
-   "photo365": null,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/71089",
    "nameTm": "Mostafa El Zenary",
    "clubId": 8201,
    "clubName": "Zamalek SC",
@@ -714,25 +714,26 @@
    "joined": "2026-06-30",
    "contractUntil": "1999-04-09",
    "signedFrom": "Returned after loan spell with Bank El Ahly; date: 30/06/2026; fee: End of loan",
-   "goals": null,
-   "assists": null,
+   "goals": 0,
+   "assists": 0,
    "rating": null,
-   "price": null,
+   "price": 5,
    "tmId": 580923,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/580923-1617912322.jpg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 6 مصادر: FotMob + YallaKora + Wikipedia + Kooora + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 6 مصادر: FotMob + 365Scores + YallaKora + Wikipedia + Kooora + 365-merged",
    "positionSources": [
     "FotMob",
+    "365Scores",
     "YallaKora",
     "Wikipedia",
     "Kooora",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
@@ -740,20 +741,20 @@
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
+    "365Scores",
     "EPL",
     "YallaKora",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
    "squadSupport": 6
   },
   {
    "pid": "tm902226",
-   "id": null,
+   "id": 96328,
    "name": "Ahmed Hossam",
-   "photo365": null,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/96328",
    "nameTm": "Ahmed Hossam",
    "clubId": 8201,
    "clubName": "Zamalek SC",
@@ -767,25 +768,26 @@
    "joined": "2025-01-30",
    "contractUntil": "2029-06-30",
    "signedFrom": "El Gouna FC",
-   "goals": null,
-   "assists": null,
+   "goals": 0,
+   "assists": 0,
    "rating": null,
-   "price": null,
+   "price": 5,
    "tmId": 902226,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/902226-1770917720.png",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 6 مصادر: FotMob + YallaKora + Wikipedia + Kooora + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 6 مصادر: FotMob + 365Scores + YallaKora + Wikipedia + Kooora + 365-merged",
    "positionSources": [
     "FotMob",
+    "365Scores",
     "YallaKora",
     "Wikipedia",
     "Kooora",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
@@ -793,11 +795,11 @@
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
+    "365Scores",
     "EPL",
     "YallaKora",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
    "squadSupport": 6
@@ -877,9 +879,9 @@
    "contractUntil": "2028-06-30",
    "signedFrom": "AS Saint-Étienne",
    "goals": 0,
-   "assists": 2,
-   "rating": 7.4,
-   "price": 5.7,
+   "assists": 0,
+   "rating": 7.3,
+   "price": 5.2,
    "tmId": 840920,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/840920-1770919783.png",
    "sources": [
@@ -1026,9 +1028,9 @@
   },
   {
    "pid": "tm1289096",
-   "id": null,
-   "name": "Mohamed Ibrahim",
-   "photo365": null,
+   "id": 272489,
+   "name": "Moaz Ibrahim",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/272489",
    "nameTm": "Mohamed Ibrahim",
    "clubId": 8201,
    "clubName": "Zamalek SC",
@@ -1042,23 +1044,25 @@
    "joined": "2026-01-01",
    "contractUntil": "2029-06-30",
    "signedFrom": "Zamalek SC U21",
-   "goals": null,
-   "assists": null,
+   "goals": 0,
+   "assists": 0,
    "rating": null,
-   "price": null,
+   "price": 5,
    "tmId": 1289096,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/1289096-1770922084.png",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + Wikipedia + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 3 مصادر: Wikipedia + Kooora + 365-merged",
    "positionSources": [
     "FotMob",
+    "365Scores",
     "Wikipedia",
-    "FilGoal",
+    "Kooora",
     "365-merged"
    ],
    "positionSelectable": true,
@@ -1066,12 +1070,13 @@
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
+    "365Scores",
     "EPL",
     "Wikipedia",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 4
+   "squadSupport": 5
   },
   {
    "pid": "44057",
@@ -1547,7 +1552,7 @@
    "positionGroup": "MID",
    "positionGroupAr": "وسط",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Wikipedia + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 4 مصادر: 365Scores + Wikipedia + FilGoal + 365-merged",
    "positionSources": [
     "FotMob",
     "365Scores",
@@ -2059,9 +2064,9 @@
   },
   {
    "pid": "tm799176",
-   "id": null,
+   "id": 79870,
    "name": "Hossam Ashraf",
-   "photo365": null,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/79870",
    "nameTm": "Hossam Ashraf",
    "clubId": 8201,
    "clubName": "Zamalek SC",
@@ -2075,25 +2080,26 @@
    "joined": "2026-06-30",
    "contractUntil": "2001-06-20",
    "signedFrom": "Returned after loan spell with Smouha SC; date: 30/06/2026; fee: End of loan",
-   "goals": null,
-   "assists": null,
+   "goals": 0,
+   "assists": 0,
    "rating": null,
-   "price": null,
+   "price": 5,
    "tmId": 799176,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/799176-1697736722.jpg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "FWD",
    "positionGroupAr": "هجوم",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Wikipedia + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + YallaKora + Wikipedia + 365-merged",
    "positionSources": [
     "FotMob",
+    "365Scores",
     "YallaKora",
     "Wikipedia",
     "Kooora",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
@@ -2101,11 +2107,11 @@
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
+    "365Scores",
     "EPL",
     "YallaKora",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
    "squadSupport": 6
@@ -2215,7 +2221,7 @@
   {
    "id": 49596,
    "name": "Mahmoud Hamdy",
-   "shortName": "kbhbk",
+   "shortName": "M. Hamdy",
    "clubId": 8201,
    "position": null,
    "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/49596",
@@ -2226,7 +2232,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 28,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Zamalek SC",
    "price": 5,
    "pid": "49596",
@@ -2249,6 +2255,44 @@
    "squadSources": [
     "365Scores",
     "Wikipedia"
+   ],
+   "squadNote": null,
+   "squadSupport": 2
+  },
+  {
+   "id": 250767,
+   "name": "Ibrahim Salah",
+   "shortName": "Salah",
+   "clubId": 8201,
+   "position": null,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/250767",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": 0,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "clubName": "Zamalek SC",
+   "price": 5,
+   "pid": "250767",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/250767",
+   "sources": [
+    "365scores"
+   ],
+   "unmatched": true,
+   "positionGroup": null,
+   "positionGroupAr": null,
+   "positionConfidence": "unconfirmed",
+   "positionBasis": "مفيش مركز في أي مصدر",
+   "positionSources": [],
+   "positionSelectable": false,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "365Scores",
+    "EPL"
    ],
    "squadNote": null,
    "squadSupport": 2
@@ -4247,7 +4291,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 7,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Al Ahly SC",
    "price": 5,
    "pid": "52888",
@@ -4297,7 +4341,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 31,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Al Ahly SC",
    "price": 4.6,
    "pid": "79873",
@@ -4410,8 +4454,8 @@
    "signedFrom": "Zamalek SC",
    "goals": 0,
    "assists": 0,
-   "rating": null,
-   "price": 5.2,
+   "rating": 7.1,
+   "price": 5.9,
    "tmId": 124578,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/124578-1761428007.jpg",
    "sources": [
@@ -4565,8 +4609,8 @@
    "nameTm": "Mahmoud Marei",
    "clubId": 22143,
    "clubName": "Pyramids",
-   "position": "Defender",
-   "positionSource": "transfermarkt",
+   "position": "Centre Back",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 3,
    "marketValueEur": 1500000,
@@ -4578,7 +4622,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 476625,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/476625-1761431043.jpg",
    "sources": [
@@ -4692,9 +4736,9 @@
    "contractUntil": "2029-06-30",
    "signedFrom": "Masr El Makasa",
    "goals": 0,
-   "assists": 2,
+   "assists": 0,
    "rating": null,
-   "price": 4.9,
+   "price": 4.5,
    "tmId": 304778,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/304778-1761427900.jpg",
    "sources": [
@@ -4918,8 +4962,8 @@
    "signedFrom": "AS FAR Rabat",
    "goals": 0,
    "assists": 3,
-   "rating": null,
-   "price": 5.1,
+   "rating": 7.1,
+   "price": 5.6,
    "tmId": 197714,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/197714-1761427261.jpg",
    "sources": [
@@ -5626,7 +5670,7 @@
    "squadSupport": 6
   },
   {
-   "pid": "tm1252820",
+   "pid": "191372",
    "id": 191372,
    "name": "Odeh Fakhoury",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/191372",
@@ -5672,7 +5716,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 25,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "unmatched": true,
    "mergedFrom": [
     "191372"
@@ -6234,52 +6278,6 @@
    ],
    "squadNote": null,
    "squadSupport": 4
-  },
-  {
-   "pid": "fm:pyramids:samuel-amusan",
-   "id": null,
-   "tmId": null,
-   "name": "Samuel Amusan",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Pyramids",
-   "position": "Midfielder",
-   "positionTm": null,
-   "number": null,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.058Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionBasis": "تأكيد لاعب بلاعب: fotmob: Midfielder + filgoal.com/players/244816: وسط — النادي: بيراميدز",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "manual-check"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": "تأكيد يدوي: fotmob squad + filgoal player page: النادي بيراميدز"
   },
   {
    "pid": "188218",
@@ -7144,9 +7142,9 @@
    "contractUntil": "2029-06-30",
    "signedFrom": "Pyramids FC",
    "goals": 3,
-   "assists": 0,
+   "assists": 2,
    "rating": 7.2,
-   "price": 6.5,
+   "price": 6.9,
    "tmId": 500269,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/500269-1761429476.jpg",
    "sources": [
@@ -7855,7 +7853,7 @@
    "yellowCards": 4,
    "redCards": 1,
    "jersey": 4,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Ceramica Cleopatra",
    "price": 5.1,
    "pid": "49900",
@@ -7883,53 +7881,6 @@
    ],
    "squadNote": null,
    "squadSupport": 3
-  },
-  {
-   "pid": "fm:ceramica-cleopatra:ashour-shika",
-   "id": null,
-   "tmId": null,
-   "name": "Ashour Shika",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Ceramica Cleopatra",
-   "position": "DM",
-   "positionTm": null,
-   "number": null,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 3 مصادر: FotMob + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Wikipedia"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Wikipedia",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": null
   },
   {
    "pid": "53981",
@@ -9661,7 +9612,7 @@
    "squadSupport": 4
   },
   {
-   "pid": "tm518350",
+   "pid": "51540",
    "id": 51540,
    "name": "Abdelaziz El Balouti",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/51540",
@@ -9706,7 +9657,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 27,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "unmatched": true,
    "mergedFrom": [
     "51540"
@@ -9964,10 +9915,11 @@
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + Wikipedia + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FilGoal + 365-merged",
    "positionSources": [
     "FotMob",
     "Wikipedia",
+    "Kooora",
     "FilGoal",
     "365-merged"
    ],
@@ -9978,10 +9930,11 @@
     "FotMob",
     "EPL",
     "Wikipedia",
+    "Kooora",
     "FilGoal"
    ],
    "squadNote": null,
-   "squadSupport": 4
+   "squadSupport": 5
   },
   {
    "pid": "85913",
@@ -10045,8 +9998,8 @@
    "nameTm": "Ahmed Meteb",
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
-   "position": "Defender",
-   "positionSource": "transfermarkt",
+   "position": "Left Back",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 12,
    "marketValueEur": 550000,
@@ -10058,7 +10011,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 842893,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/842893-1673783375.jpeg",
    "sources": [
@@ -10566,7 +10519,7 @@
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 77,
    "marketValueEur": null,
@@ -10620,7 +10573,7 @@
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 8,
    "marketValueEur": 450000,
@@ -10728,7 +10681,7 @@
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
    "position": "Midfield",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Midfield",
    "number": 21,
    "marketValueEur": 150000,
@@ -10877,7 +10830,7 @@
    "nameTm": "Mostafa Shalaby",
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
-   "position": "Attack",
+   "position": "Left Forward",
    "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 11,
@@ -10890,7 +10843,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 5.5,
    "tmId": 842577,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/842577-1653807920.jpg",
    "sources": [
@@ -10900,7 +10853,7 @@
    "positionGroup": "MID",
    "positionGroupAr": "وسط",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Kooora + FilGoal",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Kooora + FilGoal + 365-merged",
    "positionSources": [
     "FotMob",
     "365Scores",
@@ -10910,6 +10863,7 @@
     "365-merged"
    ],
    "positionSelectable": true,
+   "positionChangedFrom": "FWD",
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
@@ -11033,7 +10987,7 @@
    "squadSupport": 6
   },
   {
-   "pid": "tm823774",
+   "pid": "110220",
    "id": 110220,
    "name": "Sayed Abdallah",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/110220",
@@ -11041,7 +10995,7 @@
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 10,
    "marketValueEur": 100000,
@@ -11057,44 +11011,31 @@
    "tmId": 823774,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/823774-1602788617.jpeg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "MID",
    "positionGroupAr": "وسط",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Kooora + FilGoal",
+   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + Kooora",
    "positionSources": [
     "FotMob",
     "365Scores",
     "Wikipedia",
     "Kooora",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
-   "shortName": "A. Sayed",
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/110220",
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 10,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "unmatched": true,
-   "mergedFrom": [
-    "110220"
-   ],
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores",
-    "EPL",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 6
+   "squadSupport": 4
   },
   {
    "pid": "202722",
@@ -11105,7 +11046,7 @@
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 70,
    "marketValueEur": 100000,
@@ -11152,9 +11093,9 @@
   },
   {
    "pid": "tm789003",
-   "id": null,
+   "id": 79876,
    "name": "Osama Faisal",
-   "photo365": null,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/79876",
    "nameTm": "Osama Faisal",
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
@@ -11168,24 +11109,25 @@
    "joined": "2024-02-05",
    "contractUntil": "2030-06-30",
    "signedFrom": "Zamalek SC",
-   "goals": null,
-   "assists": null,
+   "goals": 0,
+   "assists": 0,
    "rating": null,
-   "price": null,
+   "price": 5,
    "tmId": 789003,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/789003-1744401587.jpeg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "FWD",
    "positionGroupAr": "هجوم",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Wikipedia + Kooora + 365-merged",
    "positionSources": [
     "FotMob",
+    "365Scores",
     "Wikipedia",
     "Kooora",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
@@ -11193,10 +11135,10 @@
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
+    "365Scores",
     "EPL",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
    "squadSupport": 5
@@ -11221,8 +11163,8 @@
    "signedFrom": "Cleopatra FC",
    "goals": 6,
    "assists": 0,
-   "rating": 7.2,
-   "price": 7.9,
+   "rating": 7.1,
+   "price": 7.8,
    "tmId": 518943,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/518943-1556019282.jpg",
    "sources": [
@@ -11310,6 +11252,45 @@
    "squadSupport": 6
   },
   {
+   "id": 196758,
+   "name": "Dao Cyrille",
+   "shortName": "C. Dao",
+   "clubId": 50527,
+   "position": null,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/196758",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": 33,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "clubName": "National Bank Of Egypt",
+   "price": 5,
+   "pid": "196758",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/196758",
+   "sources": [
+    "365scores"
+   ],
+   "unmatched": true,
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "تأكيد لاعب بلاعب: transfermarkt: Centre-Back + nationalbankegyptclub.com: Defender",
+   "positionSources": [
+    "365Scores"
+   ],
+   "positionSelectable": true,
+   "squadStatus": "single-source",
+   "squadStatusAr": "في قائمة واحدة بس",
+   "squadSources": [
+    "365Scores"
+   ],
+   "squadNote": null,
+   "squadSupport": 1
+  },
+  {
    "id": 188259,
    "name": "Khaled Sayed Abdelshafi",
    "shortName": "Shefo",
@@ -11323,7 +11304,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 13,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "National Bank Of Egypt",
    "price": 5,
    "pid": "188259",
@@ -11352,103 +11333,20 @@
    "squadSupport": 3
   },
   {
-   "id": 237899,
-   "name": "Mohamed Hosny",
-   "shortName": "Hosny",
-   "clubId": 50527,
-   "position": null,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/237899",
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 39,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "clubName": "National Bank Of Egypt",
-   "price": 5,
-   "pid": "237899",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/237899",
-   "sources": [
-    "365scores"
-   ],
-   "unmatched": true,
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + FilGoal",
-   "positionSources": [
-    "FotMob",
-    "365Scores",
-    "FilGoal"
-   ],
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "365Scores",
-    "EPL",
-    "FilGoal"
-   ],
-   "squadNote": null,
-   "squadSupport": 4
-  },
-  {
+   "pid": "233865",
+   "tmId": null,
    "id": 233865,
    "name": "Karim Adel Odah",
-   "shortName": "Odah",
-   "clubId": 50527,
-   "position": null,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/233865",
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 34,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "clubName": "National Bank Of Egypt",
-   "price": 5,
-   "pid": "233865",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/233865",
-   "sources": [
-    "365scores"
-   ],
-   "unmatched": true,
-   "positionGroup": "FWD",
-   "positionGroupAr": "هجوم",
-   "positionConfidence": "confirmed",
-   "positionBasis": "تأكيد لاعب بلاعب: tribuna: forward + fotmob: Attacker",
-   "positionSources": [
-    "FotMob",
-    "365Scores"
-   ],
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "365Scores"
-   ],
-   "squadNote": null,
-   "squadSupport": 2
-  },
-  {
-   "tmId": null,
-   "id": 196758,
-   "name": "Dao Cyrille",
    "nameTm": null,
-   "shortName": "C. Dao",
+   "nameAr": null,
+   "shortName": "Odah",
    "clubId": 50527,
    "clubName": "National Bank Of Egypt",
    "position": null,
    "positionTm": null,
-   "number": 33,
-   "jersey": 33,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/196758",
+   "number": 34,
+   "jersey": 34,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/233865",
    "dob": null,
    "nationality": null,
    "marketValueEur": null,
@@ -11459,15 +11357,15 @@
    "cleanSheets": 0,
    "yellowCards": 0,
    "redCards": 0,
-   "lastSeen": "2026-12-22T08:01:21.128Z",
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
+   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "positionGroup": "FWD",
+   "positionGroupAr": "هجوم",
    "positionConfidence": "confirmed",
    "positionSelectable": true,
-   "positionBasis": "تأكيد لاعب بلاعب: transfermarkt: Centre-Back + nationalbankegyptclub.com: Defender",
+   "positionBasis": "تأكيد لاعب بلاعب: tribuna: forward + fotmob: Attacker",
    "positionChangedFrom": null,
-   "squadStatus": "single-source",
-   "squadStatusAr": "في قائمة واحدة بس",
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadNote": null,
    "identityWarning": null,
    "addedAt": null,
@@ -11476,16 +11374,74 @@
    ],
    "dataGaps": null,
    "stale": true,
-   "pid": "196758",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/196758",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/233865",
    "unmatched": true,
    "positionSources": [
+    "FotMob",
     "365Scores"
    ],
    "squadSources": [
+    "FotMob",
     "365Scores"
    ],
-   "squadSupport": 1
+   "squadSupport": 2
+  },
+  {
+   "pid": "237899",
+   "tmId": null,
+   "id": 237899,
+   "name": "Mohamed Hosny",
+   "nameTm": null,
+   "nameAr": "محمد حسني",
+   "shortName": "Hosny",
+   "clubId": 50527,
+   "clubName": "National Bank Of Egypt",
+   "position": null,
+   "positionTm": null,
+   "number": 39,
+   "jersey": 39,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/237899",
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "price": 5,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionSelectable": true,
+   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + FilGoal",
+   "positionChangedFrom": null,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadNote": null,
+   "identityWarning": null,
+   "addedAt": null,
+   "sources": [
+    "365scores"
+   ],
+   "dataGaps": null,
+   "stale": true,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/237899",
+   "unmatched": true,
+   "positionSources": [
+    "FotMob",
+    "365Scores",
+    "FilGoal"
+   ],
+   "squadSources": [
+    "FotMob",
+    "365Scores",
+    "EPL",
+    "FilGoal"
+   ],
+   "squadSupport": 4
   },
   {
    "pid": "51534",
@@ -12456,10 +12412,10 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 40,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Zed FC",
    "price": 5,
-   "pid": "250772",
+   "pid": "tm1347635",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/250772",
    "sources": [
     "365scores"
@@ -12499,7 +12455,8 @@
     "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 3
+   "squadSupport": 3,
+   "nameAr": "مروان حجي"
   },
   {
    "pid": "tm842903",
@@ -12931,7 +12888,7 @@
    "squadSupport": 6
   },
   {
-   "pid": "tm728563",
+   "pid": "54760",
    "id": 54760,
    "name": "Ahmed Adel",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/54760",
@@ -12977,7 +12934,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 14,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "unmatched": true,
    "mergedFrom": [
     "54760"
@@ -13113,10 +13070,10 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 10,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Zed FC",
    "price": 5.5,
-   "pid": "85744",
+   "pid": "tm845605",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/85744",
    "sources": [
     "365scores"
@@ -13425,123 +13382,82 @@
    "squadSupport": 4
   },
   {
-   "pid": "fm:zed-fc:nader",
-   "id": null,
-   "tmId": null,
-   "name": "Nader",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Zed FC",
-   "position": "GK",
-   "positionTm": null,
-   "number": 31,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "GK",
-   "positionGroupAr": "حراسة",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Wikipedia",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Wikipedia",
-    "Kooora",
-    "365-merged"
-   ],
-   "squadSupport": 3,
-   "squadNote": null
-  },
-  {
-   "pid": "fm:zed-fc:sulahmana-bah",
-   "id": null,
-   "tmId": null,
-   "name": "Sulahmana Bah",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Zed FC",
-   "position": "ST",
-   "positionTm": null,
-   "number": 25,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "FWD",
-   "positionGroupAr": "هجوم",
-   "positionConfidence": "confirmed",
-   "positionBasis": "تأكيد لاعب بلاعب: fbref: FW, Club: ZED + goal.com: Attacker, ZED FC",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "manual-check"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": "تأكيد يدوي: fotmob squad + fbref: Club ZED + goal.com: ZED FC"
-  },
-  {
-   "pid": "104545",
-   "id": 104545,
-   "name": "Abdelrahman Samir",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/104545",
+   "pid": "131599",
+   "id": 131599,
+   "name": "Mohamed Samir",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/131599",
    "nameTm": "Body Samir",
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Goalkeeper",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Goalkeeper",
    "number": 1,
    "marketValueEur": 600000,
    "dob": "2000-07-23",
    "nationality": "Egypt",
    "joined": "2018-07-01",
-   "contractUntil": null,
+   "contractUntil": "2028-06-30",
    "signedFrom": "Enppi SC U21",
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4.5,
+   "price": 5,
    "tmId": 951207,
+   "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
+   "sources": [
+    "365scores",
+    "transfermarkt"
+   ],
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + Wikipedia",
+   "positionSources": [
+    "FotMob",
+    "365Scores",
+    "Wikipedia",
+    "Kooora",
+    "FilGoal",
+    "365-merged"
+   ],
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "365Scores",
+    "EPL",
+    "Wikipedia",
+    "Kooora",
+    "FilGoal"
+   ],
+   "squadNote": null,
+   "squadSupport": 6
+  },
+  {
+   "pid": "tm936577",
+   "id": 191406,
+   "name": "Ramadan Mostafa",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/191406",
+   "nameTm": "Ramadan Mostafa",
+   "clubId": 8300,
+   "clubName": "ENPPI",
+   "position": "Goalkeeper",
+   "positionSource": "transfermarkt",
+   "positionTm": "Goalkeeper",
+   "number": 29,
+   "marketValueEur": 100000,
+   "dob": "1999-01-01",
+   "nationality": "Egypt",
+   "joined": "2022-09-15",
+   "contractUntil": null,
+   "signedFrom": "Masr El Makasa",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "price": 5,
+   "tmId": 936577,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
     "365scores",
@@ -13564,59 +13480,9 @@
    "squadSources": [
     "FotMob",
     "365Scores",
-    "Wikipedia",
-    "Kooora"
-   ],
-   "squadNote": null,
-   "squadSupport": 4
-  },
-  {
-   "pid": "tm936577",
-   "id": null,
-   "name": "Ramadan Mostafa",
-   "photo365": null,
-   "nameTm": "Ramadan Mostafa",
-   "clubId": 8300,
-   "clubName": "ENPPI",
-   "position": "Goalkeeper",
-   "positionSource": "transfermarkt",
-   "positionTm": "Goalkeeper",
-   "number": 29,
-   "marketValueEur": 100000,
-   "dob": "1999-01-01",
-   "nationality": "Egypt",
-   "joined": "2022-09-15",
-   "contractUntil": null,
-   "signedFrom": "Masr El Makasa",
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "tmId": 936577,
-   "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
-   "sources": [
-    "transfermarkt"
-   ],
-   "positionGroup": "GK",
-   "positionGroupAr": "حراسة",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FilGoal + 365-merged",
-   "positionSources": [
-    "FotMob",
-    "Wikipedia",
-    "Kooora",
-    "FilGoal",
-    "365-merged"
-   ],
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
     "EPL",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
    "squadSupport": 5
@@ -13642,7 +13508,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4,
+   "price": 4.2,
    "tmId": 403636,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/403636-1519378486.jpg",
    "sources": [
@@ -13676,70 +13542,68 @@
    "squadSupport": 6
   },
   {
-   "tmId": 568173,
+   "pid": "tm568173",
    "id": 56676,
-   "name": "Ahmed Kalousha",
+   "name": "Ahmed Kalosha",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/56676",
    "nameTm": "Ahmed Kalosha",
-   "shortName": "A. Kalosha",
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Defender",
+   "positionSource": "transfermarkt",
    "positionTm": "Defender",
    "number": 4,
-   "jersey": 4,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/56676",
+   "marketValueEur": 1500000,
    "dob": "1998-12-07",
    "nationality": "Egypt",
-   "marketValueEur": 1500000,
+   "joined": "2022-09-13",
+   "contractUntil": "2028-06-30",
+   "signedFrom": "El Nasr",
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4.5,
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "lastSeen": "2026-12-24T07:50:45.614Z",
+   "price": 5,
+   "tmId": 568173,
+   "portrait": "https://img.a.transfermarkt.technology/portrait/medium/568173-1697736501.jpg",
+   "sources": [
+    "transfermarkt"
+   ],
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionSelectable": true,
-   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Wikipedia + Kooora + 365-merged",
-   "positionChangedFrom": null,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadNote": null,
-   "identityWarning": null,
-   "addedAt": null,
-   "sources": [
-    "365scores"
-   ],
-   "dataGaps": null,
-   "stale": true,
-   "pid": "56676",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/56676",
-   "unmatched": true,
+   "positionBasis": "اتفاق 6 مصادر: FotMob + 365Scores + Wikipedia + Kooora + FilGoal + 365-merged",
    "positionSources": [
     "FotMob",
     "365Scores",
     "Wikipedia",
     "Kooora",
+    "FilGoal",
     "365-merged"
    ],
-   "positionSource": "transfermarkt",
-   "joined": "2022-09-13",
-   "contractUntil": "2028-06-30",
-   "signedFrom": "El Nasr",
-   "portrait": "https://img.a.transfermarkt.technology/portrait/medium/568173-1697736501.jpg",
+   "positionSelectable": true,
+   "shortName": "A. Kalosha",
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/56676",
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": 4,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "unmatched": true,
    "mergedFrom": [
-    "tm568173"
+    "56676"
    ],
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores",
+    "EPL",
     "Wikipedia",
-    "Kooora"
+    "Kooora",
+    "FilGoal"
    ],
-   "squadSupport": 4
+   "squadNote": null,
+   "squadSupport": 6
   },
   {
    "pid": "tm568174",
@@ -13793,60 +13657,6 @@
    "squadSupport": 5
   },
   {
-   "pid": "131599",
-   "id": 131599,
-   "name": "Mohamed Samir",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/131599",
-   "nameTm": "Mohamed Samir",
-   "clubId": 8300,
-   "clubName": "ENPPI",
-   "position": "Goalkeeper",
-   "positionSource": "365scores",
-   "positionTm": "Defender",
-   "number": 20,
-   "marketValueEur": 200000,
-   "dob": "2001-04-01",
-   "nationality": "Egypt",
-   "joined": "2024-09-14",
-   "contractUntil": "2028-06-30",
-   "signedFrom": "Tala&#039;ea El Gaish",
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "price": 4,
-   "tmId": 731665,
-   "portrait": "https://img.a.transfermarkt.technology/portrait/medium/731665-1673783211.jpeg",
-   "sources": [
-    "365scores",
-    "transfermarkt"
-   ],
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Wikipedia + Kooora",
-   "positionSources": [
-    "FotMob",
-    "365Scores",
-    "Wikipedia",
-    "Kooora",
-    "FilGoal",
-    "365-merged"
-   ],
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "365Scores",
-    "EPL",
-    "Wikipedia",
-    "Kooora",
-    "FilGoal"
-   ],
-   "squadNote": null,
-   "squadSupport": 6
-  },
-  {
    "pid": "125698",
    "id": 125698,
    "name": "Seif Elkhashab",
@@ -13855,7 +13665,7 @@
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Defender",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Defender",
    "number": 5,
    "marketValueEur": 150000,
@@ -13867,7 +13677,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4.5,
+   "price": 5,
    "tmId": 453923,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/453923-1728945493.jpg",
    "sources": [
@@ -13907,7 +13717,7 @@
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Defender",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Defender",
    "number": 36,
    "marketValueEur": 150000,
@@ -13919,7 +13729,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4.5,
+   "price": 5,
    "tmId": 1425842,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -13929,8 +13739,9 @@
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: 365Scores + Kooora + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Kooora + FilGoal + 365-merged",
    "positionSources": [
+    "FotMob",
     "365Scores",
     "Kooora",
     "FilGoal",
@@ -13940,13 +13751,14 @@
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
+    "FotMob",
     "365Scores",
     "EPL",
     "Kooora",
     "FilGoal"
    ],
    "squadNote": null,
-   "squadSupport": 4
+   "squadSupport": 5
   },
   {
    "pid": "tm518349",
@@ -14053,7 +13865,7 @@
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Defender",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Defender",
    "number": 3,
    "marketValueEur": 350000,
@@ -14065,7 +13877,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 4.5,
+   "price": 5,
    "tmId": 950078,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/950078-1697737327.jpg",
    "sources": [
@@ -14099,14 +13911,39 @@
    "squadSupport": 6
   },
   {
-   "pid": "tm1036410",
    "id": 122472,
-   "name": "Mohamed Hamdi",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/122472",
-   "nameTm": "Mohamed Hamdi",
+   "name": "Mohamed Hamdi Ibrahim",
+   "shortName": "M. Hamdi",
    "clubId": 8300,
+   "position": "Left Back",
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/122472",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": 47,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "ENPPI",
-   "position": "Defender",
+   "price": 4.5,
+   "pid": "122472",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/122472",
+   "sources": [
+    "365scores"
+   ],
+   "unmatched": true,
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 2 مصادر: 365Scores + 365-merged",
+   "positionSources": [
+    "365Scores",
+    "Kooora",
+    "365-merged"
+   ],
+   "positionSelectable": true,
+   "nameTm": "Mohamed Hamdi",
    "positionSource": "transfermarkt",
    "positionTm": "Defender",
    "number": 47,
@@ -14116,51 +13953,19 @@
    "joined": "2026-06-30",
    "contractUntil": "2003-02-26",
    "signedFrom": "Returned after loan spell with Pyramids FC; date: 30/06/2026; fee: End of loan",
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "price": 4.5,
    "tmId": 1036410,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/1036410-1697737348.jpg",
-   "sources": [
-    "transfermarkt"
-   ],
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Wikipedia + FilGoal + 365-merged",
-   "positionSources": [
-    "FotMob",
-    "365Scores",
-    "Wikipedia",
-    "Kooora",
-    "FilGoal",
-    "365-merged"
-   ],
-   "positionSelectable": true,
-   "shortName": "M. Hamdi",
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/122472",
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": null,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "unmatched": true,
    "mergedFrom": [
-    "122472"
+    "tm1036410"
    ],
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
-    "FotMob",
     "365Scores",
-    "EPL",
-    "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 6
+   "squadSupport": 2
   },
   {
    "pid": "tm942731",
@@ -14366,7 +14171,7 @@
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Midfield",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Midfield",
    "number": 6,
    "marketValueEur": 350000,
@@ -14563,7 +14368,7 @@
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Midfield",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Midfield",
    "number": 25,
    "marketValueEur": 100000,
@@ -14733,17 +14538,14 @@
    "positionConfidence": "confirmed",
    "positionBasis": "تأكيد لاعب بلاعب: fmag.tr: Central Midfield + transfermarkt: Central Midfield",
    "positionSources": [
-    "Wikipedia",
     "365-merged"
    ],
-   "positionSelectable": true,
-   "squadStatus": "single-source",
-   "squadStatusAr": "في قائمة واحدة بس",
-   "squadSources": [
-    "Wikipedia"
-   ],
+   "positionSelectable": false,
+   "squadStatus": "not-listed",
+   "squadStatusAr": "مش في أي قائمة حالية",
+   "squadSources": [],
    "squadNote": "مش في أي قائمة حالية (FotMob / 365 / الرابطة / الاتحاد) — مش متأكد إنه في الفريق دلوقتي",
-   "squadSupport": 1
+   "squadSupport": 0
   },
   {
    "pid": "185649",
@@ -14754,7 +14556,7 @@
    "clubId": 8300,
    "clubName": "ENPPI",
    "position": "Midfield",
-   "positionSource": "365scores",
+   "positionSource": "transfermarkt",
    "positionTm": "Midfield",
    "number": 30,
    "marketValueEur": 200000,
@@ -14776,7 +14578,7 @@
    "positionGroup": "MID",
    "positionGroupAr": "وسط",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + 365Scores + Kooora + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + FilGoal + 365-merged",
    "positionSources": [
     "FotMob",
     "365Scores",
@@ -15266,7 +15068,7 @@
    "nameTm": "Ahmed Nader Hawash",
    "clubId": 8300,
    "clubName": "ENPPI",
-   "position": "Attack",
+   "position": "Right Forward",
    "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 7,
@@ -15279,7 +15081,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 5.5,
    "tmId": 1036415,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/1036415-1686463897.jpg",
    "sources": [
@@ -15289,7 +15091,7 @@
    "positionGroup": "FWD",
    "positionGroupAr": "هجوم",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + Wikipedia + Kooora + 365-merged",
+   "positionBasis": "اتفاق 3 مصادر: FotMob + Wikipedia + Kooora",
    "positionSources": [
     "FotMob",
     "365Scores",
@@ -15299,6 +15101,7 @@
     "365-merged"
    ],
    "positionSelectable": true,
+   "positionChangedFrom": "FWD",
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
@@ -15383,8 +15186,8 @@
    "signedFrom": "Returned after loan spell with El Gouna FC; date: 30/06/2026; fee: End of loan",
    "goals": 0,
    "assists": 0,
-   "rating": 7.3,
-   "price": 6.2,
+   "rating": 7.2,
+   "price": 6.1,
    "tmId": 1009705,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -15489,10 +15292,10 @@
    "joined": "2025-01-13",
    "contractUntil": "2027-06-30",
    "signedFrom": "El Gouna FC",
-   "goals": 4,
+   "goals": 5,
    "assists": 0,
    "rating": 7.2,
-   "price": 7.3,
+   "price": 7.6,
    "tmId": 652528,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -15573,54 +15376,85 @@
    "squadSupport": 3
   },
   {
-   "tmId": null,
-   "id": 51550,
-   "name": "Ahmed El Agouz",
-   "nameTm": null,
-   "shortName": "A. El Agouz",
+   "id": 251292,
+   "name": "Yousef Abdulwahid",
+   "shortName": "Abdulwahid",
    "clubId": 8300,
-   "clubName": "ENPPI",
    "position": null,
-   "positionTm": null,
-   "number": 22,
-   "jersey": 22,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/51550",
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/251292",
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
    "cleanSheets": 0,
    "yellowCards": 0,
    "redCards": 0,
-   "lastSeen": "2026-12-24T07:50:45.614Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionSelectable": true,
-   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Wikipedia + Kooora",
-   "positionChangedFrom": null,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadNote": null,
-   "identityWarning": null,
-   "addedAt": null,
+   "jersey": 74,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "clubName": "ENPPI",
+   "price": 5,
+   "pid": "251292",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/251292",
    "sources": [
     "365scores"
    ],
-   "dataGaps": null,
-   "stale": true,
+   "unmatched": true,
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + FilGoal",
+   "positionSources": [
+    "FotMob",
+    "365Scores",
+    "FilGoal"
+   ],
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "365Scores",
+    "EPL",
+    "FilGoal"
+   ],
+   "squadNote": null,
+   "squadSupport": 4
+  },
+  {
+   "id": 51550,
+   "name": "Ahmed El Agouz",
+   "shortName": "A. El Agouz",
+   "clubId": 8300,
+   "position": null,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/51550",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": 22,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "clubName": "ENPPI",
+   "price": 5,
    "pid": "51550",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/51550",
+   "sources": [
+    "365scores"
+   ],
    "unmatched": true,
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Wikipedia + Kooora",
    "positionSources": [
     "FotMob",
     "365Scores",
     "Wikipedia",
     "Kooora"
    ],
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores",
@@ -15628,13 +15462,57 @@
     "Wikipedia",
     "Kooora"
    ],
+   "squadNote": null,
    "squadSupport": 5
   },
   {
+   "id": 204304,
+   "name": "Omar Ahmed El Azab",
+   "shortName": "Omar El Azab",
+   "clubId": 8300,
+   "position": null,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/204304",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": 37,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "clubName": "ENPPI",
+   "price": 5,
+   "pid": "204304",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/204304",
+   "sources": [
+    "365scores"
+   ],
+   "unmatched": true,
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 2 مصادر: FotMob + 365Scores",
+   "positionSources": [
+    "FotMob",
+    "365Scores"
+   ],
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "365Scores"
+   ],
+   "squadNote": null,
+   "squadSupport": 2
+  },
+  {
+   "pid": "86630",
    "tmId": null,
    "id": 86630,
    "name": "Mohamed Sherif",
    "nameTm": null,
+   "nameAr": null,
    "shortName": "Sherif",
    "clubId": 8300,
    "clubName": "ENPPI",
@@ -15670,180 +15548,65 @@
    ],
    "dataGaps": null,
    "stale": true,
-   "pid": "86630",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/86630",
    "unmatched": true,
    "positionSources": [
     "FotMob",
     "365Scores",
+    "Wikipedia",
     "Kooora"
    ],
    "squadSources": [
     "FotMob",
     "365Scores",
+    "Wikipedia",
     "Kooora"
    ],
-   "squadSupport": 3
+   "squadSupport": 4
   },
   {
-   "tmId": null,
-   "id": 204304,
-   "name": "Omar Ahmed El Azab",
-   "nameTm": null,
-   "shortName": "Omar El Azab",
+   "id": 104545,
+   "name": "Abdelrahman Samir",
+   "shortName": null,
    "clubId": 8300,
-   "clubName": "ENPPI",
-   "position": null,
-   "positionTm": null,
-   "number": 37,
-   "jersey": 37,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/204304",
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
+   "position": "Goalkeeper",
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/104545",
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
-   "cleanSheets": 0,
-   "yellowCards": 0,
+   "cleanSheets": 3,
+   "yellowCards": 3,
    "redCards": 0,
-   "lastSeen": "2026-12-23T07:35:48.875Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionSelectable": true,
-   "positionBasis": "اتفاق 2 مصادر: FotMob + 365Scores",
-   "positionChangedFrom": null,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadNote": null,
-   "identityWarning": null,
-   "addedAt": null,
+   "jersey": null,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "clubName": "ENPPI",
+   "price": 4.5,
+   "pid": "tm731665-b",
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/104545",
    "sources": [
     "365scores"
    ],
-   "dataGaps": null,
-   "stale": true,
-   "pid": "204304",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/204304",
    "unmatched": true,
-   "positionSources": [
-    "FotMob",
-    "365Scores",
-    "Kooora"
-   ],
-   "squadSources": [
-    "FotMob",
-    "365Scores",
-    "Kooora"
-   ],
-   "squadSupport": 3
-  },
-  {
-   "tmId": null,
-   "id": 251292,
-   "name": "Yousef Abdulwahid",
-   "nameTm": null,
-   "shortName": "Abdulwahid",
-   "clubId": 8300,
-   "clubName": "ENPPI",
-   "position": null,
-   "positionTm": null,
-   "number": 74,
-   "jersey": 74,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/251292",
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "price": 5,
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "lastSeen": "2026-12-24T07:50:45.614Z",
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
+   "positionGroup": "GK",
+   "positionGroupAr": "حراسة",
    "positionConfidence": "confirmed",
-   "positionSelectable": true,
-   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Kooora + FilGoal",
-   "positionChangedFrom": null,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadNote": null,
-   "identityWarning": null,
-   "addedAt": null,
-   "sources": [
-    "365scores"
-   ],
-   "dataGaps": null,
-   "stale": true,
-   "pid": "251292",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/251292",
-   "unmatched": true,
+   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + Wikipedia + 365-merged",
    "positionSources": [
     "FotMob",
     "365Scores",
-    "Kooora",
-    "FilGoal"
-   ],
-   "squadSources": [
-    "FotMob",
-    "365Scores",
-    "EPL",
-    "Kooora",
-    "FilGoal"
-   ],
-   "squadSupport": 5
-  },
-  {
-   "pid": "fm:enppi:anas-roshdy",
-   "id": null,
-   "tmId": null,
-   "name": "Anas Roshdy",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "ENPPI",
-   "position": "LW",
-   "positionTm": null,
-   "number": 40,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 3 مصادر: FotMob + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Kooora",
+    "Wikipedia",
     "365-merged"
    ],
-   "squadSupport": 2,
-   "squadNote": null
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "365Scores",
+    "Wikipedia"
+   ],
+   "squadNote": null,
+   "squadSupport": 3
   },
   {
    "pid": "52964",
@@ -17748,10 +17511,12 @@
    "squadSupport": 7
   },
   {
+   "pid": "100793",
    "tmId": null,
    "id": 100793,
    "name": "Mohamed Ragab",
    "nameTm": null,
+   "nameAr": null,
    "shortName": "Rega",
    "clubId": 8311,
    "clubName": "Wadi Degla",
@@ -17787,7 +17552,6 @@
    ],
    "dataGaps": null,
    "stale": true,
-   "pid": "100793",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/100793",
    "unmatched": true,
    "positionSources": [
@@ -17804,10 +17568,12 @@
    "squadSupport": 4
   },
   {
+   "pid": "218407",
    "tmId": null,
    "id": 218407,
    "name": "Ziad Mohamed",
    "nameTm": null,
+   "nameAr": null,
    "shortName": "Ziad Seyam",
    "clubId": 8311,
    "clubName": "Wadi Degla",
@@ -17843,7 +17609,6 @@
    ],
    "dataGaps": null,
    "stale": true,
-   "pid": "218407",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/218407",
    "unmatched": true,
    "positionSources": [
@@ -18219,7 +17984,7 @@
    "squadSupport": 5
   },
   {
-   "pid": "tm1073007",
+   "pid": "122012",
    "id": 122012,
    "name": "Islam Abdellah",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/122012",
@@ -18263,7 +18028,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 4,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "unmatched": true,
    "mergedFrom": [
     "122012"
@@ -19627,52 +19392,6 @@
    "squadSupport": 0
   },
   {
-   "pid": "fm:al-ittehad:bibo-hassan",
-   "id": null,
-   "tmId": null,
-   "name": "Bibo Hassan",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Al Ittehad",
-   "position": "DM",
-   "positionTm": null,
-   "number": null,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionBasis": "تأكيد لاعب بلاعب: fotmob: DM + smouhasportingclub.com: وسط ملعب — اتنين قالوا وسط",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "manual-check"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": "تأكيد يدوي: fotmob squad + worldfootball career: Ittihad El Iskandary 07/2026-06/2028"
-  },
-  {
    "pid": "51677",
    "id": 51677,
    "name": "Mahmoud Aboul-Saoud",
@@ -19681,7 +19400,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Goalkeeper",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Goalkeeper",
    "number": 1,
    "marketValueEur": 100000,
@@ -19693,7 +19412,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4,
    "tmId": 119484,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/119484-1750786045.jpg",
    "sources": [
@@ -19899,9 +19618,8 @@
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 3 مصادر: Kooora + FilGoal + 365-merged",
+   "positionBasis": "اتفاق 2 مصادر: FilGoal + 365-merged",
    "positionSources": [
-    "Kooora",
     "FilGoal",
     "365-merged"
    ],
@@ -19910,11 +19628,10 @@
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "EPL",
-    "Kooora",
     "FilGoal"
    ],
    "squadNote": null,
-   "squadSupport": 3
+   "squadSupport": 2
   },
   {
    "pid": "79898",
@@ -19925,7 +19642,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 5,
    "marketValueEur": 250000,
@@ -19937,7 +19654,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 727725,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -20130,7 +19847,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 24,
    "marketValueEur": 150000,
@@ -20142,7 +19859,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 824157,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/824157-1681579445.jpg",
    "sources": [
@@ -20229,7 +19946,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 29,
    "marketValueEur": 250000,
@@ -20241,7 +19958,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 271641,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/271641-1646147406.jpg",
    "sources": [
@@ -20333,7 +20050,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 27,
    "marketValueEur": 150000,
@@ -20345,7 +20062,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 731663,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/731663-1675882137.jpeg",
    "sources": [
@@ -20779,7 +20496,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 8,
    "marketValueEur": 100000,
@@ -20971,10 +20688,12 @@
    "squadSupport": 4
   },
   {
+   "pid": "tm887987",
    "tmId": 887987,
    "id": 94912,
    "name": "Anas Baniowda",
    "nameTm": "Anas Baniouwda",
+   "nameAr": "أنس بني عودة",
    "shortName": "Baniowda",
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
@@ -21010,7 +20729,6 @@
    ],
    "dataGaps": null,
    "stale": true,
-   "pid": "94912",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/94912",
    "unmatched": true,
    "positionSources": [
@@ -21035,7 +20753,7 @@
    "squadSupport": 3
   },
   {
-   "pid": "tm1501111",
+   "pid": "231093",
    "id": 231093,
    "name": "Mohamed Refaat",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/231093",
@@ -21043,7 +20761,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 17,
    "marketValueEur": 150000,
@@ -21059,6 +20777,7 @@
    "tmId": 1501111,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "FWD",
@@ -21068,31 +20787,17 @@
    "positionSources": [
     "FotMob",
     "365Scores",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
-   "shortName": "Refat",
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/231093",
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 17,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "unmatched": true,
-   "mergedFrom": [
-    "231093"
-   ],
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
-    "365Scores",
-    "EPL",
-    "FilGoal"
+    "365Scores"
    ],
    "squadNote": null,
-   "squadSupport": 4
+   "squadSupport": 2
   },
   {
    "pid": "105178",
@@ -21154,7 +20859,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 10,
    "marketValueEur": 200000,
@@ -21206,7 +20911,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 25,
    "marketValueEur": 150000,
@@ -21254,7 +20959,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 99,
    "marketValueEur": 150000,
@@ -21304,7 +21009,7 @@
    "clubId": 8310,
    "clubName": "Al Mokawloon Al Arab",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 9,
    "marketValueEur": 100000,
@@ -21348,92 +21053,59 @@
    "squadSupport": 5
   },
   {
+   "pid": "218064",
+   "tmId": null,
    "id": 218064,
    "name": "Hassan Hussein",
+   "nameTm": null,
+   "nameAr": null,
    "shortName": null,
    "clubId": 8310,
+   "clubName": "Al Mokawloon Al Arab",
    "position": "Centre Back",
+   "positionTm": null,
+   "number": 4,
+   "jersey": 4,
    "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/218064",
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
    "goals": 0,
    "assists": 0,
    "rating": 7.1,
+   "price": 5,
    "cleanSheets": 0,
    "yellowCards": 0,
    "redCards": 0,
-   "jersey": 4,
    "lastSeen": "2026-12-27T07:31:32.823Z",
-   "clubName": "Al Mokawloon Al Arab",
-   "price": 5,
-   "pid": "218064",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/218064",
-   "sources": [
-    "365scores"
-   ],
-   "unmatched": true,
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
+   "positionSelectable": true,
    "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + 365-merged",
+   "positionChangedFrom": null,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadNote": null,
+   "identityWarning": null,
+   "addedAt": null,
+   "sources": [
+    "365scores"
+   ],
+   "dataGaps": null,
+   "stale": true,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/218064",
+   "unmatched": true,
    "positionSources": [
     "FotMob",
     "365Scores",
     "365-merged"
    ],
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores"
    ],
-   "squadNote": null,
    "squadSupport": 2
-  },
-  {
-   "pid": "fm:al-mokawloon-al-arab:mido-gaber",
-   "id": null,
-   "tmId": null,
-   "name": "Mido Gaber",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Al Mokawloon Al Arab",
-   "position": "RW, LW",
-   "positionTm": null,
-   "number": 22,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "MID",
-   "positionGroupAr": "وسط",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 2 مصادر: FotMob + FotMob",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Kooora"
-   ],
-   "squadSupport": 2,
-   "squadNote": null
   },
   {
    "pid": "85826",
@@ -22441,10 +22113,10 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 66,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Smouha",
    "price": 5,
-   "pid": "195508",
+   "pid": "tm1339251",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/195508",
    "sources": [
     "365scores"
@@ -23050,7 +22722,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 30,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Smouha",
    "price": 5,
    "pid": "79643",
@@ -23091,7 +22763,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 14,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Smouha",
    "price": 5,
    "pid": "121843",
@@ -23115,55 +22787,6 @@
    ],
    "squadNote": null,
    "squadSupport": 1
-  },
-  {
-   "pid": "fm:smouha:hady-amer",
-   "id": null,
-   "tmId": null,
-   "name": "Hady Amer",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Smouha",
-   "position": "Attacker",
-   "positionTm": null,
-   "number": 77,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "FWD",
-   "positionGroupAr": "هجوم",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Kooora + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "YallaKora",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "YallaKora",
-    "Kooora",
-    "365-merged"
-   ],
-   "squadSupport": 3,
-   "squadNote": null
   },
   {
    "pid": "49590",
@@ -23390,10 +23013,10 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 40,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Petrojet",
    "price": 4.5,
-   "pid": "245292",
+   "pid": "tm1586303",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/245292",
    "sources": [
     "365scores"
@@ -23435,7 +23058,8 @@
     "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 4
+   "squadSupport": 4,
+   "nameAr": "يوسف عبد التواب"
   },
   {
    "pid": "52905",
@@ -24705,53 +24329,6 @@
    ],
    "squadNote": null,
    "squadSupport": 2
-  },
-  {
-   "pid": "fm:petrojet:faiz-ahmed",
-   "id": null,
-   "tmId": null,
-   "name": "Faiz Ahmed",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Petrojet",
-   "position": "Defender",
-   "positionTm": null,
-   "number": null,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + Kooora + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Kooora",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": null
   },
   {
    "pid": "132765",
@@ -26545,7 +26122,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 3,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Modern Sport FC",
    "price": 5,
    "pid": "116536",
@@ -26586,7 +26163,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 88,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "Modern Sport FC",
    "price": 5,
    "pid": "81978",
@@ -26616,52 +26193,6 @@
    ],
    "squadNote": null,
    "squadSupport": 4
-  },
-  {
-   "pid": "fm:modern-sport-fc:abdallah-hafez",
-   "id": null,
-   "tmId": null,
-   "name": "Abdallah Hafez",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Modern Sport FC",
-   "position": "ST, CM, AM",
-   "positionTm": null,
-   "number": null,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "FWD",
-   "positionGroupAr": "هجوم",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 2 مصادر: FotMob + FotMob",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Kooora"
-   ],
-   "squadSupport": 2,
-   "squadNote": null
   },
   {
    "pid": "51587",
@@ -26882,7 +26413,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 3,
    "marketValueEur": 500000,
@@ -26894,7 +26425,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 644220,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/644220-1697736560.jpg",
    "sources": [
@@ -26992,7 +26523,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 5,
    "marketValueEur": 150000,
@@ -27004,7 +26535,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 1165219,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -27149,9 +26680,9 @@
    "contractUntil": "2029-06-30",
    "signedFrom": "Masr El Makasa",
    "goals": 0,
-   "assists": 0,
+   "assists": 2,
    "rating": null,
-   "price": 4.5,
+   "price": 4.9,
    "tmId": 789040,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/789040-1739712289.jpeg",
    "sources": [
@@ -27193,7 +26724,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 13,
    "marketValueEur": 50000,
@@ -27205,7 +26736,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 1426667,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -27249,7 +26780,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 92,
    "marketValueEur": null,
@@ -27261,7 +26792,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 1358409,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -27286,40 +26817,14 @@
    "squadSupport": 1
   },
   {
+   "pid": "tm863175",
    "id": 96382,
-   "name": "Fares Nechat Djabri",
-   "shortName": "F. Nechat",
-   "clubId": 8610,
-   "position": "Right Back",
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/96382",
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 23,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "clubName": "Ghazl El-Mehalla",
-   "price": 4.5,
-   "pid": "96382",
+   "name": "Fares Nechat",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/96382",
-   "sources": [
-    "365scores"
-   ],
-   "unmatched": true,
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + 365-merged",
-   "positionSources": [
-    "FotMob",
-    "365Scores",
-    "Kooora",
-    "365-merged"
-   ],
-   "positionSelectable": true,
    "nameTm": "Fares Nechat",
+   "clubId": 8610,
+   "clubName": "Ghazl El-Mehalla",
+   "position": "Defender",
    "positionSource": "transfermarkt",
    "positionTm": "Defender",
    "number": 23,
@@ -27329,20 +26834,49 @@
    "joined": "2026-07-18",
    "contractUntil": "2001-05-25",
    "signedFrom": "Joined from JS Kabylie; date: 18/07/2026; fee: free transfer",
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "price": 4.5,
    "tmId": 863175,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/863175-1755271075.jpg",
+   "sources": [
+    "transfermarkt"
+   ],
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 4 مصادر: FotMob + 365Scores + FilGoal + 365-merged",
+   "positionSources": [
+    "FotMob",
+    "365Scores",
+    "Kooora",
+    "FilGoal",
+    "365-merged"
+   ],
+   "positionSelectable": true,
+   "shortName": "F. Nechat",
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/96382",
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "jersey": null,
+   "lastSeen": "2026-12-28T07:04:33.833Z",
+   "unmatched": true,
    "mergedFrom": [
-    "tm863175"
+    "96382"
    ],
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores",
-    "Kooora"
+    "EPL",
+    "Kooora",
+    "FilGoal"
    ],
    "squadNote": null,
-   "squadSupport": 3
+   "squadSupport": 5
   },
   {
    "pid": "tm463812",
@@ -27560,7 +27094,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 6,
    "marketValueEur": 25000,
@@ -27768,7 +27302,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 9,
    "marketValueEur": 250000,
@@ -27819,7 +27353,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 14,
    "marketValueEur": 100000,
@@ -27982,7 +27516,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 22,
    "marketValueEur": 75000,
@@ -28086,7 +27620,7 @@
    "squadSupport": 7
   },
   {
-   "pid": "tm1436950",
+   "pid": "218725",
    "id": 218725,
    "name": "Saïdi Kibou",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/218725",
@@ -28094,7 +27628,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 41,
    "marketValueEur": 150000,
@@ -28110,6 +27644,7 @@
    "tmId": 1436950,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "MID",
@@ -28123,26 +27658,16 @@
     "365-merged"
    ],
    "positionSelectable": true,
-   "shortName": "Saïdi",
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/218725",
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 41,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "unmatched": true,
-   "mergedFrom": [
-    "218725"
-   ],
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores",
+    "EPL",
     "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 3
+   "squadSupport": 4
   },
   {
    "pid": "tm845079",
@@ -28196,7 +27721,7 @@
    "squadSupport": 5
   },
   {
-   "pid": "tm444182",
+   "pid": "140719",
    "id": 140719,
    "name": "Mohamed Ashraf",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/140719",
@@ -28204,7 +27729,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 7,
    "marketValueEur": 125000,
@@ -28220,46 +27745,33 @@
    "tmId": 444182,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
+    "365scores",
     "transfermarkt"
    ],
    "positionGroup": "MID",
    "positionGroupAr": "وسط",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + FilGoal",
+   "positionBasis": "اتفاق 2 مصادر: FotMob + 365Scores",
    "positionSources": [
     "FotMob",
     "365Scores",
     "YallaKora",
     "Wikipedia",
     "Kooora",
-    "FilGoal",
     "365-merged"
    ],
    "positionSelectable": true,
-   "shortName": "Fahmy",
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/140719",
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 7,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "unmatched": true,
-   "mergedFrom": [
-    "140719"
-   ],
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadSources": [
     "FotMob",
     "365Scores",
-    "EPL",
     "YallaKora",
     "Wikipedia",
-    "Kooora",
-    "FilGoal"
+    "Kooora"
    ],
    "squadNote": null,
-   "squadSupport": 7
+   "squadSupport": 5
   },
   {
    "pid": "tm1224063",
@@ -28422,7 +27934,7 @@
    "clubId": 8610,
    "clubName": "Ghazl El-Mehalla",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 36,
    "marketValueEur": 50000,
@@ -28464,87 +27976,115 @@
    "squadSupport": 4
   },
   {
-   "id": 178460,
-   "name": "Hazem Mohamed",
-   "shortName": "H. Mohamed",
-   "clubId": 8610,
-   "position": null,
-   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/178460",
-   "goals": 0,
-   "assists": 0,
-   "rating": null,
-   "cleanSheets": 0,
-   "yellowCards": 0,
-   "redCards": 0,
-   "jersey": 99,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
-   "clubName": "Ghazl El-Mehalla",
-   "price": 5,
-   "pid": "178460",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/178460",
-   "sources": [
-    "365scores"
-   ],
-   "unmatched": true,
-   "positionGroup": "FWD",
-   "positionGroupAr": "هجوم",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 2 مصادر: 365Scores + Kooora",
-   "positionSources": [
-    "365Scores",
-    "Kooora"
-   ],
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "365Scores",
-    "Kooora"
-   ],
-   "squadNote": null,
-   "squadSupport": 2
-  },
-  {
+   "pid": "245228",
+   "tmId": null,
    "id": 245228,
    "name": "Abdallah Emad",
+   "nameTm": null,
+   "nameAr": null,
    "shortName": "Emad",
    "clubId": 8610,
+   "clubName": "Ghazl El-Mehalla",
    "position": null,
+   "positionTm": null,
+   "number": 39,
+   "jersey": 39,
    "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/245228",
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
    "goals": 0,
    "assists": 0,
    "rating": null,
+   "price": 5,
    "cleanSheets": 0,
    "yellowCards": 0,
    "redCards": 0,
-   "jersey": 39,
    "lastSeen": "2026-12-27T07:31:32.823Z",
-   "clubName": "Ghazl El-Mehalla",
-   "price": 5,
-   "pid": "245228",
-   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/245228",
-   "sources": [
-    "365scores"
-   ],
-   "unmatched": true,
    "positionGroup": "DEF",
    "positionGroupAr": "دفاع",
    "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 2 مصادر: FotMob + 365Scores",
-   "positionSources": [
-    "FotMob",
-    "365Scores"
-   ],
    "positionSelectable": true,
+   "positionBasis": "اتفاق 3 مصادر: FotMob + 365Scores + Kooora",
+   "positionChangedFrom": null,
    "squadStatus": "confirmed",
    "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadNote": null,
+   "identityWarning": null,
+   "addedAt": null,
+   "sources": [
+    "365scores"
+   ],
+   "dataGaps": null,
+   "stale": true,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/245228",
+   "unmatched": true,
+   "positionSources": [
+    "FotMob",
+    "365Scores",
+    "Kooora"
+   ],
    "squadSources": [
     "FotMob",
     "365Scores",
-    "EPL"
+    "EPL",
+    "Kooora"
    ],
+   "squadSupport": 4
+  },
+  {
+   "pid": "178460",
+   "tmId": null,
+   "id": 178460,
+   "name": "Hazem Mohamed",
+   "nameTm": null,
+   "nameAr": null,
+   "shortName": "H. Mohamed",
+   "clubId": 8610,
+   "clubName": "Ghazl El-Mehalla",
+   "position": null,
+   "positionTm": null,
+   "number": 99,
+   "jersey": 99,
+   "photo": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/178460",
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": 0,
+   "assists": 0,
+   "rating": null,
+   "price": 5,
+   "cleanSheets": 0,
+   "yellowCards": 0,
+   "redCards": 0,
+   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "positionGroup": "FWD",
+   "positionGroupAr": "هجوم",
+   "positionConfidence": "confirmed",
+   "positionSelectable": true,
+   "positionBasis": "اتفاق 2 مصادر: 365Scores + Kooora",
+   "positionChangedFrom": null,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
    "squadNote": null,
-   "squadSupport": 3
+   "identityWarning": null,
+   "addedAt": null,
+   "sources": [
+    "365scores"
+   ],
+   "dataGaps": null,
+   "stale": true,
+   "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/178460",
+   "unmatched": true,
+   "positionSources": [
+    "365Scores",
+    "Kooora"
+   ],
+   "squadSources": [
+    "365Scores",
+    "Kooora"
+   ],
+   "squadSupport": 2
   },
   {
    "pid": "60431",
@@ -28664,7 +28204,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Goalkeeper",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Goalkeeper",
    "number": 77,
    "marketValueEur": null,
@@ -28676,7 +28216,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4,
    "tmId": 1521513,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -28818,7 +28358,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 2,
    "marketValueEur": 150000,
@@ -28830,7 +28370,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 1377526,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -28980,7 +28520,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 19,
    "marketValueEur": null,
@@ -28992,7 +28532,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 462312,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/462312-1735236303.png",
    "sources": [
@@ -29036,7 +28576,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 15,
    "marketValueEur": 150000,
@@ -29048,7 +28588,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 1237438,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/1237438-1745779236.jpeg",
    "sources": [
@@ -29092,7 +28632,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 21,
    "marketValueEur": 100000,
@@ -29104,7 +28644,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 1492518,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/1492518-1770285416.jpeg",
    "sources": [
@@ -29197,7 +28737,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Defender",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Defender",
    "number": 30,
    "marketValueEur": 150000,
@@ -29209,7 +28749,7 @@
    "goals": 0,
    "assists": 0,
    "rating": null,
-   "price": 5,
+   "price": 4.5,
    "tmId": 822728,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -29414,7 +28954,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 24,
    "marketValueEur": 75000,
@@ -29470,7 +29010,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 14,
    "marketValueEur": 50000,
@@ -29580,7 +29120,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 27,
    "marketValueEur": 100000,
@@ -29636,7 +29176,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 66,
    "marketValueEur": 400000,
@@ -29748,7 +29288,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Midfield",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Midfield",
    "number": 33,
    "marketValueEur": 150000,
@@ -29861,7 +29401,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 10,
    "marketValueEur": 200000,
@@ -29917,7 +29457,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 7,
    "marketValueEur": 125000,
@@ -30140,8 +29680,8 @@
    "signedFrom": "Joined from Ghazl El Mahalla; date: 01/07/2026; fee: ?",
    "goals": 0,
    "assists": 0,
-   "rating": 7.1,
-   "price": 6,
+   "rating": null,
+   "price": 5.5,
    "tmId": 1269143,
    "portrait": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
    "sources": [
@@ -30241,7 +29781,7 @@
    "clubId": 12252,
    "clubName": "El Qanah FC",
    "position": "Attack",
-   "positionSource": "transfermarkt",
+   "positionSource": "365scores",
    "positionTm": "Attack",
    "number": 17,
    "marketValueEur": 75000,
@@ -30285,52 +29825,6 @@
    ],
    "squadNote": null,
    "squadSupport": 6
-  },
-  {
-   "pid": "fm:el-qanah-fc:muhaisen-abu-jablah",
-   "id": null,
-   "tmId": null,
-   "name": "Muhaisen Abu Jablah",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "El Qanah FC",
-   "position": "Defender",
-   "positionTm": null,
-   "number": 12,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
-   "positionConfidence": "confirmed",
-   "positionBasis": "تأكيد لاعب بلاعب: fotmob: Defender + filgoal.com/players/247932: مدافع — النادي: القناة",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "manual-check"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": "تأكيد يدوي: fotmob squad + filgoal player page: النادي القناة + alkhaleej.ae: انتقاله لنادي القناة"
   },
   {
    "pid": "51811",
@@ -32011,7 +31505,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 24,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "El Geish",
    "price": 5,
    "pid": "142787",
@@ -33339,7 +32833,7 @@
    "squadSupport": 7
   },
   {
-   "pid": "tm1307903",
+   "pid": "185648",
    "id": 185648,
    "name": "Mohamed Reda",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/185648",
@@ -33384,7 +32878,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 22,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "unmatched": true,
    "mergedFrom": [
     "185648"
@@ -33403,10 +32897,12 @@
    "squadSupport": 6
   },
   {
+   "pid": "tm1611534",
    "tmId": 1611534,
    "id": 245043,
    "name": "Ismail Zaazaa",
    "nameTm": "Ismail Zazaa",
+   "nameAr": "إسماعيل زعزع",
    "shortName": "Ismail Zazaa",
    "clubId": 8308,
    "clubName": "El Gounah",
@@ -33442,7 +32938,6 @@
    ],
    "dataGaps": null,
    "stale": true,
-   "pid": "245043",
    "photo365": "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit/v2/Athletes/245043",
    "unmatched": true,
    "positionSources": [
@@ -33912,7 +33407,7 @@
    "yellowCards": 0,
    "redCards": 0,
    "jersey": 20,
-   "lastSeen": "2026-12-27T07:31:32.823Z",
+   "lastSeen": "2026-12-28T07:04:33.833Z",
    "clubName": "El Gounah",
    "price": 4.5,
    "pid": "79779",
@@ -33937,55 +33432,6 @@
    ],
    "squadNote": null,
    "squadSupport": 1
-  },
-  {
-   "pid": "fm:el-gounah:hesham-wael",
-   "id": null,
-   "tmId": null,
-   "name": "Hesham Wael",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "El Gounah",
-   "position": "Defender",
-   "positionTm": null,
-   "number": 37,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "DEF",
-   "positionGroupAr": "دفاع",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Kooora + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "YallaKora",
-    "Kooora"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "YallaKora",
-    "Kooora",
-    "365-merged"
-   ],
-   "squadSupport": 3,
-   "squadNote": null
   },
   {
    "pid": "243402",
@@ -35630,53 +35076,6 @@
    "squadSupport": 4
   },
   {
-   "pid": "fm:petrol-asyut:ahmed-gamal",
-   "id": null,
-   "tmId": null,
-   "name": "Ahmed Gamal",
-   "nameTm": null,
-   "clubId": null,
-   "clubName": "Petrol Asyut",
-   "position": "GK",
-   "positionTm": null,
-   "number": 23,
-   "dob": null,
-   "nationality": null,
-   "marketValueEur": null,
-   "goals": null,
-   "assists": null,
-   "rating": null,
-   "price": null,
-   "sources": [
-    "fotmob"
-   ],
-   "addedAt": "2026-12-27T07:33:28.059Z",
-   "positionGroup": "GK",
-   "positionGroupAr": "حراسة",
-   "positionConfidence": "confirmed",
-   "positionBasis": "اتفاق 4 مصادر: FotMob + Wikipedia + FotMob + 365-merged",
-   "positionSelectable": true,
-   "squadStatus": "confirmed",
-   "squadStatusAr": "متأكد من أكتر من قائمة",
-   "squadSources": [
-    "FotMob",
-    "Wikipedia"
-   ],
-   "dataGaps": [
-    "dob: null — مش متاح من المصدر اللي قرأناه",
-    "nationality: null — مش متاح من المصدر اللي قرأناه",
-    "tmId: null — مش متاح من المصدر اللي قرأناه",
-    "photo: null — مش متاح من المصدر اللي قرأناه"
-   ],
-   "positionSources": [
-    "FotMob",
-    "Wikipedia",
-    "365-merged"
-   ],
-   "squadSupport": 2,
-   "squadNote": null
-  },
-  {
    "pid": "49588",
    "id": 49588,
    "name": "Mahmoud Genesh",
@@ -37314,7 +36713,7 @@
    "squadSupport": 1
   },
   {
-   "pid": "null",
+   "pid": "tm1568260",
    "id": null,
    "name": "Abdelrahman El Desouki",
    "photo365": "https://img.a.transfermarkt.technology/portrait/medium/default.jpg",
@@ -37356,7 +36755,8 @@
     "FotMob"
    ],
    "squadNote": null,
-   "squadSupport": 1
+   "squadSupport": 1,
+   "nameAr": "عبد الرحمن الدسوقي"
   },
   {
    "pid": "tm1309200",
@@ -37405,27 +36805,677 @@
    ],
    "squadNote": null,
    "squadSupport": 3
+  },
+  {
+   "pid": "fm:pyramids:samuel-amusan",
+   "id": null,
+   "tmId": null,
+   "name": "Samuel Amusan",
+   "nameTm": null,
+   "clubId": 22143,
+   "clubName": "Pyramids",
+   "position": "Midfielder",
+   "positionTm": null,
+   "number": null,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.144Z",
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "تأكيد لاعب بلاعب: fotmob: Midfielder + filgoal.com/players/244816: وسط — النادي: بيراميدز",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "manual-check"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "365-merged"
+   ],
+   "squadSupport": 2,
+   "squadNote": "تأكيد يدوي: fotmob squad + filgoal player page: النادي بيراميدز"
+  },
+  {
+   "pid": "fm:ceramica-cleopatra:ashour-shika",
+   "id": null,
+   "tmId": null,
+   "name": "Ashour Shika",
+   "nameTm": null,
+   "clubId": 50882,
+   "clubName": "Ceramica Cleopatra",
+   "position": "DM",
+   "positionTm": null,
+   "number": null,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.144Z",
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 3 مصادر: FotMob + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Wikipedia"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Wikipedia",
+    "365-merged"
+   ],
+   "squadSupport": 2
+  },
+  {
+   "pid": "fm:zed-fc:nader",
+   "id": null,
+   "tmId": null,
+   "name": "Nader",
+   "nameTm": null,
+   "clubId": 29732,
+   "clubName": "Zed FC",
+   "position": "GK",
+   "positionTm": null,
+   "number": 31,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.144Z",
+   "positionGroup": "GK",
+   "positionGroupAr": "حراسة",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Wikipedia",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Wikipedia",
+    "Kooora",
+    "365-merged"
+   ],
+   "squadSupport": 3
+  },
+  {
+   "pid": "fm:zed-fc:sulahmana-bah",
+   "id": null,
+   "tmId": null,
+   "name": "Sulahmana Bah",
+   "nameTm": null,
+   "clubId": 29732,
+   "clubName": "Zed FC",
+   "position": "ST",
+   "positionTm": null,
+   "number": 25,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.144Z",
+   "positionGroup": "FWD",
+   "positionGroupAr": "هجوم",
+   "positionConfidence": "confirmed",
+   "positionBasis": "تأكيد لاعب بلاعب: fbref: FW, Club: ZED + goal.com: Attacker, ZED FC",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "manual-check"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "365-merged"
+   ],
+   "squadSupport": 2,
+   "squadNote": "تأكيد يدوي: fotmob squad + fbref: Club ZED + goal.com: ZED FC"
+  },
+  {
+   "pid": "fm:enppi:anas-roshdy",
+   "id": null,
+   "tmId": null,
+   "name": "Anas Roshdy",
+   "nameTm": null,
+   "clubId": 8300,
+   "clubName": "ENPPI",
+   "position": "LW",
+   "positionTm": null,
+   "number": 40,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 3 مصادر: FotMob + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Kooora",
+    "365-merged"
+   ],
+   "squadSupport": 2
+  },
+  {
+   "pid": "fm:enppi:youssef-labib",
+   "id": null,
+   "tmId": null,
+   "name": "Youssef Labib",
+   "nameTm": null,
+   "clubId": 8300,
+   "clubName": "ENPPI",
+   "position": "ST",
+   "positionTm": null,
+   "number": 20,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "FWD",
+   "positionGroupAr": "هجوم",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Wikipedia",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Wikipedia",
+    "Kooora",
+    "365-merged"
+   ],
+   "squadSupport": 3
+  },
+  {
+   "pid": "fm:al-ittehad:bibo-hassan",
+   "id": null,
+   "tmId": null,
+   "name": "Bibo Hassan",
+   "nameTm": null,
+   "clubId": 8312,
+   "clubName": "Al Ittehad",
+   "position": "DM",
+   "positionTm": null,
+   "number": null,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "تأكيد لاعب بلاعب: fotmob: DM + smouhasportingclub.com: وسط ملعب — اتنين قالوا وسط",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "manual-check"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "365-merged"
+   ],
+   "squadSupport": 2,
+   "squadNote": "تأكيد يدوي: fotmob squad + worldfootball career: Ittihad El Iskandary 07/2026-06/2028"
+  },
+  {
+   "pid": "fm:al-mokawloon-al-arab:mido-gaber",
+   "id": null,
+   "tmId": null,
+   "name": "Mido Gaber",
+   "nameTm": null,
+   "clubId": 8310,
+   "clubName": "Al Mokawloon Al Arab",
+   "position": "RW, LW",
+   "positionTm": null,
+   "number": 22,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "MID",
+   "positionGroupAr": "وسط",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 2 مصادر: FotMob + FotMob",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Kooora"
+   ],
+   "squadSupport": 2
+  },
+  {
+   "pid": "fm:smouha:hady-amer",
+   "id": null,
+   "tmId": null,
+   "name": "Hady Amer",
+   "nameTm": null,
+   "clubId": 8309,
+   "clubName": "Smouha",
+   "position": "Attacker",
+   "positionTm": null,
+   "number": 77,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "FWD",
+   "positionGroupAr": "هجوم",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Kooora + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "YallaKora",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "YallaKora",
+    "Kooora",
+    "365-merged"
+   ],
+   "squadSupport": 3
+  },
+  {
+   "pid": "fm:petrojet:faiz-ahmed",
+   "id": null,
+   "tmId": null,
+   "name": "Faiz Ahmed",
+   "nameTm": null,
+   "clubId": 8302,
+   "clubName": "Petrojet",
+   "position": "Defender",
+   "positionTm": null,
+   "number": null,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 4 مصادر: FotMob + Kooora + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Kooora",
+    "365-merged"
+   ],
+   "squadSupport": 2
+  },
+  {
+   "pid": "fm:modern-sport-fc:abdallah-hafez",
+   "id": null,
+   "tmId": null,
+   "name": "Abdallah Hafez",
+   "nameTm": null,
+   "clubId": 50877,
+   "clubName": "Modern Sport FC",
+   "position": "ST, CM, AM",
+   "positionTm": null,
+   "number": null,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "FWD",
+   "positionGroupAr": "هجوم",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 2 مصادر: FotMob + FotMob",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Kooora"
+   ],
+   "squadSupport": 2
+  },
+  {
+   "pid": "fm:el-qanah-fc:muhaisen-abu-jablah",
+   "id": null,
+   "tmId": null,
+   "name": "Muhaisen Abu Jablah",
+   "nameTm": null,
+   "clubId": 12252,
+   "clubName": "El Qanah FC",
+   "position": "Defender",
+   "positionTm": null,
+   "number": 12,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "تأكيد لاعب بلاعب: fotmob: Defender + filgoal.com/players/247932: مدافع — النادي: القناة",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "manual-check"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "365-merged"
+   ],
+   "squadSupport": 2,
+   "squadNote": "تأكيد يدوي: fotmob squad + filgoal player page: النادي القناة + alkhaleej.ae: انتقاله لنادي القناة"
+  },
+  {
+   "pid": "fm:el-gounah:hesham-wael",
+   "id": null,
+   "tmId": null,
+   "name": "Hesham Wael",
+   "nameTm": null,
+   "clubId": 8308,
+   "clubName": "El Gounah",
+   "position": "Defender",
+   "positionTm": null,
+   "number": 37,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "DEF",
+   "positionGroupAr": "دفاع",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Kooora + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "YallaKora",
+    "Kooora"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "YallaKora",
+    "Kooora",
+    "365-merged"
+   ],
+   "squadSupport": 3
+  },
+  {
+   "pid": "fm:petrol-asyut:ahmed-gamal",
+   "id": null,
+   "tmId": null,
+   "name": "Ahmed Gamal",
+   "nameTm": null,
+   "clubId": 12254,
+   "clubName": "Petrol Asyut",
+   "position": "GK",
+   "positionTm": null,
+   "number": 23,
+   "dob": null,
+   "nationality": null,
+   "marketValueEur": null,
+   "goals": null,
+   "assists": null,
+   "rating": null,
+   "price": null,
+   "sources": [
+    "fotmob"
+   ],
+   "addedAt": "2026-12-28T07:04:59.145Z",
+   "positionGroup": "GK",
+   "positionGroupAr": "حراسة",
+   "positionConfidence": "confirmed",
+   "positionBasis": "اتفاق 4 مصادر: FotMob + Wikipedia + FotMob + 365-merged",
+   "positionSelectable": true,
+   "squadStatus": "confirmed",
+   "squadStatusAr": "متأكد من أكتر من قائمة",
+   "squadSources": [
+    "FotMob",
+    "Wikipedia"
+   ],
+   "dataGaps": [
+    "dob: null — مش متاح من المصدر اللي قرأناه",
+    "nationality: null — مش متاح من المصدر اللي قرأناه",
+    "tmId: null — مش متاح من المصدر اللي قرأناه",
+    "photo: null — مش متاح من المصدر اللي قرأناه"
+   ],
+   "positionSources": [
+    "FotMob",
+    "Wikipedia",
+    "365-merged"
+   ],
+   "squadSupport": 2
   }
  ],
  "conflicts": [
   {
    "league": "egypt",
    "type": "players-365-unmatched",
-   "count": 57,
+   "count": 53,
    "sample": [
     "Mostafa Saad Messi",
     "Ahmed Ramadan",
-    "Hassan Hussein",
     "Kone Mohamed",
-    "Hazem Mohamed",
-    "Mohamed Ashraf Fahmy",
-    "Abdallah Emad",
-    "Kibou Saïdi"
+    "Mohamed Reda Attia",
+    "Nabil Kouki",
+    "Alaa Abdelaal",
+    "Ali Gamal",
+    "Mohamed Said Makrona"
    ]
   }
  ],
  "positionAudit": {
-  "at": "2026-12-27T07:34:26.863Z",
+  "at": "2026-12-28T07:04:58.755Z",
   "league": "egypt",
   "sources": {
    "365Scores squads": "webws.365scores.com/web/squads — 766 لاعب في ٢٠ نادي",
@@ -37435,37 +37485,38 @@
   },
   "rule": "GK / دفاع / وسط (بما فيها الأجنحة وصانع الألعاب) / هجوم (مهاجم صريح). الأغلبية تحكم، والمصدر الأدق يحسم التعادل.",
   "counts": {
-   "players": 712,
-   "classified": 705,
-   "changed": 23,
-   "unconfirmed": 7
+   "players": 731,
+   "classified": 723,
+   "changed": 26,
+   "unconfirmed": 8
   }
  },
  "cleanup": {
-  "at": "2026-12-27T07:34:26.901Z",
-  "rowsBefore": 712,
-  "duplicateRowsMerged": 0,
-  "coachesRemoved": 0,
+  "at": "2026-12-28T07:04:58.790Z",
+  "rowsBefore": 731,
+  "duplicateRowsMerged": 11,
+  "coachesRemoved": 5,
   "staffIds": 0,
-  "rowsAfter": 712
+  "rowsAfter": 715
  },
  "fuzzyDedupe": {
-  "at": "2026-12-27T07:34:27.011Z",
-  "removed": 0,
-  "rowsAfter": 712
+  "at": "2026-12-28T07:04:58.899Z",
+  "removed": 15,
+  "rowsAfter": 700
  },
  "clubAudit": {
-  "at": "2026-12-27T07:34:27.264Z",
+  "at": "2026-12-28T07:04:59.145Z",
   "counts": {
-   "official": 585,
+   "official": 573,
    "365-only": 12,
    "not-listed": 19,
-   "fotmob": 96
+   "fotmob": 96,
+   "added": 14
   },
   "clubs": {
    "Zamalek SC": {
-    "ours": 36,
-    "current": 32,
+    "ours": 37,
+    "current": 33,
     "notListed": 4,
     "added": 0,
     "sources": [
@@ -37487,10 +37538,10 @@
     ]
    },
    "Pyramids": {
-    "ours": 35,
-    "current": 33,
+    "ours": 34,
+    "current": 32,
     "notListed": 2,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37499,10 +37550,10 @@
     ]
    },
    "Ceramica Cleopatra": {
-    "ours": 32,
-    "current": 28,
+    "ours": 31,
+    "current": 27,
     "notListed": 4,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37522,18 +37573,7 @@
    },
    "National Bank Of Egypt": {
     "ours": 35,
-    "current": 32,
-    "notListed": 3,
-    "added": 0,
-    "sources": [
-     "FotMob",
-     "365Scores",
-     "EPL official"
-    ]
-   },
-   "Zed FC": {
-    "ours": 38,
-    "current": 34,
+    "current": 31,
     "notListed": 4,
     "added": 0,
     "sources": [
@@ -37542,11 +37582,22 @@
      "EPL official"
     ]
    },
+   "Zed FC": {
+    "ours": 36,
+    "current": 32,
+    "notListed": 4,
+    "added": 2,
+    "sources": [
+     "FotMob",
+     "365Scores",
+     "EPL official"
+    ]
+   },
    "ENPPI": {
-    "ours": 45,
-    "current": 36,
-    "notListed": 9,
-    "added": 0,
+    "ours": 44,
+    "current": 34,
+    "notListed": 10,
+    "added": 2,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37566,10 +37617,10 @@
     ]
    },
    "Al Ittehad": {
-    "ours": 36,
-    "current": 32,
+    "ours": 35,
+    "current": 31,
     "notListed": 4,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37577,10 +37628,10 @@
     ]
    },
    "Al Mokawloon Al Arab": {
-    "ours": 35,
-    "current": 29,
-    "notListed": 6,
-    "added": 0,
+    "ours": 34,
+    "current": 27,
+    "notListed": 7,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37588,10 +37639,10 @@
     ]
    },
    "Smouha": {
-    "ours": 34,
-    "current": 29,
+    "ours": 33,
+    "current": 28,
     "notListed": 5,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37599,10 +37650,10 @@
     ]
    },
    "Petrojet": {
-    "ours": 31,
-    "current": 29,
+    "ours": 30,
+    "current": 28,
     "notListed": 2,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37610,10 +37661,10 @@
     ]
    },
    "Modern Sport FC": {
-    "ours": 37,
-    "current": 34,
+    "ours": 36,
+    "current": 33,
     "notListed": 3,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37622,8 +37673,8 @@
    },
    "Ghazl El-Mehalla": {
     "ours": 36,
-    "current": 27,
-    "notListed": 9,
+    "current": 28,
+    "notListed": 8,
     "added": 0,
     "sources": [
      "FotMob",
@@ -37632,10 +37683,10 @@
     ]
    },
    "El Qanah FC": {
-    "ours": 33,
-    "current": 32,
+    "ours": 32,
+    "current": 31,
     "notListed": 1,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37654,10 +37705,10 @@
     ]
    },
    "El Gounah": {
-    "ours": 37,
-    "current": 33,
+    "ours": 36,
+    "current": 32,
     "notListed": 4,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores",
@@ -37665,10 +37716,10 @@
     ]
    },
    "Petrol Asyut": {
-    "ours": 34,
-    "current": 33,
+    "ours": 33,
+    "current": 32,
     "notListed": 1,
-    "added": 0,
+    "added": 1,
     "sources": [
      "FotMob",
      "365Scores"
@@ -37687,13 +37738,13 @@
   }
  },
  "positionsAndSquads": {
-  "at": "2026-12-27T07:34:27.572Z",
+  "at": "2026-12-28T07:04:59.456Z",
   "rule": "مركز مؤكد = اتفاق مصدرين على الأقل. حضور مؤكد = اللاعب في قائمتين على الأقل. الأجنحة وصانع الألعاب = وسط.",
   "clubs": {
    "Zamalek SC": {
     "confirmedPos": 36,
-    "unconfirmedPos": 0,
-    "current": 36,
+    "unconfirmedPos": 1,
+    "current": 37,
     "singleSource": 0,
     "notListed": 0,
     "agreement": {
@@ -37701,17 +37752,17 @@
       "listed": 32,
       "agree": 32,
       "pct": 100,
-      "f1": 0.94
+      "f1": 0.93
      },
      "365Scores": {
-      "listed": 23,
-      "agree": 23,
+      "listed": 28,
+      "agree": 28,
       "pct": 100,
-      "f1": 0.78
+      "f1": 0.86
      },
      "EPL": {
-      "listed": 33,
-      "agree": 33,
+      "listed": 34,
+      "agree": 34,
       "pct": 100,
       "f1": 0.96
      },
@@ -37719,23 +37770,23 @@
       "listed": 28,
       "agree": 28,
       "pct": 100,
-      "f1": 0.88
+      "f1": 0.86
      },
      "FilGoal": {
-      "listed": 33,
-      "agree": 33,
+      "listed": 29,
+      "agree": 29,
       "pct": 100,
-      "f1": 0.96
+      "f1": 0.88
      },
      "Wikipedia": {
       "listed": 35,
       "agree": 35,
       "pct": 100,
-      "f1": 0.99
+      "f1": 0.97
      },
      "Kooora": {
-      "listed": 33,
-      "agree": 33,
+      "listed": 34,
+      "agree": 34,
       "pct": 100,
       "f1": 0.96
      }
@@ -37958,22 +38009,22 @@
       "f1": 0.99
      },
      "365Scores": {
-      "listed": 26,
-      "agree": 25,
+      "listed": 27,
+      "agree": 26,
       "pct": 96,
-      "f1": 0.83
+      "f1": 0.85
      },
      "EPL": {
-      "listed": 32,
-      "agree": 32,
+      "listed": 31,
+      "agree": 31,
       "pct": 100,
-      "f1": 0.97
+      "f1": 0.95
      },
      "FilGoal": {
-      "listed": 29,
-      "agree": 29,
+      "listed": 27,
+      "agree": 27,
       "pct": 100,
-      "f1": 0.92
+      "f1": 0.89
      },
      "Wikipedia": {
       "listed": 28,
@@ -37982,10 +38033,10 @@
       "f1": 0.9
      },
      "Kooora": {
-      "listed": 29,
-      "agree": 29,
+      "listed": 30,
+      "agree": 30,
       "pct": 100,
-      "f1": 0.92
+      "f1": 0.94
      }
     },
     "adoptedList": "FotMob"
@@ -38043,47 +38094,47 @@
     "adoptedList": "Wikipedia"
    },
    "ENPPI": {
-    "confirmedPos": 43,
-    "unconfirmedPos": 2,
-    "current": 42,
-    "singleSource": 3,
-    "notListed": 0,
+    "confirmedPos": 45,
+    "unconfirmedPos": 1,
+    "current": 43,
+    "singleSource": 2,
+    "notListed": 1,
     "agreement": {
      "FotMob": {
-      "listed": 40,
-      "agree": 40,
+      "listed": 41,
+      "agree": 41,
       "pct": 100,
       "f1": 0.98
      },
      "365Scores": {
-      "listed": 22,
-      "agree": 22,
+      "listed": 23,
+      "agree": 23,
       "pct": 100,
-      "f1": 0.69
+      "f1": 0.7
      },
      "EPL": {
       "listed": 36,
       "agree": 36,
       "pct": 100,
-      "f1": 0.92
+      "f1": 0.91
      },
      "FilGoal": {
-      "listed": 32,
-      "agree": 32,
+      "listed": 31,
+      "agree": 31,
       "pct": 100,
-      "f1": 0.86
+      "f1": 0.84
      },
      "Wikipedia": {
       "listed": 29,
-      "agree": 27,
-      "pct": 93,
-      "f1": 0.76
+      "agree": 28,
+      "pct": 97,
+      "f1": 0.78
      },
      "Kooora": {
-      "listed": 40,
-      "agree": 39,
-      "pct": 98,
-      "f1": 0.95
+      "listed": 38,
+      "agree": 37,
+      "pct": 97,
+      "f1": 0.91
      }
     },
     "adoptedList": "FotMob"
@@ -38212,22 +38263,22 @@
       "f1": 0.82
      },
      "EPL": {
-      "listed": 29,
-      "agree": 29,
+      "listed": 28,
+      "agree": 28,
       "pct": 100,
-      "f1": 0.94
+      "f1": 0.92
      },
      "FilGoal": {
-      "listed": 26,
-      "agree": 26,
+      "listed": 25,
+      "agree": 25,
       "pct": 100,
-      "f1": 0.88
+      "f1": 0.86
      },
      "Kooora": {
-      "listed": 28,
-      "agree": 27,
+      "listed": 27,
+      "agree": 26,
       "pct": 96,
-      "f1": 0.89
+      "f1": 0.87
      }
     },
     "adoptedList": "FotMob"
@@ -38396,10 +38447,10 @@
       "f1": 0.85
      },
      "EPL": {
-      "listed": 28,
-      "agree": 28,
+      "listed": 29,
+      "agree": 29,
       "pct": 100,
-      "f1": 0.92
+      "f1": 0.94
      },
      "YallaKora": {
       "listed": 16,
@@ -38420,10 +38471,10 @@
       "f1": 0.79
      },
      "Kooora": {
-      "listed": 29,
-      "agree": 29,
+      "listed": 30,
+      "agree": 30,
       "pct": 100,
-      "f1": 0.94
+      "f1": 0.95
      }
     },
     "adoptedList": "FotMob"
@@ -38655,11 +38706,18 @@
   }
  },
  "manualPositionPass": {
-  "at": "2026-12-27T07:34:27.618Z",
+  "at": "2026-12-28T07:04:59.505Z",
   "applied": 27,
   "unresolved": [
    "Mohamed Sharqieh",
    "Zaghloul Mohamed Desouki"
   ]
+ },
+ "stabilize": {
+  "at": "2026-12-28T07:05:57.648Z",
+  "rekeyed": 1,
+  "repaired": 0,
+  "clubFilled": 0,
+  "arabicNames": 3
  }
 }

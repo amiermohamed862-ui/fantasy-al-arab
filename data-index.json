@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-27T07:31:29.660Z",
+ "generatedAt": "2026-12-28T07:04:30.808Z",
  "leagues": [
   {
    "key": "egypt",
    "nameAr": "الدوري المصري الممتاز",
    "clubs": 20,
    "games": 50,
-   "gamesFinished": 30,
-   "players": 493,
+   "gamesFinished": 32,
+   "players": 498,
    "playersWithStats": 44,
    "seasonNum": 74
   },
@@ -17,7 +17,7 @@
    "clubs": 18,
    "games": 45,
    "gamesFinished": 27,
-   "players": 381,
+   "players": 378,
    "playersWithStats": 39,
    "seasonNum": 68
   },
@@ -25,10 +25,10 @@
    "key": "morocco",
    "nameAr": "البطولة الاحترافية",
    "clubs": 16,
-   "games": 37,
-   "gamesFinished": 25,
-   "players": 393,
-   "playersWithStats": 26,
+   "games": 45,
+   "gamesFinished": 29,
+   "players": 406,
+   "playersWithStats": 30,
    "seasonNum": 84
   }
  ],
