@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-27T08:40:00+02:00",
+ "generatedAt": "2026-12-28T08:15:00+02:00",
  "season": "2026/27",
  "round": 13,
  "roundLabel": "الجولة 13",
@@ -162,7 +162,7 @@
    "club": "الأهلي",
    "reason": "إيقاف",
    "cause": "قرار الرابطة",
-   "note": "اعتداء على لاعب بدون كرة بعد نهاية مباراة سيراميكا — إيقاف 3 مباريات (الجولات 13 و14 و15)",
+   "note": "اعتداء على لاعب بدون كرة بعد نهاية مباراة سيراميكا — إيقاف 3 مباريات (الجولة 13 أولى المباريات)",
    "rounds": [
     13,
     14,
@@ -236,13 +236,13 @@
    "club": "الأهلي",
    "reason": "إصابة",
    "cause": "إصابة",
-   "note": "إصابة مستمرة ويواصل البرنامج التأهيلي",
+   "note": "قطع في الرباط الصليبي — غياب مستمر، خارج قائمة مباراة الاتحاد",
    "rounds": [
     13
    ],
    "confidence": "confirmed",
-   "source": "صوت الأهلي",
-   "sourceUrl": "https://www.ahlyvoice.com/news/10979",
+   "source": "اليوم السابع",
+   "sourceUrl": "https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875",
    "asOf": "2026-12-25",
    "fixture": {
     "opponentApp": "ittihad",
@@ -260,13 +260,13 @@
    "club": "الأهلي",
    "reason": "إصابة",
    "cause": "إصابة",
-   "note": "إصابة مستمرة ويواصل البرنامج التأهيلي",
+   "note": "قطع في الرباط الصليبي — غياب مستمر، خارج قائمة مباراة الاتحاد",
    "rounds": [
     13
    ],
    "confidence": "confirmed",
-   "source": "صوت الأهلي",
-   "sourceUrl": "https://www.ahlyvoice.com/news/10979",
+   "source": "اليوم السابع",
+   "sourceUrl": "https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875",
    "asOf": "2026-12-25",
    "fixture": {
     "opponentApp": "ittihad",
@@ -626,13 +626,13 @@
    "club": "بيراميدز",
    "reason": "إصابة",
    "cause": "إصابة",
-   "note": "إصابة — تأكد غيابه عن مباراة الزمالك (مصدر داخل النادي)",
+   "note": "مش في قائمة المباراة — رجع للتدريبات الجماعية بعد تعافيه من قطع الرباط الصليبي",
    "rounds": [
     13
    ],
    "confidence": "confirmed",
-   "source": "يلا كورة",
-   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/579693/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a8%d9%8a%d8%b1%d8%a7%d9%85%d9%8a%d8%af%d8%b2-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83-%d9%81%d9%8a-%d8%a7%d9%84%d8%af%d9%88%d8%b1%d9%8a",
+   "source": "القاهرة مباشر",
+   "sourceUrl": "https://www.cairomubasher.com/289483",
    "asOf": "2026-12-26",
    "fixture": {
     "opponentApp": "zamalek",
@@ -650,13 +650,13 @@
    "club": "بيراميدز",
    "reason": "إصابة",
    "cause": "إصابة",
-   "note": "إصابة — تأكد غيابه عن مباراة الزمالك (مصدر داخل النادي)",
+   "note": "كسر في عظمتي الساق — يواصل البرنامج التأهيلي، ومش في قائمة المباراة",
    "rounds": [
     13
    ],
    "confidence": "confirmed",
-   "source": "يلا كورة",
-   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/579693/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a8%d9%8a%d8%b1%d8%a7%d9%85%d9%8a%d8%af%d8%b2-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83-%d9%81%d9%8a-%d8%a7%d9%84%d8%af%d9%88%d8%b1%d9%8a",
+   "source": "القاهرة مباشر",
+   "sourceUrl": "https://www.cairomubasher.com/289483",
    "asOf": "2026-12-26",
    "fixture": {
     "opponentApp": "zamalek",
@@ -664,7 +664,55 @@
     "home": true,
     "kickoff": "2026-12-27T18:00:00+00:00"
    }
+  },
+  {
+   "pid": "83061",
+   "name": "يحيى زكريا",
+   "pos": "DF",
+   "num": 12,
+   "clubApp": "mahalla",
+   "club": "غزل المحلة",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة — خارج قائمة المحلة الرسمية لمباراة الجونة",
+   "rounds": [
+    13
+   ],
+   "confidence": "confirmed",
+   "source": "اليوم السابع (قائمة المحلة الرسمية)",
+   "sourceUrl": "https://www.youm7.com/story/2026/12/27/%D8%AE%D8%A7%D9%84%D8%AF-%D8%AC%D9%84%D8%A7%D9%84-%D9%8A%D8%B9%D9%84%D9%86-%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%BA%D8%B2%D9%84-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A9-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9-%D8%BA%D8%AF%D9%8B%D8%A7/7670993",
+   "asOf": "2026-12-27",
+   "fixture": {
+    "opponentApp": "gouna",
+    "opponent": "الجونة",
+    "home": false,
+    "kickoff": "2026-12-28T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "tm845079",
+   "name": "عبده يحيى",
+   "pos": "FW",
+   "num": 63,
+   "clubApp": "mahalla",
+   "club": "غزل المحلة",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة — خارج قائمة المحلة الرسمية لمباراة الجونة",
+   "rounds": [
+    13
+   ],
+   "confidence": "confirmed",
+   "source": "اليوم السابع (قائمة المحلة الرسمية)",
+   "sourceUrl": "https://www.youm7.com/story/2026/12/27/%D8%AE%D8%A7%D9%84%D8%AF-%D8%AC%D9%84%D8%A7%D9%84-%D9%8A%D8%B9%D9%84%D9%86-%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%BA%D8%B2%D9%84-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A9-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9-%D8%BA%D8%AF%D9%8B%D8%A7/7670993",
+   "asOf": "2026-12-27",
+   "fixture": {
+    "opponentApp": "gouna",
+    "opponent": "الجونة",
+    "home": false,
+    "kickoff": "2026-12-28T15:00:00+00:00"
+   }
   }
  ],
- "revision": "2 — تصحيح: لاشين والكرتي اتشالوا (موجودين في قائمة بيراميدز)، واتضاف محمد حمدي وأسامة جلال"
+ "revision": "4 — 28/12: اتضاف غيابين للمحلة (يحيى زكريا وعبده يحيى) من قائمة الفريق الرسمية، وتدقيق ملاحظات الأهلي"
 }
