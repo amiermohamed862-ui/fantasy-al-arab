@@ -23,6 +23,7 @@ import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
+import { ABSENCES_FILE_ROUND } from './absences';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -1895,7 +1896,13 @@ export function App() {
     const canFix = Boolean(gwEdit) && gwEdit !== undefined && gwState(gwEdit, now) === 'open' && picked.length >= SQUAD_SIZE && squad.captain !== '';
 
     // ---- غيابات الجولة: إصابات مؤكدة بمصدر من ملف التحديث + إيقافات من كروت الجولة اللي فاتت.
-    const absenceRound = gwEdit ? gwEdit.round : gwNow ? gwNow.round : 0;
+    // الجولة اللي بنعرض غياباتها: لو ملف الغيابات لجولة لسه قريبة (الجولة الحالية أو اللي قبلها)
+    // بنعرض جولة الملف — لأن الملف هو أحدث داتا عندنا، والجولة اللي بدأت امبارح لسه ماتشاتها شغالة.
+    const absenceRound = (() => {
+        const cur = gwEdit ? gwEdit.round : gwNow ? gwNow.round : 0;
+        const fileRound = ABSENCES_FILE_ROUND;
+        return fileRound > 0 && cur > 0 && fileRound <= cur && cur - fileRound <= 1 ? fileRound : cur;
+    })();
     // ملف الغيابات بيربط اللاعب بالـpid أو بالمعرّف، والاتنين موجودين في بيانات اللاعيبة.
     const playerKey = useMemo(() => {
         const m = new Map<string, string>();
