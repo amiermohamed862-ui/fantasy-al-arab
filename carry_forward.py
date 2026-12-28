@@ -41,10 +41,18 @@ def main():
     for r in new_rows:
         by_key[key(r)].append(r)
 
+    # تقاعدات يدوية معتمدة (pid-retire.json): مش بنرجّع الـpid القديم ولا بنعترض على شيله.
+    import os
+    retire = {}
+    if os.path.exists('pid-retire.json'):
+        retire = json.load(io.open('pid-retire.json', encoding='utf-8'))
+
     rekeyed, restored, dropped_null = [], [], []
     claimed = set()
     for old in prev['egyptPlayers']:
         opid = old.get('pid')
+        if opid in retire:
+            continue
         if opid in by_pid:
             claimed.add(opid)
             continue

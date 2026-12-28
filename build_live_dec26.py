@@ -356,6 +356,29 @@ rows = apply_positions(rows)
 rows = drop_unknown_positions(rows)
 rows = arabize(rows)
 rows = dedupe_arabic(rows)
+
+# قرارات تقاعد بيدوية (pid قديم → pid جديد): الصف القديم بيتشال نهائيًا، والغيابات
+# اللي متثبتة على الـpid القديم بتتحول للجديد عشان اللاعب يفضل ظاهر في «غيابات الجولة».
+import os
+RETIRE = {}
+if os.path.exists('pid-retire.json'):
+    RETIRE = json.load(io.open('pid-retire.json', encoding='utf-8'))
+if RETIRE:
+    live_pids = {r['pid'] for r in rows}
+    gone = [old for old, v in RETIRE.items() if v.get('keep') in live_pids]
+    rows = [r for r in rows if r['pid'] not in gone]
+    print('retired pids:', [(old, RETIRE[old]['keep']) for old in gone])
+    ABS_PATH = 'fz-g19/src/absencesData.json'
+    if gone and os.path.exists(ABS_PATH):
+        absf = json.load(io.open(ABS_PATH, encoding='utf-8'))
+        moved = []
+        for e in absf.get('entries', []):
+            if str(e.get('pid')) in RETIRE and RETIRE[str(e.get('pid'))].get('keep') in live_pids:
+                moved.append((e.get('name'), e.get('pid'), RETIRE[str(e.get('pid'))]['keep']))
+                e['pid'] = RETIRE[str(e.get('pid'))]['keep']
+        if moved:
+            io.open(ABS_PATH, 'w', encoding='utf-8').write(json.dumps(absf, ensure_ascii=False, separators=(',', ':')))
+            print('absence pids remapped:', moved)
 arabize_stats(rows)
 missing_names = sum(1 for r in rows if not r['nameEn'] == r['name'])
 
