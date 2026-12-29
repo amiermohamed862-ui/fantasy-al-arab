@@ -317,7 +317,7 @@ function ballShape(img: HTMLImageElement): BallCheck {
     return { ok, aspect, fill, area, circ, noise, design, circle: cg.support, radius: cg.radius, ring: cg.ring, flat: cg.flat };
 }
 
-type View = { v: 'home' } | { v: 'club'; club: string } | { v: 'balls' } | { v: 'review' };
+export type CrView = { v: 'home' } | { v: 'club'; club: string } | { v: 'balls' } | { v: 'review' };
 
 // The way into the league-ball gallery: one bold button sitting right above
 // the club crests on the Ibda3 screen.
@@ -601,15 +601,22 @@ function KeyPanel() {
     </div>;
 }
 
-export function CreativeScreen() {
+// الشاشة بقت متحكَّم فيها من App عشان التنقّل يدخل تاريخ المتصفح:
+// كل شاشة فرعية (كورة الدوري، محتاج مراجعة، تصميمات نادي، صورة مفتوحة) بتتضاف للتاريخ،
+// وزرار الرجوع بياخد خطوة واحدة لورا (onBack) بدل ما يقفل التطبيق.
+export function CreativeScreen({ view, onView, openId, onOpen, onBack }: {
+    view: CrView;
+    onView: (v: CrView) => void;
+    openId: string | null;
+    onOpen: (id: string) => void;
+    onBack: () => void;
+}) {
     // إصدار جديد من التخزين: محتوى ابداع القديم (تصاميم ولايكات) بيتشال أول ما الشاشة تفتح.
     const [stored, setStored, savedState] = useLocalState('fantasy-arab.designs.v2', EMPTY);
     useEffect(() => { try { window.localStorage.removeItem('fantasy-arab.designs.v1'); } catch (e) { /* التخزين مقفول */ } }, []);
     const savedMsg = (savedState as any)?.message as string | undefined;
     const [mem, setMem] = useState<Store | null>(null);
-    const [view, setView] = useState<View>({ v: 'home' });
     const [club, setClub] = useState('');
-    const [openId, setOpenId] = useState<string | null>(null);
     const items = (mem || stored).items || [];
     const update = (fn: (list: Design[]) => Design[]) => { const next = { items: fn(items) }; setMem(next); setStored(next); };
     const like = (id: string) => update((l) => l.map((d) => d.id === id ? { ...d, liked: !d.liked, likes: Math.max(0, d.likes + (d.liked ? -1 : 1)) } : d));
@@ -638,20 +645,20 @@ export function CreativeScreen() {
     kits.forEach((d) => { counts[d.club] = (counts[d.club] || 0) + 1; });
 
     const openD = openId ? items.find((d) => d.id === openId) : undefined;
-    const viewer = openD ? <DesignViewer d={openD} onLike={() => like(openD.id)} onClose={() => setOpenId(null)} /> : null;
+    const viewer = openD ? <DesignViewer d={openD} onLike={() => like(openD.id)} onClose={onBack} /> : null;
 
-    const bar = (title: string, back?: View) => <div className="fz-screen-bar">
+    const bar = (title: string, back?: boolean) => <div className="fz-screen-bar">
         <span className="fz-screen-title">{title}</span>
-        {back ? <button type="button" className="fz-cr-back" onClick={() => setView(back)}>رجوع</button> : null}
+        {back ? <button type="button" className="fz-cr-back" onClick={() => onBack()}>رجوع</button> : null}
     </div>;
 
     if (view.v === 'balls') {
         return <div className="fz-screen fz-cr">
-            {bar('كورة الدوري المصري', { v: 'home' })}
+            {bar('كورة الدوري المصري', true)}
             <p className="fz-cr-note">كل تصاميم كورة الدوري المصري اللي اترفعت. دوس على أي صورة تشوفها كاملة، واللايك من هنا.</p>
             {balls.length
                 ? <div className="fz-cr-grid">
-                    {balls.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+                    {balls.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => onOpen(d.id)} />)}
                 </div>
                 : <p className="fz-empty-note">مفيش تصاميم كورة لسه. ارفع واحدة من شاشة ابداع.</p>}
             {viewer}
@@ -660,7 +667,7 @@ export function CreativeScreen() {
 
     if (view.v === 'review') {
         return <div className="fz-screen fz-cr">
-            {bar('محتاج مراجعة', { v: 'home' })}
+            {bar('محتاج مراجعة', true)}
             <p className="fz-cr-note">{tx('review.n1')}</p>
             <p className="fz-cr-note">{tx('review.n2')}</p>
             {reviewItems.length
@@ -685,11 +692,11 @@ export function CreativeScreen() {
         const c = view.club;
         const list = top.filter((d) => d.club === c && d.kind === 'kit');
         return <div className="fz-screen fz-cr">
-            {bar(labelOf(c), { v: 'home' })}
+            {bar(labelOf(c), true)}
             <p className="fz-cr-note">تصميمات الفانز للنادي ده. دوس على أي صورة تشوفها بالكامل، والرفع من شاشة ابداع بس.</p>
             {list.length
                 ? <div className="fz-cr-grid">
-                    {list.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+                    {list.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => onOpen(d.id)} />)}
                 </div>
                 : <p className="fz-empty-note">مفيش تصميمات للنادي ده لسه. ارفع واحد من شاشة ابداع.</p>}
             {viewer}
@@ -718,7 +725,7 @@ export function CreativeScreen() {
             </ol>
         </div>
 
-        <button type="button" className="fz-cr-sec fz-cr-reviewbtn" onClick={() => setView({ v: 'review' })}>
+        <button type="button" className="fz-cr-sec fz-cr-reviewbtn" onClick={() => onView({ v: 'review' })}>
             {`محتاج مراجعة (${reviewItems.length})`}
         </button>
         <p className="fz-cr-note">قائمة «محتاج مراجعة» بتشوف الرفع اللي على الجهاز ده بس — مفيش سيرفر، فمش بتشوف رفع الفانز من أجهزتهم التانية.</p>
@@ -744,11 +751,11 @@ export function CreativeScreen() {
             <p className="fz-cr-note">تصاميم الكورة بتتحفظ جوه «ابداع الفانز لشكل كورة الدوري المصري» تحت، ومش بتظهر في أي مكان تاني.</p>
         </section>
 
-        <BallBanner count={balls.length} onOpen={() => setView({ v: 'balls' })} />
+        <BallBanner count={balls.length} onOpen={() => onView({ v: 'balls' })} />
 
         <h2 className="fz-cr-h">ابداع الفانز لملابس الأندية</h2>
         <div className="fz-cr-clubs">
-            {CLUBS.map((c) => <button type="button" key={c.id} className="fz-cr-club" onClick={() => setView({ v: 'club', club: c.id })}>
+            {CLUBS.map((c) => <button type="button" key={c.id} className="fz-cr-club" onClick={() => onView({ v: 'club', club: c.id })}>
                 <span className="fz-cr-club-crest">{CLUB_CREST[c.id] ? <img loading="lazy" decoding="async" src={CLUB_CREST[c.id]} alt="" /> : <i style={{ background: CLUB_COLOR[c.id] || '#585254' }} />}</span>
                 <span className="fz-cr-club-name">{labelOf(c.id)}</span>
                 <span className="fz-cr-club-count">{counts[c.id] ? `${counts[c.id]} تصميم` : 'فاضي'}</span>
@@ -758,7 +765,7 @@ export function CreativeScreen() {
         <h2 className="fz-cr-h">الأكثر إعجاباً</h2>
         {kits.length
             ? <div className="fz-cr-grid">
-                {kits.slice(0, 6).map((d) => <DesignCard key={d.id} d={d} showClub onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+                {kits.slice(0, 6).map((d) => <DesignCard key={d.id} d={d} showClub onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => onOpen(d.id)} />)}
             </div>
             : <p className="fz-empty-note">لما تنشر تصميمات هتظهر هنا مترتبة بالإعجابات.</p>}
         {viewer}

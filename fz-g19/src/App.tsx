@@ -9,6 +9,7 @@ import { MyTeam } from './myteam';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
 import type { Nomination, ScoutExtra, ScoutLineup } from './scouttypes';
+import type { CrView } from './Creative';
 import { EMPTY_LINEUP } from './scouttypes';
 import { PickerSheet } from './picker';
 import { ClubCrest, Dots, Kit, POS_LABEL, Pitch, PlayerSlot, EmptySlot, ROW_ORDER, ROW_PAD, inkFor, isLight, lum, millions, rgba, shortName } from './pitchkit';
@@ -1248,6 +1249,65 @@ export function App() {
         };
     }, []);
     const [alertsLog, setAlertsLog] = useLocalState<MatchAlert[]>('fantasy-arab.alertslog.v1', []);
+
+    // ---- تاريخ التنقّل داخل التطبيق (طلب أمير ٣٠/١٢) ----
+    // كل تاب وكل شاشة فرعية في «ابداع» وكل صورة بتتفتح بيتضافوا للتاريخ،
+    // وزرار الرجوع في أندرويد بيرجع خطوة واحدة بالترتيب اللي اتمشى بيه.
+    // على أول شاشة (نقاطي) مفيش تدخّل، فالرجوع بيقفل التطبيق زي ما هو.
+    const [crView, setCrView] = useState<CrView>({ v: 'home' });
+    const [crOpen, setCrOpen] = useState<string | null>(null);
+    const navRef = useRef<{ tab: Tab; cr: CrView; open: string | null }>({ tab, cr: { v: 'home' }, open: null });
+    const crKey = (v: CrView) => (v.v === 'club' ? `club:${v.club}` : v.v);
+    const crFrom = (k: string): CrView => k.indexOf('club:') === 0
+        ? { v: 'club', club: k.slice(5) }
+        : k === 'balls' ? { v: 'balls' } : k === 'review' ? { v: 'review' } : { v: 'home' };
+    const navState = (n: { tab: Tab; cr: CrView; open: string | null }) => ({ __fz: 1, tab: n.tab, cr: crKey(n.cr), open: n.open || '' });
+    const navApply = (st: { __fz?: number; tab?: string; cr?: string; open?: string } | null) => {
+        const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'coaches', 'create', 'mine', 'more'];
+        const t = (st && st.tab && ok.indexOf(st.tab as Tab) >= 0 ? st.tab : 'points') as Tab;
+        const next = { tab: t, cr: crFrom(st && st.cr ? st.cr : 'home'), open: st && st.open ? st.open : null };
+        navRef.current = next;
+        setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
+    };
+    const navPush = (patch: { tab?: Tab; cr?: CrView; open?: string | null }) => {
+        const cur = navRef.current;
+        const next = {
+            tab: patch.tab === undefined ? cur.tab : patch.tab,
+            cr: patch.cr === undefined ? cur.cr : patch.cr,
+            open: patch.open === undefined ? cur.open : patch.open,
+        };
+        navRef.current = next;
+        setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
+        try { window.history.pushState(navState(next), '', window.location.href); } catch (e) { /* التاريخ مقفول: التنقّل بيفضل شغال */ }
+    };
+    // نفس التاب تاني = مفيش خطوة جديدة في التاريخ.
+    const goTab = (t: Tab) => {
+        const cur = navRef.current;
+        if (t === cur.tab && cur.cr.v === 'home' && !cur.open) return;
+        navPush({ tab: t, cr: { v: 'home' }, open: null });
+    };
+    // الطبقات اللي بتتفتح فوق الشاشة (شيت، تنبيهات، لوحة التحكم): الرجوع بيقفلها الأول.
+    const overlayRef = useRef<() => boolean>(() => false);
+    overlayRef.current = () => {
+        if (sheet) { setSheet(null); return true; }
+        if (alertsOpen) { setAlertsOpen(false); return true; }
+        if (adminOpen) { setAdminOpen(false); setAdminVersion((v) => v + 1); return true; }
+        return false;
+    };
+    useEffect(() => {
+        try { window.history.replaceState(navState(navRef.current), '', window.location.href); } catch (e) { /* مش مهم */ }
+        const onPop = (e: PopStateEvent) => {
+            if (overlayRef.current()) {
+                // العمق بيتظبّط تاني عشان الدوسة الجاية تتنقّل عادي.
+                try { window.history.pushState(navState(navRef.current), '', window.location.href); } catch (err) { /* مش مهم */ }
+                return;
+            }
+            const st = e.state as { __fz?: number; tab?: string; cr?: string; open?: string } | null;
+            navApply(st && st.__fz ? st : null);
+        };
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, []);
     const [alertNow, setAlertNow] = useState<MatchAlert | null>(null);
     const [notifPerm, setNotifPerm] = useState<'granted' | 'denied' | 'default' | 'unsupported'>(() => notificationPermission());
     const [alertQueue, setAlertQueue] = useState<MatchAlert[]>([]);
@@ -1427,7 +1487,7 @@ export function App() {
             const d = e.data as { type?: string; tab?: string } | null;
             if (!d || d.type !== 'faa-open-tab' || !d.tab) return;
             const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more'];
-            if (ok.indexOf(d.tab as Tab) >= 0) setTab(d.tab as Tab);
+            if (ok.indexOf(d.tab as Tab) >= 0) goTab(d.tab as Tab);
         };
         navigator.serviceWorker.addEventListener('message', onMsg);
         return () => navigator.serviceWorker.removeEventListener('message', onMsg);
@@ -1990,7 +2050,7 @@ export function App() {
             players={PLAYERS}
             inSquad={(id) => squad.ids.indexOf(id) >= 0 || (Array.isArray(squad.bench) && squad.bench.indexOf(id) >= 0)}
             onAdd={(pl) => add(pl)}
-            onScout={(pl) => { setScoutSeed(pl); setSheet(null); setTab('scout'); }}
+            onScout={(pl) => { setScoutSeed(pl); setSheet(null); goTab('scout'); }}
             onClose={() => setSheet(null)}
             onPosChange={(v) => { setPosFilter(v); setLimit(PAGE_STEP); }}
             query={query}
@@ -2279,7 +2339,13 @@ export function App() {
                     lineup={scoutLineup} setLineup={setScoutLineup}
                     extras={scoutExtras} setExtras={setScoutExtras}
                     seed={scoutSeed} onSeedHandled={() => setScoutSeed(null)} />
-                : tab === 'coaches' ? <CoachesScreen /> : tab === 'create' ? <CreativeScreen />
+                : tab === 'coaches' ? <CoachesScreen /> : tab === 'create' ? <CreativeScreen
+                        view={crView}
+                        onView={(v) => navPush({ cr: v, open: null })}
+                        openId={crOpen}
+                        onOpen={(id) => navPush({ open: id })}
+                        onBack={() => { try { window.history.back(); } catch (e) { navPush({ cr: { v: 'home' }, open: null }); } }}
+                    />
                     : tab === 'table' ? <StandingsScreen />
                     : tab === 'leagues' ? <LeaguesScreen />
                     : tab === 'mine' ? <MyTeam ids={squad.ids} captain={squad.captain} vice={squad.vice}
@@ -2413,7 +2479,7 @@ export function App() {
                     <button type="button" className="fz-posnote-ok" onClick={() => setPosNote(null)}>تم</button>
                 </div>
                 : null}
-            <TabBar tab={tab} onChange={(t) => { setTab(t); setSheet(null); }} />
+            <TabBar tab={tab} onChange={(t) => { setSheet(null); goTab(t); }} />
             {adminOpen ? <Suspense fallback={null}>
                 <AdminGate onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
             </Suspense> : null}
