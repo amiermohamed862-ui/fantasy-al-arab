@@ -3565,3 +3565,73 @@ img {
 }
 .fz-rv-ok { background: #c8f751; color: #101210; }
 .fz-rv-no { background: rgba(255,255,255,.10); color: #ff8f8f; }
+
+/* ===== لوحة التحكم (بتتفتح بضغطة طويلة على علامة التطبيق في شريط الشاشة) ===== */
+.fz-adm-wrap { position: fixed; inset: 0; z-index: 400; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(8, 9, 11, .82); backdrop-filter: blur(6px); padding: 12px 10px 28px; }
+.fz-adm-gate { max-width: 380px; margin: 14vh auto 0; background: #14171a; border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px; padding: 16px 14px 18px; }
+.fz-adm { max-width: 430px; margin: 0 auto; background: #14171a; border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px; padding: 12px 12px 18px; }
+.fz-adm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fz-adm-title { font-size: 15px; font-weight: 800; color: #fff; }
+.fz-adm-x { flex: none; width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.05); color: #e8eaed; font-size: 13px; line-height: 1; }
+.fz-adm-lead { margin: 10px 0 12px; font-size: 11.5px; line-height: 1.75; color: #9aa0a6; }
+.fz-adm-field { display: block; margin: 0 0 10px; }
+.fz-adm-field > span { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 700; color: #cfd3d7; }
+.fz-adm-field input, .fz-adm-field select, .fz-adm-field textarea { width: 100%; box-sizing: border-box;
+  padding: 9px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,.13); background: #0e1012;
+  color: #fff; font-size: 13px; font-family: inherit; }
+.fz-adm-field textarea { resize: vertical; line-height: 1.7; font-size: 12px; }
+.fz-adm-field-area { margin-bottom: 12px; }
+.fz-adm-err { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; color: #ff7a6b; line-height: 1.6; }
+.fz-adm-primary { display: block; width: 100%; margin: 4px 0 8px; padding: 12px 14px; border-radius: 13px; border: 0;
+  background: var(--fz-lime, #d4ff3f); color: #10130a; font-size: 13.5px; font-weight: 800; font-family: inherit; }
+.fz-adm-primary:disabled { opacity: .6; }
+.fz-adm-link { display: block; width: 100%; margin: 2px 0 8px; padding: 8px; border-radius: 11px; border: 0;
+  background: transparent; color: #8f959b; font-size: 11px; font-family: inherit; text-decoration: underline; }
+.fz-adm-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.75; color: #8b9198; }
+.fz-adm-nav { display: flex; gap: 6px; overflow-x: auto; margin: 10px -2px 10px; padding: 0 2px 2px; }
+.fz-adm-tab { flex: none; padding: 8px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04); color: #c9ced3; font-size: 11px; font-weight: 700; font-family: inherit; white-space: nowrap; }
+.fz-adm-tab.is-on { background: rgba(212,255,63,.16); border-color: rgba(212,255,63,.5); color: var(--fz-lime, #d4ff3f); }
+.fz-adm-flash { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(212,255,63,.12);
+  border: 1px solid rgba(212,255,63,.35); color: var(--fz-lime, #d4ff3f); font-size: 11.5px; font-weight: 700; }
+.fz-adm-list { display: grid; gap: 10px; }
+.fz-adm-box { margin: 0 0 12px; padding: 11px 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.09);
+  background: rgba(255,255,255,.03); }
+.fz-adm-h { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: #e8eaed; }
+.fz-adm-kind { display: flex; gap: 6px; margin-bottom: 10px; }
+.fz-adm-kbtn { flex: 1 1 0; padding: 9px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,.12);
+  background: #0e1012; color: #c9ced3; font-size: 11.5px; font-weight: 700; font-family: inherit; }
+.fz-adm-kbtn.is-on { background: rgba(212,255,63,.16); border-color: rgba(212,255,63,.5); color: var(--fz-lime, #d4ff3f); }
+.fz-adm-file { display: none; }
+.fz-adm-dgrid { display: grid; gap: 10px; }
+.fz-adm-dcard { display: flex; gap: 10px; padding: 9px; border-radius: 14px; border: 1px solid rgba(255,255,255,.09);
+  background: rgba(255,255,255,.03); }
+.fz-adm-dcard img { flex: none; width: 84px; height: 84px; border-radius: 11px; object-fit: cover; background: #0b0d0f; }
+.fz-adm-dbody { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fz-adm-dtitle { font-size: 12px; font-weight: 800; color: #fff; }
+.fz-adm-dsub { font-size: 10.5px; color: #8b9198; }
+.fz-adm-del { align-self: flex-start; margin-top: 4px; padding: 6px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,110,90,.45); background: rgba(255,110,90,.12); color: #ff8b78;
+  font-size: 11px; font-weight: 700; font-family: inherit; }
+.fz-adm-plist { display: grid; gap: 8px; margin: 8px 0 12px; }
+.fz-adm-prow { padding: 9px 10px; border-radius: 13px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
+.fz-adm-prow.is-changed { border-color: rgba(212,255,63,.45); background: rgba(212,255,63,.06); }
+.fz-adm-phead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.fz-adm-pname { font-size: 12px; font-weight: 800; color: #fff; }
+.fz-adm-pclub { font-size: 10px; color: #8b9198; }
+.fz-adm-pfields { display: grid; grid-template-columns: 1fr 74px 84px; gap: 6px; }
+.fz-adm-pf { display: block; }
+.fz-adm-pf > span { display: block; margin-bottom: 3px; font-size: 9.5px; color: #8b9198; }
+.fz-adm-pf input, .fz-adm-pf select { width: 100%; box-sizing: border-box; padding: 7px 8px; border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.13); background: #0e1012; color: #fff; font-size: 12px; font-family: inherit; }
+.fz-adm-switchrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.07); }
+.fz-adm-switchlabel { font-size: 12px; font-weight: 700; color: #e8eaed; }
+.fz-adm-sw { flex: none; min-width: 78px; padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14);
+  background: #0e1012; color: #b9bec4; font-size: 11px; font-weight: 800; font-family: inherit; }
+.fz-adm-sw.is-on { background: rgba(212,255,63,.18); border-color: rgba(212,255,63,.55); color: var(--fz-lime, #d4ff3f); }
+.fz-adm-foot { margin: 14px 0 0; font-size: 10px; line-height: 1.75; color: #7d838a; }

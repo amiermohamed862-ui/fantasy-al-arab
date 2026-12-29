@@ -24,6 +24,7 @@ import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
+import { alertsEnabled } from './adminstore';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -34,6 +35,8 @@ const StatsScreen = lazy(() => import('./Stats').then((m) => ({ default: m.Stats
 const LeaguesScreen = lazy(() => import('./Leagues').then((m) => ({ default: m.LeaguesScreen })));
 const StandingsScreen = lazy(() => import('./Leagues').then((m) => ({ default: m.StandingsScreen })));
 const CoachesScreen = lazy(() => import('./Coaches').then((m) => ({ default: m.CoachesScreen })));
+// لوحة التحكم: شاشة لوحدها وبتتحمّل أول مرة بس (مش في الباندل الأساسي).
+const AdminGate = lazy(() => import('./Admin').then((m) => ({ default: m.AdminGate })));
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
@@ -1214,6 +1217,36 @@ export function App() {
     const [alertsOpen, setAlertsOpen] = useState(false);
     const [alertsSeen, setAlertsSeen, alertsSeenState] = useLocalState<Record<string, boolean>>('fantasy-arab.alertsseen.v1', {});
     const [alertsSound, setAlertsSound] = useLocalState<boolean>('fantasy-arab.alertsound.v1', true);
+    // لوحة التحكم: ضغطة طويلة (٠٫٧ ثانية) على علامة التطبيق في شريط أي شاشة.
+    const [adminOpen, setAdminOpen] = useState(false);
+    const [adminVersion, setAdminVersion] = useState(0);
+    useEffect(() => {
+        let timer: number | undefined;
+        const clear = () => { if (timer) { window.clearTimeout(timer); timer = undefined; } };
+        const start = (e: Event) => {
+            const t = e.target as HTMLElement | null;
+            if (!t || typeof t.closest !== 'function') return;
+            // علامة التطبيق في شريط الشاشة، أو تاب «المزيد» كمدخل مضمون في أي شاشة.
+            if (!t.closest('.fz-screen-icons') && !t.closest('[data-tab="more"]')) return;
+            clear();
+            timer = window.setTimeout(() => { setAdminOpen(true); }, 700);
+        };
+        document.addEventListener('touchstart', start, { passive: true } as EventListenerOptions);
+        document.addEventListener('mousedown', start);
+        document.addEventListener('touchend', clear);
+        document.addEventListener('touchmove', clear);
+        document.addEventListener('touchcancel', clear);
+        document.addEventListener('mouseup', clear);
+        return () => {
+            clear();
+            document.removeEventListener('touchstart', start);
+            document.removeEventListener('mousedown', start);
+            document.removeEventListener('touchend', clear);
+            document.removeEventListener('touchmove', clear);
+            document.removeEventListener('touchcancel', clear);
+            document.removeEventListener('mouseup', clear);
+        };
+    }, []);
     const [alertsLog, setAlertsLog] = useLocalState<MatchAlert[]>('fantasy-arab.alertslog.v1', []);
     const [alertNow, setAlertNow] = useState<MatchAlert | null>(null);
     const [notifPerm, setNotifPerm] = useState<'granted' | 'denied' | 'default' | 'unsupported'>(() => notificationPermission());
@@ -1456,8 +1489,8 @@ export function App() {
             // الصفارة اتشالت خالص (طلب أمير): كل التنبيهات بنغمة خفيفة واحدة.
             playChime();
         }
-        // إشعار النظام (شريط إشعارات الأندرويد) — مرة واحدة لكل حدث.
-        void notifyMatchAlert(next);
+        // إشعار النظام (شريط إشعارات الأندرويد) — مرة واحدة لكل حدث، وبيحترم مفتاح التنبيهات في اللوحة.
+        if (alertsEnabled()) void notifyMatchAlert(next);
     }, [alertNow, alertQueue, alertsSound]);
 
     useEffect(() => {
@@ -2152,7 +2185,7 @@ export function App() {
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
             : null}
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
-            <Suspense fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>
+            <Suspense key={adminVersion} fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>
             {tab === 'team'
                 ? <>
                     <div className="fz-hero">
@@ -2381,6 +2414,9 @@ export function App() {
                 </div>
                 : null}
             <TabBar tab={tab} onChange={(t) => { setTab(t); setSheet(null); }} />
+            {adminOpen ? <Suspense fallback={null}>
+                <AdminGate onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
+            </Suspense> : null}
         </div>
         {alertNow
             ? <div className={`fz-alertcard is-${alertNow.kind}`} role="status" aria-live="polite"

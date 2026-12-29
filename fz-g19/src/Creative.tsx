@@ -4,8 +4,10 @@ import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
 import { verifyKit } from './kitverify';
-import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED, NOKEY_POLICY, NOKEY_NOTE } from './visioncheck';
+import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED, NOKEY_POLICY } from './visioncheck';
 import { personCheck } from './personcheck';
+// النصوص الثابتة بقت تتقرا من اللوحة: أي تعديل فيها بيظهر هنا على طول.
+import { tx } from './adminstore';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -440,7 +442,7 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                     return;
                 }
                 // الفحص المحلي مش بيعرف يقرا الكلام المتطبع جوه الصورة، فالصورة بتروح للمراجعة.
-                setDoubt((((v.debug as any)?.check === 'local') && NOKEY_POLICY === 'review') ? NOKEY_NOTE : '');
+                setDoubt((((v.debug as any)?.check === 'local') && NOKEY_POLICY === 'review') ? tx('nokey.note') : '');
                 setChecked(true);
             } else if (kind === 'ball') {
                 // نفس ضوابط الطقم على الكورة: شكل كروي، مفيش شخص، مفيش ألفاظ، مفيش شعارات.
@@ -484,7 +486,7 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                         if (input.current) input.current.value = '';
                         return;
                     }
-                    setDoubt(NOKEY_POLICY === 'review' ? NOKEY_NOTE : '');
+                    setDoubt(NOKEY_POLICY === 'review' ? tx('nokey.note') : '');
                 }
                 setChecked(true);
             }
@@ -518,14 +520,14 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
 
     return <div className="fz-cr-up">
         {!image ? <div className="fz-cr-tips">
-            <p className="fz-cr-tips-h">٦ نقط تخلّي التصميم يعدّي من أول مرة</p>
+            <p className="fz-cr-tips-h">{tx('tips.h')}</p>
             <ol className="fz-cr-tips-list">
-                <li>خلفية سادة (أبيض أو شفاف) — الاستاد والجمهور بيشوّشوا الفحص.</li>
-                <li>شعار النادي كامل وواضح على التيشيرت، ومش مقطوع ولا صغير أوي.</li>
-                <li>كورة = دايرة واضحة. طقم = تيشيرت + شورت على الأقل.</li>
-                <li>من غير وش أو جسم شخص حقيقي (المانيكان من غير وش مسموح).</li>
-                <li>من غير أي كلام أو أرقام على الصورة.</li>
-                <li>JPG أو PNG، وأقل من ١٠ ميجا.</li>
+                <li>{tx('tip.1')}</li>
+                <li>{tx('tip.2')}</li>
+                <li>{tx('tip.3')}</li>
+                <li>{tx('tip.4')}</li>
+                <li>{tx('tip.5')}</li>
+                <li>{tx('tip.6')}</li>
             </ol>
         </div> : null}
         <label className="fz-cr-drop">
@@ -587,7 +589,7 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                     </>}
                 {keyMsg ? <p className="fz-cr-key-note">{keyMsg}</p> : null}
                 <p className="fz-cr-key-note">المفتاح بيتخزن في المتصفح ده بس، ومابيتكتبش في الكود ولا في أي ملف بننشره.</p>
-                <p className="fz-cr-key-note">الصورة بتتبعت لجوجل (Gemini) للفحص، ومبتتحفظش عندنا.</p>
+                <p className="fz-cr-key-note">{tx('privacy.line')}</p>
             </div>
             : null}
 
@@ -668,8 +670,8 @@ export function CreativeScreen() {
     if (view.v === 'review') {
         return <div className="fz-screen fz-cr">
             {bar('محتاج مراجعة', { v: 'home' })}
-            <p className="fz-cr-note">أي صورة الفحص رجّع عليها شك بتقف هنا قبل الجاليري: «قبول» بينزّلها الجاليري، و«رفض» بيمسحها خالص.</p>
-            <p className="fz-cr-note">القائمة دي بتشوف الرفع اللي على الجهاز والمتصفح ده بس — مفيش سيرفر، فمش بتشوف رفع الفانز من أجهزتهم التانية.</p>
+            <p className="fz-cr-note">{tx('review.n1')}</p>
+            <p className="fz-cr-note">{tx('review.n2')}</p>
             {reviewItems.length
                 ? <div className="fz-rv-list">
                     {reviewItems.map((r) => <article key={r.id} className="fz-rv-card">
@@ -707,8 +709,8 @@ export function CreativeScreen() {
         {bar('ابداع')}
 
         <div className="fz-cr-hero">
-            <p className="fz-cr-hero-t">صمّم طقم ناديك أو كورة الدوري</p>
-            <p className="fz-cr-hero-s">الفحص بالذكاء الاصطناعي قبل النشر: تيشيرت وشورت، شعار النادي، مفيش شخص، ومفيش أي كلام على الصورة.</p>
+            <p className="fz-cr-hero-t">{tx('hero.t')}</p>
+            <p className="fz-cr-hero-s">{tx('hero.s')}</p>
         </div>
 
         <section className="fz-cr-step">
@@ -753,7 +755,7 @@ export function CreativeScreen() {
         </section>
 
         {savedMsg ? <p className="fz-cr-note fz-cr-savedmsg">{savedMsg}</p> : null}
-        <p className="fz-cr-note">التصميمات بتتحفظ على الجهاز ده لو المتصفح سامح بالتخزين — مفيش سيرفر، فالجاليري عندك انت بس. الإعجابات مفتوحة لحد نهاية الموسم.</p>
+        <p className="fz-cr-note">{tx('home.n')}</p>
         {viewer}
     </div>;
 }
