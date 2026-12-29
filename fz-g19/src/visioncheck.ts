@@ -6,7 +6,9 @@ const KEY_STORE = 'fantasy-arab.geminikey.v1';
 
 // أمير كتب 'gemini-3.8-flash'. لو الاسم ده مش موجود على المفتاح بنجرب اللي بعده
 // وبنسجّل اسم الموديل اللي رد فعلاً، عشان ما نفشلش في صمت.
-export const MODEL_CANDIDATES = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// السلسلة بالأقوى أولًا (٢٩ ديسمبر): اللي بيرد ٥٠٣ «ضغط» بينزل للي بعده أوتوماتيك،
+// واللي رد فعلًا بيتسجل في MODEL_USED ويظهر في الشاشة.
+export const MODEL_CANDIDATES = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 export let MODEL = MODEL_CANDIDATES[0];
 export let MODEL_USED = '';
 
