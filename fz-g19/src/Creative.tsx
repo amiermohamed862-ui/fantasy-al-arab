@@ -511,6 +511,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                     </>}
                 {keyMsg ? <p className="fz-cr-key-note">{keyMsg}</p> : null}
                 <p className="fz-cr-key-note">المفتاح بيتخزن في المتصفح ده بس، ومابيتكتبش في الكود ولا في أي ملف بننشره.</p>
+                <p className="fz-cr-key-note">الصورة بتتبعت لجوجل (Gemini) للفحص، ومبتتحفظش عندنا.</p>
             </div>
             : null}
 
