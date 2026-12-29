@@ -1,6 +1,12 @@
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: #08090b; }
 
+/* أندرويد كروم بيلوّن الشاشة كلها لمسة زرقا (tap highlight) على أي دوسة — ده مش ستايل مننا،
+   ده سلوك المتصفح الافتراضي. بينشال من كل التطبيق هنا مرة واحدة.
+   الحالة المختارة (شيب النادي، التاب الشغال، اللاعب المضاف...) لسه زي ما هي،
+   وفوكس الكيبورد (:focus-visible) سايب زي ما هو. */
+html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent; }
+
 .fz-app {
     --fz-bg: #08090b;
     --fz-surface: rgba(255, 255, 255, 0.045);
