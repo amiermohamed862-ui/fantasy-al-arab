@@ -6,7 +6,7 @@ const KEY_STORE = 'fantasy-arab.geminikey.v1';
 
 // أمير كتب 'gemini-3.8-flash'. لو الاسم ده مش موجود على المفتاح بنجرب اللي بعده
 // وبنسجّل اسم الموديل اللي رد فعلاً، عشان ما نفشلش في صمت.
-export const MODEL_CANDIDATES = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+export const MODEL_CANDIDATES = ['gemini-3.8-flash', 'gemini-3.6-flash'];
 export let MODEL = MODEL_CANDIDATES[0];
 export let MODEL_USED = '';
 
@@ -119,8 +119,9 @@ export async function checkKit(file: Blob, clubName: string, logoUrl: string, ap
             const r = await callModel(model, body, apiKey);
             if (r.res.ok) { used = model; data = r.data; break; }
             lastErr = r.res.status + ' ' + (r.data?.error?.message || '');
-            // ٤٠٤ = الموديل مش موجود على المفتاح ده: بنجرب اللي بعده. غير كده بنوقف.
-            if (r.res.status !== 404) break;
+            // ٤٠٤ = الموديل مش موجود، و٤٢٩/٥٠٣ = ضغط مؤقت على الموديل: بنجرب اللي بعده.
+            // أي سبب تاني (مفتاح غلط، صلاحية) بنوقف ونعرض السبب الحقيقي.
+            if ([404, 429, 500, 503].indexOf(r.res.status) < 0) break;
         }
         if (!used) throw new Error(lastErr || 'model');
         MODEL = used;
