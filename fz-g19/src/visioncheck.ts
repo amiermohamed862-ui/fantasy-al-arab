@@ -114,18 +114,33 @@ export async function checkKit(file: Blob, clubName: string, logoUrl: string, ap
 
         const body = buildBody(promptFor(clubName), await toInlineData(await logoRes.blob(), 512), await toInlineData(file, 768));
 
+        // بنجرب السلسلة بالأقوى أولًا، وكل موديل بيبدأ بعد اللي قبله بـ٣.٥ ثانية —
+        // فأول واحد يرد فعلاً هو اللي بيحكم، والباقي بيتساب. لو كله رد ٥٠٣/٤٢٩ بنعرض آخر سبب.
+        const attempts = MODEL_CANDIDATES.map((model, i) => new Promise<{ model: string; data: any }>((resolve, reject) => {
+            window.setTimeout(async () => {
+                try {
+                    const r = await callModel(model, body, apiKey);
+                    if (r.res.ok) resolve({ model, data: r.data });
+                    else reject({ status: r.res.status, msg: r.res.status + ' ' + (r.data?.error?.message || '') });
+                } catch (e) {
+                    reject({ status: 0, msg: (e as Error).message });
+                }
+            }, i * 3500);
+        }));
+
         let used = '';
         let data: any = null;
-        let lastErr = '';
-        for (const model of MODEL_CANDIDATES) {
-            const r = await callModel(model, body, apiKey);
-            if (r.res.ok) { used = model; data = r.data; break; }
-            lastErr = r.res.status + ' ' + (r.data?.error?.message || '');
-            // ٤٠٤ = الموديل مش موجود، و٤٢٩/٥٠٣ = ضغط مؤقت على الموديل: بنجرب اللي بعده.
-            // أي سبب تاني (مفتاح غلط، صلاحية) بنوقف ونعرض السبب الحقيقي.
-            if ([404, 429, 500, 503].indexOf(r.res.status) < 0) break;
+        const errs: { status: number; msg: string }[] = [];
+        try {
+            const first = await Promise.any(attempts);
+            used = first.model;
+            data = first.data;
+        } catch (agg) {
+            const list = ((agg as any).errors || []) as { status: number; msg: string }[];
+            list.forEach((e) => errs.push(e));
+            const real = list.filter((e) => e.status !== 404 && e.status !== 429 && e.status !== 503);
+            throw new Error((real[0] || list[list.length - 1] || { msg: 'model' }).msg);
         }
-        if (!used) throw new Error(lastErr || 'model');
         MODEL = used;
         MODEL_USED = used;
 
