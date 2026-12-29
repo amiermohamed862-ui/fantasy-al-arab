@@ -3635,3 +3635,9 @@ img {
   background: #0e1012; color: #b9bec4; font-size: 11px; font-weight: 800; font-family: inherit; }
 .fz-adm-sw.is-on { background: rgba(212,255,63,.18); border-color: rgba(212,255,63,.55); color: var(--fz-lime, #d4ff3f); }
 .fz-adm-foot { margin: 14px 0 0; font-size: 10px; line-height: 1.75; color: #7d838a; }
+
+/* مدخلين الرفع في خطوة ٢: الطقم والكورة ظاهرين مع بعض من غير أي دوسة */
+.fz-cr-upblock { margin-top: 12px; padding: 10px 10px 12px; border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); }
+.fz-cr-upblock-h { margin: 0 0 2px; font-size: 13px; font-weight: 800; color: #fff; }
+.fz-cr-upblock-s { margin: 0 0 8px; font-size: 10.5px; line-height: 1.7; color: #8b9198; }

@@ -519,17 +519,6 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
     };
 
     return <div className="fz-cr-up">
-        {!image ? <div className="fz-cr-tips">
-            <p className="fz-cr-tips-h">{tx('tips.h')}</p>
-            <ol className="fz-cr-tips-list">
-                <li>{tx('tip.1')}</li>
-                <li>{tx('tip.2')}</li>
-                <li>{tx('tip.3')}</li>
-                <li>{tx('tip.4')}</li>
-                <li>{tx('tip.5')}</li>
-                <li>{tx('tip.6')}</li>
-            </ol>
-        </div> : null}
         <label className="fz-cr-drop">
             {image
                 ? <span className={kind === 'kit' ? 'fz-cr-prev' : 'fz-cr-prev fz-cr-prev-ball'}>
@@ -619,7 +608,6 @@ export function CreativeScreen() {
     const [mem, setMem] = useState<Store | null>(null);
     const [view, setView] = useState<View>({ v: 'home' });
     const [club, setClub] = useState('');
-    const [kind, setKind] = useState<'kit' | 'ball'>('kit');
     const [openId, setOpenId] = useState<string | null>(null);
     const items = (mem || stored).items || [];
     const update = (fn: (list: Design[]) => Design[]) => { const next = { items: fn(items) }; setMem(next); setStored(next); };
@@ -727,13 +715,26 @@ export function CreativeScreen() {
 
         <section className="fz-cr-step">
             <h2 className="fz-cr-step-h"><span className="fz-cr-step-n">٢</span> ارفع التصميم</h2>
-            <div className="fz-cr-kind" role="tablist">
-                <button type="button" role="tab" aria-selected={kind === 'kit'} className="fz-cr-kindbtn"
-                    onClick={() => setKind('kit')}>طقم النادي</button>
-                <button type="button" role="tab" aria-selected={kind === 'ball'} className="fz-cr-kindbtn"
-                    onClick={() => setKind('ball')}>كورة الدوري</button>
+            <div className="fz-cr-tips">
+                <p className="fz-cr-tips-h">{tx('tips.h')}</p>
+                <ol className="fz-cr-tips-list">
+                    <li>{tx('tip.1')}</li>
+                    <li>{tx('tip.2')}</li>
+                    <li>{tx('tip.3')}</li>
+                    <li>{tx('tip.4')}</li>
+                    <li>{tx('tip.5')}</li>
+                    <li>{tx('tip.6')}</li>
+                </ol>
             </div>
-            <UploadCard key={kind} kind={kind} club={kind === 'kit' ? (club || undefined) : undefined} onPublish={add} onReview={addReview} />
+            <div className="fz-cr-upblock">
+                <p className="fz-cr-upblock-h">ارفع طقم النادي</p>
+                <UploadCard key="kit" kind="kit" club={club || undefined} onPublish={add} onReview={addReview} />
+            </div>
+            <div className="fz-cr-upblock">
+                <p className="fz-cr-upblock-h">ارفع كورة الدوري</p>
+                <p className="fz-cr-upblock-s">مش محتاجة تختار نادي — ارفع صورة الكورة على طول.</p>
+                <UploadCard key="ball" kind="ball" onPublish={add} onReview={addReview} />
+            </div>
         </section>
 
         <section className="fz-cr-step">
