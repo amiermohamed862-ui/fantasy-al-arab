@@ -9,6 +9,8 @@ import { CLUB_CREST } from './crests';
 export type KitVerdict = {
     ok: boolean;
     message?: string;
+    /** شك من الموديل: مش مخالفة، بس مش سليم أكيد — بتروح «محتاج مراجعة». */
+    doubt?: string;
     debug?: unknown;
 };
 
@@ -26,6 +28,9 @@ export async function verifyKit(
         return { ok: false, message: vision.message, debug: { check: 'vision', vision } };
     }
     // موديل الرؤية وافق: خلصنا، من غير ما نشغّل الفحص المحلي.
+    if (vision.state === 'unsure') {
+        return { ok: false, doubt: vision.reason || vision.message, message: vision.message, debug: { check: 'vision', vision } };
+    }
     if (vision.state === 'pass') return { ok: true, debug: { check: 'vision', vision } };
 
     // مفيش مفتاح على الجهاز: الفحص المحلي هو اللي بيشتغل، وبنقول للمستخدم إن الفحص

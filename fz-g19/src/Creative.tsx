@@ -4,7 +4,7 @@ import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
 import { verifyKit } from './kitverify';
-import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED } from './visioncheck';
+import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED, NOKEY_POLICY, NOKEY_NOTE } from './visioncheck';
 import { personCheck } from './personcheck';
 
 // Club names as the coaches screen writes them, so both screens read the same.
@@ -427,15 +427,20 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                 setWhich(((v.debug as any)?.check as 'vision' | 'local') || 'local');
                 setNeedsKey(Boolean((v.debug as any)?.needsKey));
                 setModelUsed(String(((v.debug as any)?.vision?.model) || ''));
+                if (!v.ok && v.doubt) {
+                    // شك من الموديل: مش مخالفة — بتقف في «محتاج مراجعة».
+                    setDoubt(v.doubt);
+                    setChecked(true);
+                    setImage(url);
+                    return;
+                }
                 if (!v.ok) {
                     setErr(v.message || 'الصورة مش مقبولة.');
                     if (input.current) input.current.value = '';
                     return;
                 }
                 // الفحص المحلي مش بيعرف يقرا الكلام المتطبع جوه الصورة، فالصورة بتروح للمراجعة.
-                setDoubt(((v.debug as any)?.check === 'local')
-                    ? 'الطقم اتفحص بالفحص المحلي بس (مفيش مفتاح Gemini على الجهاز)، فمش متأكدين من الألفاظ أو الرسومات اللي جوه الصورة.'
-                    : '');
+                setDoubt((((v.debug as any)?.check === 'local') && NOKEY_POLICY === 'review') ? NOKEY_NOTE : '');
                 setChecked(true);
             } else if (kind === 'ball') {
                 // نفس ضوابط الطقم على الكورة: شكل كروي، مفيش شخص، مفيش ألفاظ، مفيش شعارات.
@@ -463,6 +468,12 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                     if (input.current) input.current.value = '';
                     return;
                 }
+                if (v.state === 'unsure') {
+                    setDoubt(v.reason || v.message || 'الفحص فيه شك في الصورة دي.');
+                    setChecked(true);
+                    setImage(url);
+                    return;
+                }
                 if (v.state === 'pass') {
                     setDoubt('');
                 } else {
@@ -473,7 +484,7 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                         if (input.current) input.current.value = '';
                         return;
                     }
-                    setDoubt('الكورة اتفحصت بالفحص المحلي بس (مفيش مفتاح Gemini على الجهاز)، فمش متأكدين من الأشخاص والألفاظ والشعارات اللي جوه الصورة.');
+                    setDoubt(NOKEY_POLICY === 'review' ? NOKEY_NOTE : '');
                 }
                 setChecked(true);
             }
@@ -546,12 +557,12 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                     : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
             : null}
         {kind === 'kit' && image && checked
-            ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص.`}</p>
+            ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص ولا كلام.`}</p>
             : null}
         {kind === 'ball' && image && checked
             ? <p className={doubt ? 'fz-cr-warn' : 'fz-cr-pass'}>{doubt
                 ? 'الشكل كروي ✓ — بس الصورة محتاجة مراجعة قبل ما تدخل الجاليري.'
-                : 'الكورة عدّت الفحص ✓ — كروية، ومفيش شخص ولا ألفاظ ولا شعارات.'}</p>
+                : 'الكورة عدّت الفحص ✓ — كروية، ومفيش شخص ولا كلام ولا شعارات.'}</p>
             : null}
 
         {kind === 'kit'
@@ -662,7 +673,7 @@ export function CreativeScreen() {
             {reviewItems.length
                 ? <div className="fz-rv-list">
                     {reviewItems.map((r) => <article key={r.id} className="fz-rv-card">
-                        <img loading="lazy" decoding="async" className="fz-rv-img" src={r.image} alt="" />
+                        <img decoding="async" className="fz-rv-img" src={r.image} alt="" />
                         <div className="fz-rv-body">
                             <div className="fz-rv-kind">{r.kind === 'kit' ? `طقم · ${labelOf(r.club)}` : 'كورة الدوري المصري'}</div>
                             <p className="fz-rv-reason">{r.reason}</p>
@@ -697,7 +708,7 @@ export function CreativeScreen() {
 
         <div className="fz-cr-hero">
             <p className="fz-cr-hero-t">صمّم طقم ناديك أو كورة الدوري</p>
-            <p className="fz-cr-hero-s">الفحص بالذكاء الاصطناعي قبل النشر: تيشيرت وشورت، شعار النادي، مفيش شخص، ومفيش كلام خارج.</p>
+            <p className="fz-cr-hero-s">الفحص بالذكاء الاصطناعي قبل النشر: تيشيرت وشورت، شعار النادي، مفيش شخص، ومفيش أي كلام على الصورة.</p>
         </div>
 
         <section className="fz-cr-step">
