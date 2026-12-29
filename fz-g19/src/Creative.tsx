@@ -5,7 +5,7 @@ import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
 import { moderateText } from './kitcheck';
 import { verifyKit } from './kitverify';
-import { clearVisionKey, getVisionKey, setVisionKey } from './visioncheck';
+import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, MODEL_USED } from './visioncheck';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -382,6 +382,8 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     const [keyMsg, setKeyMsg] = useState('');
     // أنهي فحص اللي اشتغل على آخر صورة: موديل الرؤية ولا الفحص المحلي.
     const [which, setWhich] = useState<'' | 'vision' | 'local'>('');
+    // لما مفيش مفتاح: الفحص المحلي بيشتغل، وبنقول إن الفحص الكامل محتاج مفتاح.
+    const [needsKey, setNeedsKey] = useState(false);
     const input = useRef<HTMLInputElement | null>(null);
     const team = club || '';
     // Picking the club answers the "choose a club first" message, so drop it.
@@ -389,12 +391,14 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
 
     // خطاف تشخيص: نفس دالة الفحص بالظبط، عشان نقدر نختبرها على اللايف من غير رفع.
     useEffect(() => { (window as any).__fzVerifyKit = verifyKit; }, []);
+    // خطاف تاني: نفس فحص أمير بالظبط على أي ملف، بيرجع الرسالة والموديل والوقت.
+    useEffect(() => { (window as any).__fzCheckKit = visionCheckFile; (window as any).__fzModel = () => MODEL_USED; }, []);
 
     // Checks never stop a photo the user picked on purpose: a weak crest match
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setHeld('');
-        setChecked(false); setWhich('');
+        setChecked(false); setWhich(''); setNeedsKey(false);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
@@ -408,6 +412,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                 setChecking(false);
                 (window as any).__fzKit = v.debug;
                 setWhich(((v.debug as any)?.check as 'vision' | 'local') || 'local');
+                setNeedsKey(Boolean((v.debug as any)?.needsKey));
                 if (!v.ok) {
                     setErr(v.message || 'الصورة مش مقبولة.');
                     if (input.current) input.current.value = '';
@@ -471,7 +476,11 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
             ? <p className="fz-cr-check">{`بنفحص الصورة… بنطابق شعار ${labelOf(team)} ونتأكد إن فيها تيشيرت وشورت ومفيش شخص.`}</p>
             : null}
         {kind === 'kit' && !checking && which
-            ? <p className="fz-cr-key-note">{which === 'vision' ? 'الفحص اللي اشتغل: موديل رؤية (Gemini).' : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
+            ? <p className="fz-cr-key-note">{which === 'vision'
+                ? 'الفحص اللي اشتغل: موديل رؤية (Gemini).'
+                : needsKey
+                    ? 'الفحص اللي اشتغل: الفحص المحلي — الفحص الكامل (موديل رؤية) محتاج مفتاح Gemini تحت.'
+                    : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
             : null}
         {kind === 'kit' && image && checked
             ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص.`}</p>
