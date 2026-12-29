@@ -97,7 +97,7 @@ async function callModel(model: string, body: unknown, apiKey: string) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify(body),
-            signal: AbortSignal.timeout(45000),
+            signal: AbortSignal.timeout(20000),
         },
     );
     const data = await res.json().catch(() => ({} as any));
@@ -110,7 +110,7 @@ export async function checkKit(file: Blob, clubName: string, logoUrl: string, ap
         const logoRes = await fetch(logoUrl);
         if (!logoRes.ok) throw new Error('logo ' + logoRes.status);
 
-        const body = buildBody(promptFor(clubName), await toInlineData(await logoRes.blob(), 512), await toInlineData(file));
+        const body = buildBody(promptFor(clubName), await toInlineData(await logoRes.blob(), 512), await toInlineData(file, 768));
 
         let used = '';
         let data: any = null;
