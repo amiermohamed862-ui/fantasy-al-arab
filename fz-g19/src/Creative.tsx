@@ -634,6 +634,8 @@ export function CreativeScreen() {
     const kits = top.filter((d) => d.kind === 'kit');
     const balls = top.filter((d) => d.kind === 'ball');
     const mine = club ? kits.filter((d) => d.club === club) : [];
+    const counts: Record<string, number> = {};
+    kits.forEach((d) => { counts[d.club] = (counts[d.club] || 0) + 1; });
 
     const openD = openId ? items.find((d) => d.id === openId) : undefined;
     const viewer = openD ? <DesignViewer d={openD} onLike={() => like(openD.id)} onClose={() => setOpenId(null)} /> : null;
@@ -697,14 +699,33 @@ export function CreativeScreen() {
     return <div className="fz-screen fz-cr">
         {bar('ابداع')}
 
-        <div className="fz-cr-hero">
-            <p className="fz-cr-hero-t">{tx('hero.t')}</p>
-            <p className="fz-cr-hero-s">{tx('hero.s')}</p>
+        <p className="fz-cr-note">{tx('home.n')}</p>
+        {savedMsg ? <p className="fz-cr-note fz-cr-savedmsg">{savedMsg}</p> : null}
+        <div className="fz-cr-season">
+            <b>موسم 2026/2027</b>
+            <span>الإعجابات مفتوحة لحد نهاية الموسم، والتصميم الأكثر إعجاباً هو اللي يتتوّج.</span>
         </div>
 
-        <section className="fz-cr-step">
-            <h2 className="fz-cr-step-h"><span className="fz-cr-step-n">١</span> اختار النادي</h2>
-            <p className="fz-cr-sub">الفحص بيقارن الشعار بشعار النادي اللي تختاره.</p>
+        <div className="fz-cr-tips">
+            <p className="fz-cr-tips-h">{tx('tips.h')}</p>
+            <ol className="fz-cr-tips-list">
+                <li>{tx('tip.1')}</li>
+                <li>{tx('tip.2')}</li>
+                <li>{tx('tip.3')}</li>
+                <li>{tx('tip.4')}</li>
+                <li>{tx('tip.5')}</li>
+                <li>{tx('tip.6')}</li>
+            </ol>
+        </div>
+
+        <button type="button" className="fz-cr-sec fz-cr-reviewbtn" onClick={() => setView({ v: 'review' })}>
+            {`محتاج مراجعة (${reviewItems.length})`}
+        </button>
+        <p className="fz-cr-note">قائمة «محتاج مراجعة» بتشوف الرفع اللي على الجهاز ده بس — مفيش سيرفر، فمش بتشوف رفع الفانز من أجهزتهم التانية.</p>
+
+        <section className="fz-cr-sec">
+            <h2 className="fz-cr-sec-h">يونيفورم النادي</h2>
+            <p className="fz-cr-sub">اختار النادي الأول، وبعدين ارفع صورة الطقم كامل (تيشيرت وشورت وشراب) من الموبايل.</p>
             <div className="fz-cr-clubchips">
                 {CLUBS.map((c) => <button type="button" key={c.id} className="fz-cr-chip" aria-pressed={club === c.id}
                     onClick={() => setClub(c.id)}>
@@ -712,53 +733,34 @@ export function CreativeScreen() {
                     {labelOf(c.id)}
                 </button>)}
             </div>
-        </section>
-
-        <section className="fz-cr-step">
-            <h2 className="fz-cr-step-h"><span className="fz-cr-step-n">٢</span> ارفع التصميم</h2>
-            <div className="fz-cr-tips">
-                <p className="fz-cr-tips-h">{tx('tips.h')}</p>
-                <ol className="fz-cr-tips-list">
-                    <li>{tx('tip.1')}</li>
-                    <li>{tx('tip.2')}</li>
-                    <li>{tx('tip.3')}</li>
-                    <li>{tx('tip.4')}</li>
-                    <li>{tx('tip.5')}</li>
-                    <li>{tx('tip.6')}</li>
-                </ol>
-            </div>
-            <div className="fz-cr-upblock">
-                <p className="fz-cr-upblock-h">ارفع طقم النادي</p>
-                <UploadCard key="kit" kind="kit" club={club || undefined} onPublish={add} onReview={addReview} />
-            </div>
-            <div className="fz-cr-upblock">
-                <p className="fz-cr-upblock-h">ارفع كورة الدوري</p>
-                <p className="fz-cr-upblock-s">مش محتاجة تختار نادي — ارفع صورة الكورة على طول.</p>
-                <UploadCard key="ball" kind="ball" onPublish={add} onReview={addReview} />
-            </div>
+            <UploadCard key="kit" kind="kit" club={club || undefined} onPublish={add} onReview={addReview} />
             <KeyPanel />
         </section>
 
-        <section className="fz-cr-step">
-            <h2 className="fz-cr-step-h"><span className="fz-cr-step-n">٣</span> الجاليري</h2>
-            {club
-                ? <>
-                    <p className="fz-cr-sub">{`تصميمات ${labelOf(club)} — دوس على أي صورة تشوفها كاملة، واللايك من هنا.`}</p>
-                    {mine.length
-                        ? <div className="fz-cr-grid">
-                            {mine.map((d) => <DesignCard key={d.id} d={d} onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
-                        </div>
-                        : <p className="fz-empty-note">مفيش تصميمات للنادي ده لسه. ارفع أول واحد.</p>}
-                    <button type="button" className="fz-cr-sec" onClick={() => setView({ v: 'club', club })}>افتح جاليري {labelOf(club)} كامل</button>
-                </>
-                : <p className="fz-empty-note">اختار النادي الأول عشان تشوف جاليريه وتنشر فيه.</p>}
-            <button type="button" className="fz-cr-sec" onClick={() => setView({ v: 'balls' })}>{`كورة الدوري المصري (${balls.length})`}</button>
-            <button type="button" className="fz-cr-sec" onClick={() => setView({ v: 'review' })}>{`محتاج مراجعة (${reviewItems.length})`}</button>
-            <p className="fz-cr-note">قائمة «محتاج مراجعة» بتشوف الرفع اللي على الجهاز ده بس — مفيش سيرفر، فمش بتشوف رفع الفانز من أجهزتهم التانية.</p>
+        <section className="fz-cr-sec">
+            <h2 className="fz-cr-sec-h">كورة الدوري المصري</h2>
+            <p className="fz-cr-sub">ارفع صورة الكورة، والصورة بتظهر زي ما هي بالكامل — مش محتاجة تختار نادي.</p>
+            <UploadCard key="ball" kind="ball" onPublish={add} onReview={addReview} />
+            <p className="fz-cr-note">تصاميم الكورة بتتحفظ جوه «ابداع الفانز لشكل كورة الدوري المصري» تحت، ومش بتظهر في أي مكان تاني.</p>
         </section>
 
-        {savedMsg ? <p className="fz-cr-note fz-cr-savedmsg">{savedMsg}</p> : null}
-        <p className="fz-cr-note">{tx('home.n')}</p>
+        <BallBanner count={balls.length} onOpen={() => setView({ v: 'balls' })} />
+
+        <h2 className="fz-cr-h">ابداع الفانز لملابس الأندية</h2>
+        <div className="fz-cr-clubs">
+            {CLUBS.map((c) => <button type="button" key={c.id} className="fz-cr-club" onClick={() => setView({ v: 'club', club: c.id })}>
+                <span className="fz-cr-club-crest">{CLUB_CREST[c.id] ? <img loading="lazy" decoding="async" src={CLUB_CREST[c.id]} alt="" /> : <i style={{ background: CLUB_COLOR[c.id] || '#585254' }} />}</span>
+                <span className="fz-cr-club-name">{labelOf(c.id)}</span>
+                <span className="fz-cr-club-count">{counts[c.id] ? `${counts[c.id]} تصميم` : 'فاضي'}</span>
+            </button>)}
+        </div>
+
+        <h2 className="fz-cr-h">الأكثر إعجاباً</h2>
+        {kits.length
+            ? <div className="fz-cr-grid">
+                {kits.slice(0, 6).map((d) => <DesignCard key={d.id} d={d} showClub onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => setOpenId(d.id)} />)}
+            </div>
+            : <p className="fz-empty-note">لما تنشر تصميمات هتظهر هنا مترتبة بالإعجابات.</p>}
         {viewer}
     </div>;
 }
