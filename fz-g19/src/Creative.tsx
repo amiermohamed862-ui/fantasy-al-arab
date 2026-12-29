@@ -50,19 +50,23 @@ function BallPhoto({ src }: { src: string }) {
     return <PhotoFrame src={src} label="كورة الدوري المصري" />;
 }
 
+// الصورة بتتقص مربعة من النص أوتوماتيك قبل أي حاجة — من غير ما نطلب من الفان حاجة.
 function shrinkImage(file: File, max: number): Promise<string> {
     return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
             if (Math.min(img.width, img.height) < 240) { URL.revokeObjectURL(url); reject(new Error('small')); return; }
-            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+            const k = Math.min(1, max / side);
+            const out = Math.max(1, Math.round(side * k));
             const c = document.createElement('canvas');
-            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.width = out; c.height = out;
             const ctx = c.getContext('2d');
             if (!ctx) { URL.revokeObjectURL(url); reject(new Error('canvas')); return; }
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(img, 0, 0, c.width, c.height);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out, out);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
             URL.revokeObjectURL(url);
             resolve(c.toDataURL('image/jpeg', 0.78));
         };
@@ -460,9 +464,8 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
 
     return <div className="fz-cr-up">
         {!image ? <div className="fz-cr-tips">
-            <p className="fz-cr-tips-h">٧ نقط تخلّي التصميم يعدّي من أول مرة</p>
+            <p className="fz-cr-tips-h">٦ نقط تخلّي التصميم يعدّي من أول مرة</p>
             <ol className="fz-cr-tips-list">
-                <li>صورة مربعة بدقة ١٠٢٤ أو أكبر، والتصميم في النص مش على الأطراف.</li>
                 <li>خلفية سادة (أبيض أو شفاف) — الاستاد والجمهور بيشوّشوا الفحص.</li>
                 <li>شعار النادي كامل وواضح على التيشيرت، ومش مقطوع ولا صغير أوي.</li>
                 <li>كورة = دايرة واضحة. طقم = تيشيرت + شورت على الأقل.</li>
