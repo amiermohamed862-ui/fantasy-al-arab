@@ -3,9 +3,9 @@ import { useLocalState } from '@instinct/files';
 import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
-import { moderateText } from './kitcheck';
 import { verifyKit } from './kitverify';
-import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, MODEL_USED } from './visioncheck';
+import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED } from './visioncheck';
+import { personCheck } from './personcheck';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -20,6 +20,11 @@ const labelOf = (id: string) => CLUB_LABEL[id] || CLUBS.find((c) => c.id === id)
 type Design = { id: string; kind: 'kit' | 'ball'; club: string; title: string; at: number; likes: number; liked: boolean; image: string };
 type Store = { items: Design[] };
 const EMPTY: Store = { items: [] };
+
+// تصميم الفحص رجّع عليه شك: بيقف هنا لحد ما صاحب الجهاز يراجعه بنفسه.
+type Review = { id: string; kind: 'kit' | 'ball'; club: string; image: string; reason: string; at: number };
+type ReviewStore = { items: Review[] };
+const EMPTY_REVIEWS: ReviewStore = { items: [] };
 
 // A full kit: shirt, shorts and both socks, so the upload reads as a whole
 // uniform rather than a shirt alone.
@@ -310,7 +315,7 @@ function ballShape(img: HTMLImageElement): BallCheck {
     return { ok, aspect, fill, area, circ, noise, design, circle: cg.support, radius: cg.radius, ring: cg.ring, flat: cg.flat };
 }
 
-type View = { v: 'home' } | { v: 'club'; club: string } | { v: 'balls' };
+type View = { v: 'home' } | { v: 'club'; club: string } | { v: 'balls' } | { v: 'review' };
 
 // The way into the league-ball gallery: one bold button sitting right above
 // the club crests on the Ibda3 screen.
@@ -370,13 +375,15 @@ function DesignCard({ d, onLike, onDelete, showClub, onOpen }: { d: Design; onLi
 
 // One upload box. The photo is only accepted once the club is picked, and it
 // is always shown inside the kit or the ball, never as a loose photo.
-function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: string; onPublish: (d: Design) => void }) {
+function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball'; club?: string; onPublish: (d: Design) => void; onReview: (r: Review) => void }) {
     const [image, setImage] = useState('');
     const [err, setErr] = useState('');
     const [warn, setWarn] = useState('');
     const [held, setHeld] = useState('');
-    const [title, setTitle] = useState('');
     const [done, setDone] = useState(false);
+    // سبب الشك لو الفحص ما قدرش يتأكد من كل حاجة — الصورة وقتها بتروح «محتاج مراجعة».
+    const [doubt, setDoubt] = useState('');
+    const [sent, setSent] = useState<'' | 'gallery' | 'review'>('');
     // فحص الطقم: نتيجة واحدة بس — عدّى ولا مرفوض وليه.
     const [checked, setChecked] = useState(false);
     const [checking, setChecking] = useState(false);
@@ -403,7 +410,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // Checks never stop a photo the user picked on purpose: a weak crest match
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
-        setErr(''); setWarn(''); setDone(false); setHeld('');
+        setErr(''); setWarn(''); setDone(false); setHeld(''); setSent(''); setDoubt('');
         setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed('');
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
@@ -425,8 +432,13 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                     if (input.current) input.current.value = '';
                     return;
                 }
+                // الفحص المحلي مش بيعرف يقرا الكلام المتطبع جوه الصورة، فالصورة بتروح للمراجعة.
+                setDoubt(((v.debug as any)?.check === 'local')
+                    ? 'الطقم اتفحص بالفحص المحلي بس (مفيش مفتاح Gemini على الجهاز)، فمش متأكدين من الألفاظ أو الرسومات اللي جوه الصورة.'
+                    : '');
                 setChecked(true);
             } else if (kind === 'ball') {
+                // نفس ضوابط الطقم على الكورة: شكل كروي، مفيش شخص، مفيش ألفاظ، مفيش شعارات.
                 const b = ballShape(img);
                 (window as any).__fzDebug = b;
                 if (!b.ok) {
@@ -435,8 +447,35 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                         setErr('الصورة دي شكلها سكرين شوت مش صورة كورة. لو فيها كورة فعلاً اضغط "ارفعها زي ما هي".');
                         return;
                     }
-                    setWarn('مش متأكدين إن دي كورة، وقبلناها برضه. لو الصورة مش كورة غيّرها.');
+                    setErr('الشكل مش كروي — لازم الكورة تبان دايرة واضحة في الصورة. جرّب صورة تانية.');
+                    if (input.current) input.current.value = '';
+                    return;
                 }
+                setChecking(true);
+                const v = await visionCheckBallImage(img);
+                setChecking(false);
+                (window as any).__fzBall = v;
+                setWhich(v.state === 'pass' ? 'vision' : 'local');
+                setNeedsKey(v.state === 'nokey');
+                setModelUsed(String(v.model || ''));
+                if (v.state === 'reject' || v.state === 'error') {
+                    setErr(v.message || 'الصورة مش مقبولة.');
+                    if (input.current) input.current.value = '';
+                    return;
+                }
+                if (v.state === 'pass') {
+                    setDoubt('');
+                } else {
+                    // من غير مفتاح مفيش فحص بيفهم الصورة، فبنفحص الأشخاص محليًا والباقي بيتحول للمراجعة.
+                    const who = await personCheck(img);
+                    if (who === 'person') {
+                        setErr('ممنوع يكون في أشخاص في الصورة. ارفع تصميم الكورة بس.');
+                        if (input.current) input.current.value = '';
+                        return;
+                    }
+                    setDoubt('الكورة اتفحصت بالفحص المحلي بس (مفيش مفتاح Gemini على الجهاز)، فمش متأكدين من الأشخاص والألفاظ والشعارات اللي جوه الصورة.');
+                }
+                setChecked(true);
             }
             setImage(url);
         } catch (e) {
@@ -448,17 +487,21 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
 
     const publish = () => {
         const isKit = kind === 'kit';
-        const bad = moderateText(title);
-        if (bad) { setErr('الاسم فيه كلمة مش مسموحة. غيّر الاسم وجرّب تاني.'); return; }
+        if (!image) return;
         if (isKit && !ready) {
             setErr('الصورة لسه ما عدّتش الفحص. ارفع صورة تيشيرت وشورت وفيها شعار النادي اللي اخترته.');
             return;
         }
-        const name = title.trim() || (isKit ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري');
-        onPublish({
-            id: `d${Date.now()}${Math.floor(Math.random() * 1000)}`, kind,
-            club: isKit ? (team || '') : 'league', title: name, at: Date.now(), likes: 0, liked: false, image,
-        });
+        const name = isKit ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري';
+        const base = { kind, club: isKit ? (team || '') : 'league', title: name, at: Date.now(), image };
+        if (doubt) {
+            // فيها شك: مش بتدخل الجاليري على طول، بتروح لقائمة «محتاج مراجعة».
+            onReview({ ...base, id: `r${Date.now()}${Math.floor(Math.random() * 1000)}`, reason: doubt });
+            setSent('review');
+        } else {
+            onPublish({ ...base, id: `d${Date.now()}${Math.floor(Math.random() * 1000)}`, likes: 0, liked: false });
+            setSent('gallery');
+        }
         setDone(true);
     };
 
@@ -488,12 +531,14 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
         {kind === 'kit' && err && !image
             ? <button type="button" className="fz-cr-sec" onClick={() => { setErr(''); if (input.current) { input.current.value = ''; input.current.click(); } }}>غيّر الصورة</button>
             : null}
-        {held ? <button type="button" className="fz-cr-anyway" onClick={() => { setImage(held); setHeld(''); setErr(''); setWarn(''); }}>ارفعها زي ما هي</button> : null}
+        {held ? <button type="button" className="fz-cr-anyway" onClick={() => { setImage(held); setHeld(''); setErr(''); setWarn(''); setChecked(true); setDoubt('الشكل مش متأكدين إنه كورة — الفان رفعها بنفسه، فهي محتاجة مراجعة قبل الجاليري.'); }}>ارفعها زي ما هي</button> : null}
         {warn ? <p className="fz-cr-warn">{warn}</p> : null}
-        {kind === 'kit' && checking
-            ? <p className="fz-cr-check">{`بنفحص الصورة… بنطابق شعار ${labelOf(team)} ونتأكد إن فيها تيشيرت وشورت ومفيش شخص.`}</p>
+        {checking
+            ? <p className="fz-cr-check">{kind === 'kit'
+                ? `بنفحص الصورة… بنطابق شعار ${labelOf(team)} ونتأكد إن فيها تيشيرت وشورت ومفيش شخص.`
+                : 'بنفحص الصورة… بنتأكد إن الشكل كروي، ومفيش شخص ولا ألفاظ ولا شعارات.'}</p>
             : null}
-        {kind === 'kit' && !checking && which
+        {!checking && which
             ? <p className="fz-cr-key-note">{which === 'vision'
                 ? `الفحص اللي اشتغل: موديل رؤية (Gemini${modelUsed ? ` · ${modelUsed}` : ''}).`
                 : needsKey
@@ -502,6 +547,11 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
             : null}
         {kind === 'kit' && image && checked
             ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص.`}</p>
+            : null}
+        {kind === 'ball' && image && checked
+            ? <p className={doubt ? 'fz-cr-warn' : 'fz-cr-pass'}>{doubt
+                ? 'الشكل كروي ✓ — بس الصورة محتاجة مراجعة قبل ما تدخل الجاليري.'
+                : 'الكورة عدّت الفحص ✓ — كروية، ومفيش شخص ولا ألفاظ ولا شعارات.'}</p>
             : null}
 
         {kind === 'kit'
@@ -532,24 +582,19 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
 
         {image
             ? <>
-                <label className="fz-cr-field">
-                    <span className="fz-cr-label">اسم التصميم</span>
-                    <input className="fz-cr-input" maxLength={40} value={title} onChange={(e) => { setTitle(e.target.value); setDone(false); }}
-                        placeholder={kind === 'kit' ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري'} />
-                </label>
                 <div className="fz-cr-actions">
-                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
-                    <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !(team && ready)} onClick={publish}>{done ? 'اتنشر ✓' : 'انشر'}</button>
+                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); setSent(''); setDoubt(''); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
+                    <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !(team && ready)} onClick={publish}>{done ? (sent === 'review' ? 'راحت للمراجعة ✓' : 'اتنشر ✓') : 'انشر'}</button>
                 </div>
+                {sent ? <p className={sent === 'review' ? 'fz-cr-warn' : 'fz-cr-pass'}>{sent === 'review'
+                    ? 'راحت لقائمة «محتاج مراجعة» — مش في الجاليري لسه. راجعها من خطوة ٣ تحت.'
+                    : (kind === 'kit' ? `اتنشر في جاليري ${labelOf(team || '')} ✓` : 'اتنشر في جاليري كورة الدوري المصري ✓')}</p> : null}
             </>
             : null}
         <p className="fz-cr-note">الصورة بتظهر زي ما هي بالكامل.</p>
         <p className="fz-cr-note">{kind === 'kit'
             ? 'الصورة بتتعرض زي ما هي بالظبط — مفيش أي شعار أو علامة بنضيفها. والفحص على الصورة نفسها: تيشيرت وشورت، وشعار النادي اللي اخترته فوق، ومفيش شخص. اللي مايعديش الفحص بيترفض وبيقولك السبب.'
-            : 'بنتأكد إن شكلها كروي، ولو مش متأكدين بنقبلها ونقولك.'}</p>
-        {kind === 'kit'
-            ? <p className="fz-cr-note">الكلام المكتوب في خانة الاسم بيتفحص. الكلام المتطبع جوه الصورة نفسها مش بنقدر نقراه من المتصفح.</p>
-            : null}
+            : 'بنتأكد إن شكلها كروي، ومفيش شخص ولا ألفاظ ولا شعارات أندية. اللي مايعديش الفحص بيترفض وبيقولك السبب، واللي فيه شك بيروح لقائمة «محتاج مراجعة».'}</p>
     </div>;
 }
 
@@ -568,6 +613,21 @@ export function CreativeScreen() {
     const like = (id: string) => update((l) => l.map((d) => d.id === id ? { ...d, liked: !d.liked, likes: Math.max(0, d.likes + (d.liked ? -1 : 1)) } : d));
     const remove = (id: string) => update((l) => l.filter((d) => d.id !== id));
     const add = (d: Design) => update((l) => [d, ...l]);
+    // قائمة «محتاج مراجعة»: بتشوف الرفع اللي على الجهاز/المتصفح ده بس — مفيش سيرفر.
+    const [storedReviews, setStoredReviews] = useLocalState('fantasy-arab.reviews.v1', EMPTY_REVIEWS);
+    const [rmem, setRmem] = useState<ReviewStore | null>(null);
+    const reviewItems = (rmem || storedReviews).items || [];
+    const rupdate = (fn: (l: Review[]) => Review[]) => { const next = { items: fn(reviewItems) }; setRmem(next); setStoredReviews(next); };
+    const addReview = (r: Review) => rupdate((l) => [r, ...l]);
+    const rejectReview = (id: string) => rupdate((l) => l.filter((r) => r.id !== id));
+    const acceptReview = (r: Review) => {
+        add({
+            id: `d${Date.now()}${Math.floor(Math.random() * 1000)}`, kind: r.kind, club: r.club,
+            title: r.kind === 'kit' ? `يونيفورم ${labelOf(r.club)}` : 'كورة الدوري المصري',
+            at: Date.now(), likes: 0, liked: false, image: r.image,
+        });
+        rejectReview(r.id);
+    };
     const top = [...items].sort((a, b) => b.likes - a.likes || b.at - a.at);
     const kits = top.filter((d) => d.kind === 'kit');
     const balls = top.filter((d) => d.kind === 'ball');
@@ -591,6 +651,29 @@ export function CreativeScreen() {
                 </div>
                 : <p className="fz-empty-note">مفيش تصاميم كورة لسه. ارفع واحدة من شاشة ابداع.</p>}
             {viewer}
+        </div>;
+    }
+
+    if (view.v === 'review') {
+        return <div className="fz-screen fz-cr">
+            {bar('محتاج مراجعة', { v: 'home' })}
+            <p className="fz-cr-note">أي صورة الفحص رجّع عليها شك بتقف هنا قبل الجاليري: «قبول» بينزّلها الجاليري، و«رفض» بيمسحها خالص.</p>
+            <p className="fz-cr-note">القائمة دي بتشوف الرفع اللي على الجهاز والمتصفح ده بس — مفيش سيرفر، فمش بتشوف رفع الفانز من أجهزتهم التانية.</p>
+            {reviewItems.length
+                ? <div className="fz-rv-list">
+                    {reviewItems.map((r) => <article key={r.id} className="fz-rv-card">
+                        <img loading="lazy" decoding="async" className="fz-rv-img" src={r.image} alt="" />
+                        <div className="fz-rv-body">
+                            <div className="fz-rv-kind">{r.kind === 'kit' ? `طقم · ${labelOf(r.club)}` : 'كورة الدوري المصري'}</div>
+                            <p className="fz-rv-reason">{r.reason}</p>
+                            <div className="fz-rv-row">
+                                <button type="button" className="fz-rv-ok" onClick={() => acceptReview(r)}>قبول</button>
+                                <button type="button" className="fz-rv-no" onClick={() => rejectReview(r.id)}>رفض</button>
+                            </div>
+                        </div>
+                    </article>)}
+                </div>
+                : <p className="fz-empty-note">مفيش حاجة محتاجة مراجعة دلوقتي.</p>}
         </div>;
     }
 
@@ -637,7 +720,7 @@ export function CreativeScreen() {
                 <button type="button" role="tab" aria-selected={kind === 'ball'} className="fz-cr-kindbtn"
                     onClick={() => setKind('ball')}>كورة الدوري</button>
             </div>
-            <UploadCard key={kind} kind={kind} club={kind === 'kit' ? (club || undefined) : undefined} onPublish={add} />
+            <UploadCard key={kind} kind={kind} club={kind === 'kit' ? (club || undefined) : undefined} onPublish={add} onReview={addReview} />
         </section>
 
         <section className="fz-cr-step">
@@ -654,6 +737,8 @@ export function CreativeScreen() {
                 </>
                 : <p className="fz-empty-note">اختار النادي الأول عشان تشوف جاليريه وتنشر فيه.</p>}
             <button type="button" className="fz-cr-sec" onClick={() => setView({ v: 'balls' })}>{`كورة الدوري المصري (${balls.length})`}</button>
+            <button type="button" className="fz-cr-sec" onClick={() => setView({ v: 'review' })}>{`محتاج مراجعة (${reviewItems.length})`}</button>
+            <p className="fz-cr-note">قائمة «محتاج مراجعة» بتشوف الرفع اللي على الجهاز ده بس — مفيش سيرفر، فمش بتشوف رفع الفانز من أجهزتهم التانية.</p>
         </section>
 
         {savedMsg ? <p className="fz-cr-note fz-cr-savedmsg">{savedMsg}</p> : null}

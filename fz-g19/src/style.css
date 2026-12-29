@@ -3546,3 +3546,22 @@ img {
 .fz-cr-step .fz-cr-drop { margin: 0; }
 .fz-cr-step .fz-cr-key { margin: 10px 0 0; }
 .fz-cr-step .fz-cr-sec { margin: 10px 0 0; }
+
+/* ابداع — قائمة «محتاج مراجعة» */
+.fz-rv-list { display: grid; gap: 10px; margin-top: 8px; }
+.fz-rv-card {
+    display: grid; grid-template-columns: 108px 1fr; gap: 10px; align-items: start;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px; padding: 10px;
+}
+.fz-rv-img { width: 108px; height: 108px; object-fit: cover; border-radius: 10px; display: block; background: #111; }
+.fz-rv-body { display: grid; gap: 6px; }
+.fz-rv-kind { font-size: 13px; font-weight: 800; color: #e8e6e1; }
+.fz-rv-reason { margin: 0; font-size: 12px; line-height: 1.55; color: #f0c46a; }
+.fz-rv-row { display: flex; gap: 8px; margin-top: 2px; }
+.fz-rv-ok, .fz-rv-no {
+    flex: 1; border: 0; border-radius: 10px; padding: 9px 0; font-size: 13px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+}
+.fz-rv-ok { background: #c8f751; color: #101210; }
+.fz-rv-no { background: rgba(255,255,255,.10); color: #ff8f8f; }
