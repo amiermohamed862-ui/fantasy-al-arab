@@ -390,9 +390,6 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
     const [checked, setChecked] = useState(false);
     const [checking, setChecking] = useState(false);
     // مفتاح Gemini: بيتخزن على الجهاز بس. مش بيتبعت لأي حد ومش بيتكتب في الكود.
-    const [hasKey, setHasKey] = useState<boolean>(() => Boolean(getVisionKey()));
-    const [keyDraft, setKeyDraft] = useState('');
-    const [keyMsg, setKeyMsg] = useState('');
     // أنهي فحص اللي اشتغل على آخر صورة: موديل الرؤية ولا الفحص المحلي.
     const [which, setWhich] = useState<'' | 'vision' | 'local'>('');
     // لما مفيش مفتاح: الفحص المحلي بيشتغل، وبنقول إن الفحص الكامل محتاج مفتاح.
@@ -556,32 +553,6 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                 : 'الكورة عدّت الفحص ✓ — كروية، ومفيش شخص ولا ألفاظ ولا شعارات.'}</p>
             : null}
 
-        {kind === 'kit'
-            ? <div className="fz-cr-key">
-                <p className="fz-cr-key-title">فحص بموديل رؤية (Gemini) — اختياري</p>
-                {hasKey
-                    ? <>
-                        <p className="fz-cr-key-on">المفتاح متسجل على الجهاز ده ✓ — الفحص بيتم بموديل رؤية حقيقي.</p>
-                        <button type="button" className="fz-cr-sec" onClick={() => { clearVisionKey(); setHasKey(false); setKeyDraft(''); setKeyMsg('اتمسح. رجعنا للفحص المحلي.'); }}>امسح المفتاح</button>
-                    </>
-                    : <>
-                        <p className="fz-cr-key-note">من غير مفتاح، الفحص المحلي هو اللي شغال. لو حطيت مفتاح Gemini، الصورة بتتراجع بموديل رؤية بيفهم الصورة نفسها.</p>
-                        <label className="fz-cr-field">
-                            <span className="fz-cr-label">مفتاح Gemini</span>
-                            <input className="fz-cr-input" type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)}
-                                placeholder="الصق المفتاح هنا" autoComplete="off" spellCheck={false} />
-                        </label>
-                        <button type="button" className="fz-cr-sec" onClick={() => {
-                            if (setVisionKey(keyDraft)) { setHasKey(true); setKeyDraft(''); setKeyMsg('اتحفظ على الجهاز ده بس — مش بيتبعت لأي حد.'); }
-                            else setKeyMsg('المفتاح ده شكله مش كامل. الصقه كامل من Google AI Studio.');
-                        }}>احفظ المفتاح</button>
-                    </>}
-                {keyMsg ? <p className="fz-cr-key-note">{keyMsg}</p> : null}
-                <p className="fz-cr-key-note">المفتاح بيتخزن في المتصفح ده بس، ومابيتكتبش في الكود ولا في أي ملف بننشره.</p>
-                <p className="fz-cr-key-note">{tx('privacy.line')}</p>
-            </div>
-            : null}
-
         {image
             ? <>
                 <div className="fz-cr-actions">
@@ -597,6 +568,36 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
         <p className="fz-cr-note">{kind === 'kit'
             ? 'الصورة بتتعرض زي ما هي بالظبط — مفيش أي شعار أو علامة بنضيفها. والفحص على الصورة نفسها: تيشيرت وشورت، وشعار النادي اللي اخترته فوق، ومفيش شخص. اللي مايعديش الفحص بيترفض وبيقولك السبب.'
             : 'بنتأكد إن شكلها كروي، ومفيش شخص ولا ألفاظ ولا شعارات أندية. اللي مايعديش الفحص بيترفض وبيقولك السبب، واللي فيه شك بيروح لقائمة «محتاج مراجعة».'}</p>
+    </div>;
+}
+
+// بانل مفتاح Gemini — بيخص الطقم والكورة، فبيتعرض مرة واحدة في آخر خطوة الرفع.
+function KeyPanel() {
+    const [hasKey, setHasKey] = useState<boolean>(() => Boolean(getVisionKey()));
+    const [keyDraft, setKeyDraft] = useState('');
+    const [keyMsg, setKeyMsg] = useState('');
+    return <div className="fz-cr-key">
+        <p className="fz-cr-key-title">فحص بموديل رؤية (Gemini) — اختياري</p>
+        {hasKey
+            ? <>
+                <p className="fz-cr-key-on">المفتاح متسجل على الجهاز ده ✓ — الفحص بيتم بموديل رؤية حقيقي.</p>
+                <button type="button" className="fz-cr-sec" onClick={() => { clearVisionKey(); setHasKey(false); setKeyDraft(''); setKeyMsg('اتمسح. رجعنا للفحص المحلي.'); }}>امسح المفتاح</button>
+            </>
+            : <>
+                <p className="fz-cr-key-note">من غير مفتاح، الفحص المحلي هو اللي شغال. لو حطيت مفتاح Gemini، الصورة بتتراجع بموديل رؤية بيفهم الصورة نفسها.</p>
+                <label className="fz-cr-field">
+                    <span className="fz-cr-label">مفتاح Gemini</span>
+                    <input className="fz-cr-input" type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)}
+                        placeholder="الصق المفتاح هنا" autoComplete="off" spellCheck={false} />
+                </label>
+                <button type="button" className="fz-cr-sec" onClick={() => {
+                    if (setVisionKey(keyDraft)) { setHasKey(true); setKeyDraft(''); setKeyMsg('اتحفظ على الجهاز ده بس — مش بيتبعت لأي حد.'); }
+                    else setKeyMsg('المفتاح ده شكله مش كامل. الصقه كامل من Google AI Studio.');
+                }}>احفظ المفتاح</button>
+            </>}
+        {keyMsg ? <p className="fz-cr-key-note">{keyMsg}</p> : null}
+        <p className="fz-cr-key-note">المفتاح بيتخزن في المتصفح ده بس، ومابيتكتبش في الكود ولا في أي ملف بننشره.</p>
+        <p className="fz-cr-key-note">{tx('privacy.line')}</p>
     </div>;
 }
 
@@ -735,6 +736,7 @@ export function CreativeScreen() {
                 <p className="fz-cr-upblock-s">مش محتاجة تختار نادي — ارفع صورة الكورة على طول.</p>
                 <UploadCard key="ball" kind="ball" onPublish={add} onReview={addReview} />
             </div>
+            <KeyPanel />
         </section>
 
         <section className="fz-cr-step">
