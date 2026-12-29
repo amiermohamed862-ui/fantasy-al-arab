@@ -30,7 +30,7 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
 }
 .fz-app *, .fz-app *::before, .fz-app *::after { box-sizing: border-box; }
 .fz-app button { font-family: inherit; }
-.fz-shell { max-width: 430px; margin: 0 auto; padding-bottom: 6px; }
+.fz-shell { max-width: 430px; margin: 0 auto; padding-bottom: calc(61px + env(safe-area-inset-bottom, 0px) + 6px); }
 
 /* top: budget strip, round toggle, heading, pill */
 .fz-hero {
@@ -679,11 +679,19 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
 
 /* tab bar */
 .fz-tabs {
+    /* شريط التابات ثابت تحت الشاشة فوق زراير الأندرويد (طلب أمير ٣٠/١٢):
+       مش بيتحرك مع الـscroll ومش بيقعد في نص الشاشة لما المحتوى قصير. */
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    max-width: 430px;
+    z-index: 60;
     display: flex;
     align-items: stretch;
     justify-content: space-between;
-    margin-top: 14px;
-    padding: 8px 4px 10px;
+    padding: 8px 4px calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--fz-line);
     background: #06070a;
 }
@@ -706,6 +714,9 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
 
 @media (min-width: 720px) {
     .fz-app { padding: 20px 0 28px; background: radial-gradient(80% 50% at 50% 0%, #14171c 0%, #08090b 62%); }
+    /* الديسكتوب بيفضل كارت زي ما هو: الشريط وصف التنبيهات في مكانهم الطبيعي. */
+    .fz-tabs { position: static; max-width: none; padding: 8px 4px 10px; margin-top: 14px; }
+    .fz-shell { padding-bottom: 6px; }
     .fz-shell { border: 1px solid var(--fz-line); border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); background: var(--fz-bg); }
 }
 .fz-menu-meta { margin: 0 0 10px; font-size: 11px; color: var(--fz-muted); }
