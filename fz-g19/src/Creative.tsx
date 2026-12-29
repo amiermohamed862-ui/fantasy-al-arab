@@ -384,6 +384,8 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     const [which, setWhich] = useState<'' | 'vision' | 'local'>('');
     // لما مفيش مفتاح: الفحص المحلي بيشتغل، وبنقول إن الفحص الكامل محتاج مفتاح.
     const [needsKey, setNeedsKey] = useState(false);
+    // اسم الموديل اللي رد فعلًا، عشان يظهر على الشاشة مش يتسجل في الكود بس.
+    const [modelUsed, setModelUsed] = useState('');
     const input = useRef<HTMLInputElement | null>(null);
     const team = club || '';
     // Picking the club answers the "choose a club first" message, so drop it.
@@ -398,7 +400,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setHeld('');
-        setChecked(false); setWhich(''); setNeedsKey(false);
+        setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed('');
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
@@ -413,6 +415,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
                 (window as any).__fzKit = v.debug;
                 setWhich(((v.debug as any)?.check as 'vision' | 'local') || 'local');
                 setNeedsKey(Boolean((v.debug as any)?.needsKey));
+                setModelUsed(String(((v.debug as any)?.vision?.model) || ''));
                 if (!v.ok) {
                     setErr(v.message || 'الصورة مش مقبولة.');
                     if (input.current) input.current.value = '';
@@ -477,7 +480,7 @@ function UploadCard({ kind, club, onPublish }: { kind: 'kit' | 'ball'; club?: st
             : null}
         {kind === 'kit' && !checking && which
             ? <p className="fz-cr-key-note">{which === 'vision'
-                ? 'الفحص اللي اشتغل: موديل رؤية (Gemini).'
+                ? `الفحص اللي اشتغل: موديل رؤية (Gemini${modelUsed ? ` · ${modelUsed}` : ''}).`
                 : needsKey
                     ? 'الفحص اللي اشتغل: الفحص المحلي — الفحص الكامل (موديل رؤية) محتاج مفتاح Gemini تحت.'
                     : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
