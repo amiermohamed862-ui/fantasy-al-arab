@@ -17,7 +17,7 @@ import { forecastScorers, goalDataCoverage } from './predict';
 import { dueAlerts, MatchAlert, playChime, unlockAudio } from './alerts';
 import { fetchDay, fetchFacts, FeedGame, MatchFacts, todayCairo } from './livefeed';
 import { gradePick, Grade, Verdict, VERDICT_MARK, playerById } from './grade';
-import { playLeagueIntro, preloadLeagueIntro, stopLeagueIntro } from './sound';
+import { attachMusicPlayer, playLeagueIntro, preloadLeagueIntro, stopLeagueIntro } from './sound';
 import { askNotificationPermission, notificationPermission, notificationsSupported, notifyMatchAlert } from './notify';
 import { startLabelFitter } from './fitText';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
@@ -1498,10 +1498,13 @@ export function App() {
     soundOnRef.current = alertsSound;
     const leagueRef = useRef(league);
     leagueRef.current = league;
+    // عنصر الصوت الوحيد في التطبيق: بيتحط هنا بره شجرة الشاشات، فالتنقّل مبيعملوش unmount أبدًا.
+    const musicRef = useRef<HTMLAudioElement | null>(null);
+    useEffect(() => { attachMusicPlayer(musicRef.current); }, []);
     useEffect(() => {
         // تحميل تراك الدوري بعد أول رسم، مش قبل كده.
         // تحميل الملف بس — من غير أي تشغيل عند الفتح (طلب أمير: الموسيقى عند الضغط على «فانتزي مصر» فقط).
-        const t = window.setTimeout(() => preloadLeagueIntro(leagueRef.current), 1000);
+        const t = window.setTimeout(() => preloadLeagueIntro(leagueRef.current), 250);
         // أول لمسة بتفتح الصوت في المتصفح بس؛ مفيش تشغيل موسيقى هنا.
         const unlock = () => { unlockAudio(); };
         window.addEventListener('pointerdown', unlock, { once: true });
@@ -2244,6 +2247,7 @@ export function App() {
                 }}
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
             : null}
+        <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
             <Suspense key={adminVersion} fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>
             {tab === 'team'

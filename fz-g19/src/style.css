@@ -30,6 +30,8 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
 }
 .fz-app *, .fz-app *::before, .fz-app *::after { box-sizing: border-box; }
 .fz-app button { font-family: inherit; }
+/* مشغّل الموسيقى الثابت: موجود في الصفحة بس مش ظاهر ولا بياخد مساحة. */
+.fz-music { display: none; }
 .fz-shell { max-width: 430px; margin: 0 auto; padding-bottom: calc(61px + env(safe-area-inset-bottom, 0px) + 6px); }
 
 /* top: budget strip, round toggle, heading, pill */
