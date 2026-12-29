@@ -3521,3 +3521,28 @@ img {
 .fz-kc-btn { padding: 7px 12px; border: 1px solid rgba(212, 255, 63, 0.45); border-radius: 999px; background: rgba(212, 255, 63, 0.14); color: var(--fz-lime); font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
 .fz-cr-check { margin: 8px 0 0; font-size: 10.5px; line-height: 1.6; color: #cfd6df; }
 .fz-cr-pass { margin: 8px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--fz-lime); font-weight: 700; }
+
+/* ===== ابداع — الشكل الجديد (٢٩ ديسمبر): خطوات + نصائح + جاليري ===== */
+.fz-cr-hero { margin: 12px 12px 0; padding: 14px; border-radius: 18px; border: 1px solid var(--fz-line-2);
+    background: linear-gradient(160deg, rgba(198,255,60,0.14), rgba(255,255,255,0.02) 60%); }
+.fz-cr-hero-t { margin: 0 0 6px; font-size: 16px; font-weight: 900; color: var(--fz-ink); }
+.fz-cr-hero-s { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--fz-muted); }
+
+.fz-cr-step { margin: 12px 12px 0; padding: 12px; border: 1px solid var(--fz-line-2); border-radius: 16px; background: rgba(255,255,255,0.02); }
+.fz-cr-step-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14px; font-weight: 900; color: var(--fz-ink); }
+.fz-cr-step-n { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--fz-lime); color: #10141c; font-size: 12px; font-weight: 900; flex: none; }
+
+.fz-cr-kind { display: flex; gap: 6px; margin: 0 0 10px; }
+.fz-cr-kindbtn { flex: 1; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--fz-line-2); background: var(--fz-surface);
+    color: var(--fz-muted); font-size: 12px; font-weight: 800; cursor: pointer; }
+.fz-cr-kindbtn[aria-selected="true"] { background: var(--fz-lime); border-color: var(--fz-lime); color: #10141c; }
+
+.fz-cr-tips { margin: 0 0 10px; padding: 11px 12px; border-radius: 14px; border: 1px solid rgba(198,255,60,0.28); background: rgba(198,255,60,0.06); }
+.fz-cr-tips-h { margin: 0 0 7px; font-size: 12px; font-weight: 900; color: var(--fz-lime); }
+.fz-cr-tips-list { margin: 0; padding-inline-start: 18px; font-size: 11.5px; line-height: 1.75; color: var(--fz-ink); }
+.fz-cr-tips-list li { margin: 0 0 3px; }
+
+.fz-cr-step .fz-cr-drop { margin: 0; }
+.fz-cr-step .fz-cr-key { margin: 10px 0 0; }
+.fz-cr-step .fz-cr-sec { margin: 10px 0 0; }
