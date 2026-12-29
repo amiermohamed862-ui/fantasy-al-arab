@@ -559,12 +559,12 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
                     : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
             : null}
         {kind === 'kit' && image && checked
-            ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص ولا كلام.`}</p>
+            ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص ولا ألفاظ خارجة.`}</p>
             : null}
         {kind === 'ball' && image && checked
             ? <p className={doubt ? 'fz-cr-warn' : 'fz-cr-pass'}>{doubt
                 ? 'الشكل كروي ✓ — بس الصورة محتاجة مراجعة قبل ما تدخل الجاليري.'
-                : 'الكورة عدّت الفحص ✓ — كروية، ومفيش شخص ولا كلام ولا شعارات.'}</p>
+                : 'الكورة عدّت الفحص ✓ — كروية، ومفيش شخص ولا ألفاظ ولا شعارات.'}</p>
             : null}
 
         {kind === 'kit'
