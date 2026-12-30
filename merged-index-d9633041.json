@@ -1,0 +1,103 @@
+{
+ "generatedAt": "2026-12-30T07:24:23.387Z",
+ "leagues": [
+  {
+   "key": "egypt",
+   "clubs": 20,
+   "clubsMatched": 20,
+   "coaches": 20,
+   "players": 733,
+   "playersWithTm": 472,
+   "playersTmOnly": 218,
+   "players365Only": 58,
+   "playersWithStats": 45,
+   "playersWithMarketValue": 589,
+   "playersWithNumber": 667,
+   "playersWithPosition": 699,
+   "arabicClubNames": 13,
+   "coachesDropped": 12,
+   "marketValueTotalEur": 180925500
+  },
+  {
+   "key": "saudi",
+   "clubs": 18,
+   "clubsMatched": 18,
+   "coaches": 18,
+   "players": 564,
+   "playersWithTm": 313,
+   "playersTmOnly": 192,
+   "players365Only": 68,
+   "playersWithStats": 39,
+   "playersWithMarketValue": 487,
+   "playersWithNumber": 504,
+   "playersWithPosition": 517,
+   "arabicClubNames": 16,
+   "coachesDropped": 9,
+   "marketValueTotalEur": 1283525000
+  },
+  {
+   "key": "morocco",
+   "clubs": 16,
+   "clubsMatched": 16,
+   "coaches": 16,
+   "players": 532,
+   "playersWithTm": 360,
+   "playersTmOnly": 139,
+   "players365Only": 47,
+   "playersWithStats": 30,
+   "playersWithMarketValue": 354,
+   "playersWithNumber": 475,
+   "playersWithPosition": 499,
+   "arabicClubNames": 13,
+   "coachesDropped": 14,
+   "marketValueTotalEur": 135761000
+  }
+ ],
+ "conflicts": [
+  {
+   "league": "egypt",
+   "type": "players-365-unmatched",
+   "count": 58,
+   "sample": [
+    "Ahmed Ramadan",
+    "Hassan Hussein",
+    "Kone Mohamed",
+    "Mohamed Refat",
+    "Talaat Moharam",
+    "Haitham Shaaban",
+    "Mohamed Reda Attia",
+    "Hazem Mohamed"
+   ]
+  },
+  {
+   "league": "saudi",
+   "type": "players-365-unmatched",
+   "count": 68,
+   "sample": [
+    "Firas Al-Braikan",
+    "Karim Benzema",
+    "Abdullah Al-Mogren",
+    "Abdulaziz Al Dhuwayhi",
+    "Abdullah Matuq Saeed",
+    "Ali Maki",
+    "Sultan Al-Anzi",
+    "Ahmed Al Anazi"
+   ]
+  },
+  {
+   "league": "morocco",
+   "type": "players-365-unmatched",
+   "count": 47,
+   "sample": [
+    "Abderrahman Habib Rabi",
+    "Abdelali M'Hamdi",
+    "Amine Lemsen",
+    "Youssef Safri",
+    "Ricardo Formosinho",
+    "Imran Douieb",
+    "Abderrahmane Akdi",
+    "Danilson Tavares"
+   ]
+  }
+ ]
+}
