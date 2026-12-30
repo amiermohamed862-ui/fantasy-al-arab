@@ -13,6 +13,30 @@ import json, io, collections, statistics, datetime, re, os
 
 LAT = re.compile(r'[A-Za-z]')
 
+def apply_kickoff_overrides(games):
+    """تصحيح مواعيد اتأكدت من جدول رابطة الأندية (kickoff-overrides.json) فوق المصدر الآلي."""
+    path = 'kickoff-overrides.json'
+    if not os.path.exists(path):
+        return games
+    try:
+        d = json.load(io.open(path, encoding='utf-8'))
+    except Exception:
+        return games
+    until = d.get('applyUntil')
+    if until:
+        try:
+            if datetime.datetime.now(datetime.timezone.utc) > datetime.datetime.fromisoformat(until):
+                return games
+        except ValueError:
+            pass
+    ov = {str(k): v['kickoff'] for k, v in (d.get('games') or {}).items() if isinstance(v, dict) and v.get('kickoff')}
+    for g in games:
+        k = ov.get(str(g.get('id')))
+        if k:
+            g['kickoff'] = k
+    return games
+
+
 def _norm(x):
     x = (x or '').strip().lower()
     for a, b in (('أ','ا'),('إ','ا'),('آ','ا'),('ى','ي'),('ة','ه')):
@@ -203,6 +227,7 @@ def build_league(key):
         'diff': r['diff'], 'points': r['points'], 'form': r.get('form') or '',
     } for r in d['table']]
     games = [g for g in d['games'] if str(g['homeId']) in ids and str(g['awayId']) in ids]
+    games = apply_kickoff_overrides(games)
     fin = sorted([g for g in games if g['status'] == 'Ended'], key=lambda g: g['kickoff'], reverse=True)
     up = sorted([g for g in games if g['status'] != 'Ended'], key=lambda g: g['kickoff'])
     def g(g):

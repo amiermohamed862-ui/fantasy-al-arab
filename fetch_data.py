@@ -18,7 +18,7 @@
     python3 fetch_data.py            # يطبّق ويكتب
     python3 fetch_data.py --dry      # يقول بس من غير ما يكتب
 """
-import json, io, sys, glob, urllib.request, datetime, collections
+import json, io, os, sys, glob, urllib.request, datetime, collections
 
 API = 'https://webws.365scores.com/web/%s?competitions=%d&langId=1&timezoneName=Africa%%2FCairo'
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; fantasy-al-arab/1.0)'}
@@ -105,6 +105,48 @@ def table_of(comp_id):
     return rows, clubs, st.get('seasonNum')
 
 
+OVERRIDES = 'kickoff-overrides.json'
+
+
+def kickoff_overrides():
+    """مواعيد اتأكدت يدويًا (جدول رابطة الأندية) بترجّح على المصدر لحد ما المصدر يتصلّح.
+
+    لو الملف مش موجود أو انتهت صلاحيته، بنرجع فاضي وبنمشي على المصدر زي ما هو.
+    """
+    if not os.path.exists(OVERRIDES):
+        return {}
+    try:
+        d = json.load(io.open(OVERRIDES, encoding='utf-8'))
+    except Exception as e:
+        print('%s: مش مقروء (%s) — بنمشي على المصدر' % (OVERRIDES, e))
+        return {}
+    until = d.get('applyUntil')
+    if until:
+        try:
+            if datetime.datetime.now(datetime.timezone.utc) > datetime.datetime.fromisoformat(until):
+                return {}
+        except ValueError:
+            pass
+    out = {}
+    for gid, o in (d.get('games') or {}).items():
+        if isinstance(o, dict) and o.get('kickoff'):
+            out[str(gid)] = o['kickoff']
+    return out
+
+
+def apply_overrides(games):
+    ov = kickoff_overrides()
+    if not ov:
+        return games, []
+    changed = []
+    for g in games:
+        k = ov.get(str(g.get('id')))
+        if k and g.get('kickoff') != k:
+            changed.append((g.get('id'), g.get('kickoff'), k))
+            g['kickoff'] = k
+    return games, changed
+
+
 def main():
     files = sorted(glob.glob('data-*.json'))
     changed_any = False
@@ -135,6 +177,9 @@ def main():
         merged = list(old.values())
         for i, g in by_id.items():
             merged = [x for x in merged if x['id'] != i] + [g]
+        merged, ov_changed = apply_overrides(merged)
+        for gid, was, now in ov_changed:
+            print('%s: kickoff %s -> %s (تصحيح مؤكد من جدول الرابطة)' % (gid, was, now))
         merged.sort(key=lambda g: (g.get('kickoff') or '', g.get('id') or 0))
 
         d['league'] = dict(league, seasonNum=season or league.get('seasonNum'))
