@@ -8,10 +8,13 @@ import {
     designsList, originalOf, passSet, playerOverrides, playersAll, rejectReview, reviewsList,
     acceptReview, saveAlerts, savePlayerOverrides, saveTexts, setAdminPass, squareImage,
     TEXT_DEFS, textsAll, type Design, type PlayerEdit, type Review,
+    addPlayerRow, addedPlayers, blockImage, blockedList, logAdd, logList, removeAddedPlayer, unblockAll,
+    type AddedPlayer, type LogRow,
 } from './adminstore';
+import { fingerprint } from './dupe';
 import { notificationPermission, askNotificationPermission } from './notify';
 
-type Sec = 'review' | 'designs' | 'players' | 'texts' | 'alerts';
+type Sec = 'review' | 'designs' | 'players' | 'texts' | 'alerts' | 'log';
 
 function arNum(n: number) {
     return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
@@ -111,6 +114,7 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
                 <button type="button" className={sec === 'players' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('players')}>اللاعبين</button>
                 <button type="button" className={sec === 'texts' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('texts')}>النصوص</button>
                 <button type="button" className={sec === 'alerts' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('alerts')}>التنبيهات</button>
+                <button type="button" className={sec === 'log' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('log')}>السجل</button>
             </div>
 
             {msg ? <p className="fz-adm-flash">{msg}</p> : null}
@@ -120,6 +124,7 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
             {sec === 'players' ? <PlayersSec flash={flash} /> : null}
             {sec === 'texts' ? <TextsSec flash={flash} /> : null}
             {sec === 'alerts' ? <AlertsSec flash={flash} /> : null}
+            {sec === 'log' ? <LogSec /> : null}
 
             <p className="fz-adm-foot">
                 {`التعديلات بتتحفظ على الجهاز ده (${adminSync.mode === 'local' ? 'تخزين محلي' : 'مزامنة'}) وبتظهر في التطبيق على طول. طبقة adminSync جاهزة لو ركّبنا قاعدة بيانات بعدين.`}
@@ -139,11 +144,13 @@ function ReviewSec({ list, onChange, flash }: { list: Review[]; onChange: (l: Re
                 <div className="fz-rv-row">
                     <button type="button" className="fz-rv-ok" onClick={() => {
                         acceptReview(r);
+                        logAdd(`قبول مراجعة: ${r.kind === 'kit' ? clubLabel(r.club) : 'كورة'}`);
                         onChange(list.filter((x) => x.id !== r.id));
                         flash('اتقبلت ونزلت الجاليري.');
                     }}>قبول</button>
                     <button type="button" className="fz-rv-no" onClick={() => {
                         rejectReview(r.id);
+                        logAdd(`رفض مراجعة: ${r.kind === 'kit' ? clubLabel(r.club) : 'كورة'}`);
                         onChange(list.filter((x) => x.id !== r.id));
                         flash('اترفضت واتمسحت.');
                     }}>رفض</button>
@@ -204,9 +211,18 @@ function DesignsSec({ list, onChange, flash }: { list: Design[]; onChange: (l: D
                     <button type="button" className="fz-adm-del" onClick={() => {
                         if (!window.confirm('تحذف التصميم ده من الجاليري؟')) return;
                         deleteDesign(d.id);
+                        logAdd(`حذف تصميم: ${d.title}`);
                         onChange(designsList());
                         flash('اتمسح من الجاليري.');
                     }}>حذف</button>
+                    <button type="button" className="fz-adm-block" onClick={async () => {
+                        if (!window.confirm('تحظر الصورة دي؟ مش هتتقبل لو اترفعت تاني، والتصميم هيتشال من الجاليري.')) return;
+                        const fp = await fingerprint(d.image);
+                        blockImage(fp);
+                        deleteDesign(d.id);
+                        onChange(designsList());
+                        flash('الصورة اتحظرت واتشالت.');
+                    }}>حظر الصورة</button>
                 </div>
             </article>)}
         </div> : <p className="fz-empty-note">مفيش تصميمات منشورة لسه.</p>}
@@ -214,7 +230,23 @@ function DesignsSec({ list, onChange, flash }: { list: Design[]; onChange: (l: D
 }
 
 function PlayersSec({ flash }: { flash: (t: string) => void }) {
-    const all = useMemo(() => playersAll(), []);
+    const [ver, setVer] = useState(0);
+    const all = useMemo(() => playersAll(), [ver]);
+    const added = useMemo(() => addedPlayers(), [ver]);
+    const [np, setNp] = useState<{ name: string; club: string; pos: 'GK' | 'DF' | 'MF' | 'FW'; price: string; num: string }>(
+        () => ({ name: '', club: CLUBS[0]?.id || '', pos: 'MF', price: '', num: '' }),
+    );
+    const addNow = () => {
+        const name = np.name.trim();
+        if (name.length < 3) { flash('اكتب اسم اللاعب.'); return; }
+        const price = Number(np.price);
+        if (!(price > 0)) { flash('اكتب سعر أكبر من صفر.'); return; }
+        const id = `adm-${Date.now().toString(36)}`;
+        const row: AddedPlayer = { id, name, club: np.club, pos: np.pos, price, num: np.num ? Number(np.num) : undefined };
+        const ok = addPlayerRow(row);
+        flash(ok ? 'اللاعب اتضاف للقائمة.' : 'التخزين مقفول في المتصفح ده.');
+        if (ok) { setNp({ name: '', club: np.club, pos: np.pos, price: '', num: '' }); setVer((v) => v + 1); }
+    };
     const [q, setQ] = useState('');
     const [edits, setEdits] = useState<Record<string, PlayerEdit>>(() => {
         const saved = playerOverrides();
@@ -241,10 +273,54 @@ function PlayersSec({ flash }: { flash: (t: string) => void }) {
 
     const save = () => {
         const ok = savePlayerOverrides(edits);
+        if (ok) logAdd(`تعديل لاعبين (${Object.keys(edits).length})`);
         flash(ok ? 'الأسعار والبيانات اتحفظت.' : 'التخزين مقفول في المتصفح ده.');
     };
 
     return <>
+        <div className="fz-adm-box">
+            <p className="fz-adm-h">إضافة لاعب جديد</p>
+            <label className="fz-adm-field">
+                <span>الاسم</span>
+                <input type="text" value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} />
+            </label>
+            <label className="fz-adm-field">
+                <span>النادي</span>
+                <select value={np.club} onChange={(e) => setNp({ ...np, club: e.target.value })}>
+                    {CLUBS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+            </label>
+            <label className="fz-adm-field">
+                <span>المركز</span>
+                <select value={np.pos} onChange={(e) => setNp({ ...np, pos: e.target.value as 'GK' | 'DF' | 'MF' | 'FW' })}>
+                    <option value="GK">GK</option>
+                    <option value="DF">DF</option>
+                    <option value="MF">MF</option>
+                    <option value="FW">FW</option>
+                </select>
+            </label>
+            <label className="fz-adm-field">
+                <span>السعر (مليون)</span>
+                <input type="number" step="0.1" min="0" inputMode="decimal" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} />
+            </label>
+            <label className="fz-adm-field">
+                <span>رقم القميص (اختياري)</span>
+                <input type="number" min="1" inputMode="numeric" value={np.num} onChange={(e) => setNp({ ...np, num: e.target.value })} />
+            </label>
+            <button type="button" className="fz-adm-primary" onClick={addNow}>إضافة اللاعب</button>
+            {added.length ? <div className="fz-adm-added">
+                {added.map((a) => <div className="fz-adm-addedrow" key={a.id}>
+                    <span>{`${a.name} · ${clubLabel(a.club)} · ${a.pos}`}</span>
+                    <button type="button" className="fz-adm-del" onClick={() => {
+                        if (!window.confirm('تحذف اللاعب المضاف ده؟')) return;
+                        removeAddedPlayer(a.id);
+                        setVer((v) => v + 1);
+                        flash('اتشال من القائمة.');
+                    }}>حذف</button>
+                </div>)}
+            </div> : null}
+            <p className="fz-adm-note">اللاعب المضاف بيظهر في الاختيار والحسابات على طول. الحد الأقصى للقايمة ٤٠ لاعب في العرض — استخدم البحث.</p>
+        </div>
         <label className="fz-adm-field">
             <span>دوّر على لاعب أو نادي</span>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="اسم اللاعب أو النادي" />
@@ -300,6 +376,7 @@ function TextsSec({ flash }: { flash: (t: string) => void }) {
         </label>)}
         <button type="button" className="fz-adm-primary" onClick={() => {
             const ok = saveTexts(draft);
+            if (ok) logAdd('تعديل نصوص الشاشات');
             flash(ok ? 'النصوص اتحفظت.' : 'التخزين مقفول في المتصفح ده.');
         }}>حفظ النصوص</button>
         <p className="fz-adm-note">أي نص بتغيّره بيظهر في شاشة ابداع على طول. لو رجّعته زي الأصل بيتشال من التعديلات.</p>
@@ -315,14 +392,14 @@ function AlertsSec({ flash }: { flash: (t: string) => void }) {
             <div className="fz-adm-switchrow">
                 <span className="fz-adm-switchlabel">إشعارات الماتشات جوه التطبيق</span>
                 <button type="button" className={st.notif ? 'fz-adm-sw is-on' : 'fz-adm-sw'} aria-pressed={st.notif}
-                    onClick={() => { const next = !st.notif; setSt({ ...st, notif: next }); saveAlerts({ notif: next }); flash(next ? 'الإشعارات شغالة.' : 'الإشعارات مقفولة.'); }}>
+                    onClick={() => { const next = !st.notif; setSt({ ...st, notif: next }); saveAlerts({ notif: next }); logAdd(next ? 'تشغيل إشعارات الماتشات' : 'قفل إشعارات الماتشات'); flash(next ? 'الإشعارات شغالة.' : 'الإشعارات مقفولة.'); }}>
                     <span>{st.notif ? 'شغالة' : 'مقفولة'}</span>
                 </button>
             </div>
             <div className="fz-adm-switchrow">
                 <span className="fz-adm-switchlabel">صوت صفارة الحكم</span>
                 <button type="button" className={st.sound ? 'fz-adm-sw is-on' : 'fz-adm-sw'} aria-pressed={st.sound}
-                    onClick={() => { const next = !st.sound; setSt({ ...st, sound: next }); saveAlerts({ sound: next }); flash(next ? 'الصوت شغال.' : 'الصوت مقفول.'); }}>
+                    onClick={() => { const next = !st.sound; setSt({ ...st, sound: next }); saveAlerts({ sound: next }); logAdd(next ? 'تشغيل الصوت' : 'قفل الصوت'); flash(next ? 'الصوت شغال.' : 'الصوت مقفول.'); }}>
                     <span>{st.sound ? 'شغال' : 'مقفول'}</span>
                 </button>
             </div>
@@ -334,5 +411,31 @@ function AlertsSec({ flash }: { flash: (t: string) => void }) {
             }}>اطلب إذن الإشعارات</button> : null}
             <p className="fz-adm-note">لو الإشعارات مقفولة من هنا، التطبيق مش هيطلّع أي تنبيه ماتش. الصوت شغال/مقفول زي زر الصوت اللي تحت.</p>
         </div>
+    </>;
+}
+
+function LogSec() {
+    const rows: LogRow[] = logList();
+    const blocked = blockedList().length;
+    const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
+    const when = (at: number) => {
+        const d = new Date(at);
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    return <>
+        <div className="fz-adm-box">
+            <p className="fz-adm-h">{`صور محظورة: ${arNum(blocked)}`}</p>
+            <button type="button" className="fz-adm-primary" onClick={() => {
+                if (!window.confirm('تفك حظر كل الصور؟')) return;
+                unblockAll();
+            }}>فك حظر كل الصور</button>
+            <p className="fz-adm-note">الصورة المحظورة بتترفض لو اترفعت تاني من الجهاز ده، حتى لو نادي تاني.</p>
+        </div>
+        {rows.length ? <div className="fz-adm-log">
+            {rows.map((r, i) => <div className="fz-adm-logrow" key={`${r.at}-${i}`}>
+                <span className="fz-adm-logtime">{when(r.at)}</span>
+                <span className="fz-adm-logwhat">{r.what}</span>
+            </div>)}
+        </div> : <p className="fz-empty-note">مفيش عمليات متسجلة لسه.</p>}
     </>;
 }

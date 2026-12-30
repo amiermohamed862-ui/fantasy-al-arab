@@ -8,7 +8,7 @@ import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionChec
 import { personCheck } from './personcheck';
 import { fingerprint, sameImage, Fp } from './dupe';
 // النصوص الثابتة بقت تتقرا من اللوحة: أي تعديل فيها بيظهر هنا على طول.
-import { tx } from './adminstore';
+import { tx, isBlocked } from './adminstore';
 
 // Club names as the coaches screen writes them, so both screens read the same.
 const CLUB_LABEL: Record<string, string> = {
@@ -506,6 +506,12 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
             // نفس الصورة اترفعت قبل كده؟ بنوقف قبل أي فحص — مفيش داعي نبعتها للموديل تاني.
             const fpr = await fingerprint(url);
             setFp(fpr);
+            if (isBlocked(fpr)) {
+                setErr('الصورة دي محظورة من إدارة التطبيق — مش هتتقبل تاني.');
+                setImage('');
+                if (input.current) input.current.value = '';
+                return;
+            }
             const hit = findDupe(fpr);
             if (hit) {
                 setErr(`الصورة دي مرفوعة قبل كده في ${hit.where} — مش هتتضاف تاني. ارفع صورة تانية.`);

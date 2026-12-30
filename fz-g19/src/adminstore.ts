@@ -3,6 +3,7 @@
 // مفيش سيرفر ومفيش قاعدة بيانات. الطبقة الوحيدة اللي بتلمس التخزين اسمها adminSync،
 // فلما نركّب Supabase/Firebase بنغيّر pull/push هنا وبس، وباقي اللوحة والتطبيق مابيتغيّروش.
 import { CLUBS, PLAYERS, type Pos } from './data';
+import { sameImage, type Fp } from './dupe';
 
 export const ADMIN = {
     pass: 'fantasy-arab.admin.pass.v1',
@@ -12,6 +13,9 @@ export const ADMIN = {
     sound: 'fantasy-arab.alertsound.v1',
     designs: 'fantasy-arab.designs.v2',
     reviews: 'fantasy-arab.reviews.v1',
+    blocked: 'fantasy-arab.admin.blocked.v1',
+    added: 'fantasy-arab.admin.added.v1',
+    log: 'fantasy-arab.admin.log.v1',
 } as const;
 
 export type Design = { id: string; kind: 'kit' | 'ball'; club: string; title: string; at: number; likes: number; liked: boolean; image: string };
@@ -144,6 +148,92 @@ export function alertsEnabled(): boolean {
     return alertsState().notif;
 }
 
+// ---------- سجل العمليات ----------
+// كل عملية من اللوحة بتتكتب هنا بوقتها، عشان أمير يشوف عمل إيه وامتى (على الجهاز ده).
+export type LogRow = { at: number; what: string };
+
+export function logList(): LogRow[] {
+    const l = read<LogRow[]>(ADMIN.log, []);
+    return Array.isArray(l) ? l : [];
+}
+
+export function logAdd(what: string): void {
+    const l = [{ at: Date.now(), what }, ...logList()].slice(0, 200);
+    write(ADMIN.log, l);
+}
+
+// ---------- صور محظورة ----------
+// صورة محظورة = بصمتها محفوظة، فأي رفع ليها تاني بيترفض من غير ما تتحفظ.
+export function blockedList(): Fp[] {
+    const l = read<Fp[]>(ADMIN.blocked, []);
+    return Array.isArray(l) ? l : [];
+}
+
+export function blockImage(fp: Fp): boolean {
+    if (!fp || !fp.h) return false;
+    const list = blockedList();
+    if (list.some((x) => sameImage(x, fp))) return true;
+    const ok = write(ADMIN.blocked, [fp, ...list].slice(0, 200));
+    if (ok) logAdd('حظر صورة');
+    return ok;
+}
+
+export function isBlocked(fp: Fp | undefined | null): boolean {
+    if (!fp) return false;
+    return blockedList().some((x) => sameImage(x, fp));
+}
+
+export function unblockAll(): boolean {
+    const ok = write(ADMIN.blocked, []);
+    if (ok) logAdd('فك حظر كل الصور');
+    return ok;
+}
+
+// ---------- لاعبين مضافين من اللوحة ----------
+export type AddedPlayer = { id: string; name: string; club: string; pos: Pos; price: number; num?: number };
+
+export function addedPlayers(): AddedPlayer[] {
+    const l = read<AddedPlayer[]>(ADMIN.added, []);
+    return Array.isArray(l) ? l : [];
+}
+
+// بيضيف اللاعبين المضافين على قائمة اللاعبين اللي التطبيق كله بيقرا منها (مرة واحدة لكل id).
+export function applyAddedPlayers(): number {
+    const list = addedPlayers();
+    let n = 0;
+    list.forEach((a) => {
+        if (!a || !a.id || !a.name) return;
+        if (PLAYERS.some((p) => p.id === a.id)) return;
+        const club = CLUBS.find((c) => c.id === a.club);
+        if (!club) return;
+        PLAYERS.push({
+            id: a.id, name: a.name, pos: a.pos, club: a.club, clubName: club.name,
+            price: a.price, num: a.num, posSelectable: true, posConfidence: 'confirmed',
+        });
+        n++;
+    });
+    return n;
+}
+
+export function addPlayerRow(p: AddedPlayer): boolean {
+    const list = addedPlayers();
+    if (list.some((x) => x.id === p.id) || PLAYERS.some((x) => x.id === p.id)) return false;
+    const ok = write(ADMIN.added, [p, ...list]);
+    if (ok) {
+        applyAddedPlayers();
+        logAdd(`إضافة لاعب: ${p.name}`);
+    }
+    return ok;
+}
+
+export function removeAddedPlayer(id: string): boolean {
+    const list = addedPlayers();
+    const row = list.find((x) => x.id === id);
+    const ok = write(ADMIN.added, list.filter((x) => x.id !== id));
+    if (ok) logAdd(`حذف لاعب مضاف: ${row ? row.name : id}`);
+    return ok;
+}
+
 // ---------- التصميمات والمراجعة ----------
 export function designsList(): Design[] {
     const s = read<{ items?: Design[] }>(ADMIN.designs, { items: [] });
@@ -270,3 +360,4 @@ export function playersAll(): typeof PLAYERS {
 
 // التطبيق بيحمّل التعديلات المحفوظة أول ما يفتح.
 applyPlayerOverrides();
+applyAddedPlayers();
