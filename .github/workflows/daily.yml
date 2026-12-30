@@ -27,7 +27,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # 22 مش 20: حارس النتيجة بيستخدم WebSocket الجاهز في Node (من 22 وفوق)
+          # عشان يكلم المتصفح من غير أي مكتبة زيادة.
+          node-version: '22'
           cache: 'npm'
 
       - uses: actions/setup-python@v5

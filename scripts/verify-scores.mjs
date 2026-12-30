@@ -85,6 +85,9 @@ function serve(dir, port) {
 }
 
 function cdp(wsUrl) {
+    if (typeof WebSocket === 'undefined') {
+        throw new Error('WebSocket مش موجود في Node ده — الفحص محتاج Node 22 أو أحدث');
+    }
     const ws = new WebSocket(wsUrl);
     let id = 0;
     const pending = new Map();
