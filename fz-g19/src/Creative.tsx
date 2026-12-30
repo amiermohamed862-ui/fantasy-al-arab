@@ -899,12 +899,6 @@ export function CreativeScreen({ view, onView, openId, onOpen, onBack }: {
             </button>)}
         </div>
 
-        <h2 className="fz-cr-h">الأكثر إعجاباً</h2>
-        {kits.length
-            ? <div className="fz-cr-grid">
-                {kits.slice(0, 6).map((d) => <DesignCard key={d.id} d={d} showClub onLike={() => like(d.id)} onDelete={() => remove(d.id)} onOpen={() => onOpen(d.id)} />)}
-            </div>
-            : <p className="fz-empty-note">لما تنشر تصميمات هتظهر هنا مترتبة بالإعجابات.</p>}
         {viewer}
     </div>;
 }
