@@ -7,7 +7,8 @@
     "build": "node web/build.mjs",
     "data:positions": "python3 positions_research.py",
     "data:build": "python3 build_live_dec26.py",
-    "data": "npm run data:positions && npm run data:build"
+    "data": "npm run data:positions && npm run data:build",
+    "verify:scores": "node scripts/verify-scores.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
