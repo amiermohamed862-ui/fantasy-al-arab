@@ -28,7 +28,7 @@ import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
 import { alertsEnabled } from './adminstore';
 import { Account, loadAccount, sessionUnlocked } from './account';
-import { PinGate } from './authgate';
+import { PinGate, PinSetup } from './authgate';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -1154,7 +1154,7 @@ export function App() {
     const [leagueOpen, setLeagueOpen] = useState(true);
     // الحساب والقفل: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش)، فالقفل مش بيمنع حد.
     // أول ما يبقى فيه حساب عليه ٤ أرقام، القفل بيظهر على شاشة البطولة.
-    const [account] = useState<Account | null>(() => loadAccount());
+    const [account, setAccount] = useState<Account | null>(() => loadAccount());
     const [unlocked, setUnlocked] = useState<boolean>(() => sessionUnlocked());
     const [posFilter, setPosFilter] = useState<Pos | 'all'>('all');
     const [query, setQuery] = useState('');
@@ -2327,6 +2327,10 @@ export function App() {
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
                 {pinLocked && account ? <PinGate account={account} onUnlock={() => setUnlocked(true)} /> : null}
             </>
+            : null}
+        {/* أول مرة بعد الدخول: ٤ أرقام قبل ما يشوف أي حاجة. مش بيظهر دلوقتي لأن مفيش حساب. */}
+        {account && !account.pin
+            ? <div className="fz-pin-stepup"><PinSetup account={account} onDone={(a) => setAccount(a)} /></div>
             : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>

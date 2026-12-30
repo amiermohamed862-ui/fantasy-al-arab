@@ -3732,3 +3732,5 @@ img {
 /* القفل لازم يبقى فوق شاشة البطولة (z-index 400) وفوق أي طبقة تانية */
 .fz-auth-veil { z-index: 600; }
 .fz-pin-done { z-index: 700; }
+/* خطوة الرقم السري بعد الدخول مباشرة: بتغطي الشاشة لحد ما الرقم يتعمل */
+.fz-pin-stepup { position: fixed; inset: 0; z-index: 650; background: #0b0d10; overflow-y: auto; }
