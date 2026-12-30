@@ -125,6 +125,74 @@ function measure(img: HTMLImageElement): ImgStats | null {
     return { skin: 0, flat: flat / n, clusters: 0, edge: 0, noise: diffs[Math.floor(diffs.length / 2)] || 0 };
 }
 
+// --- سكرين شوت مرفوض ------------------------------------------------------
+// طلب أمير ٣٠/١٢: مفيش سكرين شوت يتقبل في ابداع — لا في الكورة ولا في الطقم.
+// السكرين شوت بيتعرف بحاجتين مش موجودين في صورة كاميرا حقيقية:
+//   ١) نسبة أبعاد شاشة موبايل (طويلة) + مساحة كبيرة لونها مسطّح.
+//   ٢) كمية حواف حادة كتير جوه مساحة مسطّحة (نص وواجهة وأزرار).
+// صورة كورة/طقم بتصميم مسطّح نسبة أبعادها مش طويلة، فمش بتقع في الشرط الأول.
+type ShotCheck = { shot: boolean; aspect: number; flat: number; edge: number; rows: number };
+
+function screenshotCheck(img: HTMLImageElement): ShotCheck {
+    const S = 300;
+    const aspect = img.naturalHeight && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const ctx = c.getContext('2d');
+    if (!ctx) return { shot: false, aspect, flat: 0, edge: 0, rows: 0 };
+    ctx.drawImage(img, 0, 0, S, S);
+    const px = ctx.getImageData(0, 0, S, S).data;
+    const gray = new Float32Array(S * S);
+    for (let i = 0; i < S * S; i++) gray[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+    // نسبة البكسلات المسطّحة (اللي جنبها زيها بالظبط)
+    let flat = 0;
+    for (let y = 1; y < S - 1; y++) {
+        for (let x = 1; x < S - 1; x++) {
+            const i = y * S + x;
+            if (Math.abs(gray[i] - gray[i - 1]) < 2 && Math.abs(gray[i] - gray[i + 1]) < 2
+                && Math.abs(gray[i] - gray[i - S]) < 2 && Math.abs(gray[i] - gray[i + S]) < 2) flat++;
+        }
+    }
+    flat /= S * S;
+    // حواف قوية (نص/أزرار)
+    let edge = 0;
+    for (let y = 1; y < S - 1; y++) {
+        for (let x = 1; x < S - 1; x++) {
+            const i = y * S + x;
+            if (Math.abs(gray[i] - gray[i + 1]) + Math.abs(gray[i] - gray[i + S]) > 70) edge++;
+        }
+    }
+    edge /= S * S;
+    // صفوف شبه موحّدة تمامًا (شرايط الواجهة)
+    let rows = 0;
+    for (let y = 0; y < S; y += 2) {
+        let same = 0;
+        for (let x = 1; x < S; x++) if (Math.abs(gray[y * S + x] - gray[y * S]) < 3) same++;
+        if (same / (S - 1) >= 0.97) rows++;
+    }
+    rows /= Math.ceil(S / 2);
+    const tall = aspect >= 1.85 && flat >= 0.5;
+    const uiLike = flat >= 0.5 && edge >= 0.055;
+    return { shot: tall || uiLike, aspect, flat, edge, rows };
+}
+
+function screenshotFile(file: File): Promise<ShotCheck> {
+    return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            const r = screenshotCheck(img);
+            URL.revokeObjectURL(url);
+            resolve(r);
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve({ shot: false, aspect: 1, flat: 0, edge: 0, rows: 0 });
+        };
+        img.src = url;
+    });
+}
+
 // --- circle in a photo ---------------------------------------------------
 // Scans for a large closed circular edge: the ball in a real photo sits on
 // grass and a crowd, so the outline of the ball itself is the only reliable
@@ -391,7 +459,6 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
     const [image, setImage] = useState('');
     const [err, setErr] = useState('');
     const [warn, setWarn] = useState('');
-    const [held, setHeld] = useState('');
     const [done, setDone] = useState(false);
     // سبب الشك لو الفحص ما قدرش يتأكد من كل حاجة — الصورة وقتها بتروح «محتاج مراجعة».
     const [doubt, setDoubt] = useState('');
@@ -421,11 +488,20 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
     // Checks never stop a photo the user picked on purpose: a weak crest match
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
-        setErr(''); setWarn(''); setDone(false); setHeld(''); setSent(''); setDoubt('');
+        setErr(''); setWarn(''); setDone(false); setSent(''); setDoubt('');
         setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed(''); setFp(null);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
+            // السكرين شوت بيتفحص على الملف الأصلي قبل التصغير (التصغير بيقصّ مربع).
+            const sc = await screenshotFile(f);
+            (window as any).__fzShot = sc;
+            if (sc.shot) {
+                setErr('الصورة دي سكرين شوت — مش بنقبل سكرين شوت هنا. صوّر الكورة أو الطقم بالموبايل وارفع الصورة نفسها.');
+                setImage('');
+                if (input.current) input.current.value = '';
+                return;
+            }
             const url = await shrinkImage(f, 700);
             // نفس الصورة اترفعت قبل كده؟ بنوقف قبل أي فحص — مفيش داعي نبعتها للموديل تاني.
             const fpr = await fingerprint(url);
@@ -469,8 +545,10 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                 (window as any).__fzDebug = b;
                 if (!b.ok) {
                     if ((b.flat ?? 1) >= 0.5) {
-                        setHeld(url);
-                        setErr('الصورة دي شكلها سكرين شوت مش صورة كورة. لو فيها كورة فعلاً اضغط "ارفعها زي ما هي".');
+                        // خلفية مسطّحة = شكل شاشة مش صورة كورة: مفيش استثناء ومفيش «ارفعها زي ما هي».
+                        setErr('الصورة دي شكلها سكرين شوت مش صورة كورة — مش بنقبل سكرين شوت هنا. صوّر الكورة بالموبايل.');
+                        setImage('');
+                        if (input.current) input.current.value = '';
                         return;
                     }
                     setErr('الشكل مش كروي — لازم الكورة تبان دايرة واضحة في الصورة. جرّب صورة تانية.');
@@ -552,7 +630,6 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
         {kind === 'kit' && err && !image
             ? <button type="button" className="fz-cr-sec" onClick={() => { setErr(''); if (input.current) { input.current.value = ''; input.current.click(); } }}>غيّر الصورة</button>
             : null}
-        {held ? <button type="button" className="fz-cr-anyway" onClick={() => { setImage(held); setHeld(''); setErr(''); setWarn(''); setChecked(true); setDoubt('الشكل مش متأكدين إنه كورة — الفان رفعها بنفسه، فهي محتاجة مراجعة قبل الجاليري.'); }}>ارفعها زي ما هي</button> : null}
         {warn ? <p className="fz-cr-warn">{warn}</p> : null}
         {checking
             ? <p className="fz-cr-check">{kind === 'kit'
@@ -578,7 +655,7 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
         {image
             ? <>
                 <div className="fz-cr-actions">
-                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); setSent(''); setDoubt(''); setFp(null); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
+                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setDone(false); setSent(''); setDoubt(''); setFp(null); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
                     <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !(team && ready)} onClick={publish}>{done ? (sent === 'review' ? 'راحت للمراجعة ✓' : 'اتنشر ✓') : 'انشر'}</button>
                 </div>
                 {sent ? <p className={sent === 'review' ? 'fz-cr-warn' : 'fz-cr-pass'}>{sent === 'review'
