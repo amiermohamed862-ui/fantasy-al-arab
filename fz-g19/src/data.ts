@@ -39,6 +39,16 @@ EGYPT.table.forEach((row) => {
 export const CLUB_365: Record<string, string> = {};
 EGYPT.clubs.forEach((c) => { if (c.appId) CLUB_365[String(c.id)] = c.appId; });
 
+// الدمج في بول اللاعبين بيغيّر pid بعض الصفوف (نفس اللاعب مسجل مرتين). التشكيلات
+// المحفوظة على الأجهزة لسه على الـpid القديم، ودي الخريطة اللي بيلد الداتا بيبعتها
+// (pidAliases) عشان التطبيق يحوّل القديم للجديد قبل الرسم — وإلا الخانة تفضل فاضية.
+export const PID_ALIASES: Record<string, string> =
+    ((LIVE as { pidAliases?: Record<string, string> }).pidAliases) || {};
+
+export function remapPid(id: string): string {
+    return PID_ALIASES[id] || id;
+}
+
 export const PLAYERS: Player[] = LIVE.egyptPlayers.map((p) => ({
     id: p.id,
     name: p.name,

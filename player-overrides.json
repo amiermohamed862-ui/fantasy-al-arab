@@ -1,0 +1,181 @@
+{
+ "asOf": "2026-12-30",
+ "note": "تصحيحات ثابتة على بول اللاعبين، بيطبقها build_live_dec26.py كل يوم بعد التعريب وقبل النشر، فمش بتضيع مع التحديث اليومي. merges = نفس اللاعب مسجل مرتين. adds = لاعبين اتأكدوا من مصدر منشور (مركز + رقم قميص).",
+ "merges": [
+  {
+   "keep": "tm975359",
+   "drop": "116536",
+   "name": "محمد أحمد شرقية",
+   "clubApp": "modern",
+   "why": "نفس اللاعب مرتين: مودرن سبورت، مركز DF، رقم قميص 3، والاسمين بيشيروا لنفس الشخص (محمد شرقية / محمد أحمد شرقية). اتساب الصف اللي مركزه مؤكد وعنده قيمة سوقية.",
+   "sources": [
+    "https://www.gomhuriaonline.com/5079180",
+    "https://www.egy2day.com/zed-smouha-modern-masry-round-13/"
+   ]
+  },
+  {
+   "keep": "tm308526",
+   "drop": "49596",
+   "name": "محمود حمدي الونش",
+   "clubApp": "zamalek",
+   "why": "نفس اللاعب مرتين: الزمالك، مركز DF، رقم قميص 28. اتساب الصف اللي اسمه الكامل وعنده قيمة سوقية (tm308526).",
+   "sources": [
+    "https://mwlana.com/details/563320/"
+   ]
+  },
+  {
+   "keep": "tm403405",
+   "drop": "49900",
+   "name": "أحمد رمضان بيكهام",
+   "clubApp": "ceramica",
+   "why": "نفس اللاعب: أحمد رمضان بيكهام، مدافع سيراميكا رقم 4. الصف اللي اتشال كان اسمه «أحمد رمضان» بس، واللي فضل عنده قيمة سوقية (800 ألف).",
+   "sources": [
+    "https://www.egypttelegraph.com/news/309187",
+    "https://www.egyptianproleague.com/team/31/detials/12723/squad",
+    "https://www.transfermarkt.com/beckham/profil/spieler/..."
+   ]
+  },
+  {
+   "keep": "tm802891",
+   "drop": "79779",
+   "name": "أحمد بلية",
+   "clubApp": "gouna",
+   "why": "نفس اللاعب مرتين: الجونة، مدافع، رقم 20. قائمة الرابطة الرسمية فيها «أحمد بلية» بس.",
+   "sources": [
+    "https://www.egyptianproleague.com/team/4/detials/617/squad"
+   ]
+  },
+  {
+   "keep": "tm846882",
+   "drop": "86630",
+   "name": "محمد شريف حتحوت",
+   "clubApp": "enppi",
+   "why": "نفس اللاعب مرتين: إنبي، وسط، رقم 11. قائمة الرابطة الرسمية فيها «محمد شريف حتحوت» بس.",
+   "sources": [
+    "https://www.egyptianproleague.com/team/26/detials/150/squad"
+   ]
+  },
+  {
+   "keep": "tm1224063",
+   "drop": "178460",
+   "name": "حازم العسكري",
+   "clubApp": "mahalla",
+   "why": "نفس اللاعب مرتين: غزل المحلة، مهاجم، رقم 99. قائمة الرابطة الرسمية فيها «حازم العسكري» بس.",
+   "sources": [
+    "https://www.egyptianproleague.com/team/21/detials/7/squad"
+   ]
+  },
+  {
+   "keep": "tm801362",
+   "drop": "81978",
+   "name": "عبدالرحمن رزق اللمبي",
+   "clubApp": "modern",
+   "why": "نفس اللاعب مرتين: مودرن سبورت، وسط، رقم 88. قائمة الرابطة الرسمية فيها «عبدالرحمن رزق اللمبي» بس.",
+   "sources": [
+    "https://www.egyptianproleague.com/team/34/detials/12724/squad"
+   ]
+  },
+  {
+   "keep": "tm1109261",
+   "drop": "188259",
+   "name": "خالد عبد الشافي شيفو",
+   "clubApp": "nbe",
+   "why": "نفس اللاعب: البنك الأهلي أعلن ضم «خالد عبد الشافي شيفو» في 2024، ورقمه 13 مدافع في قائمة الرابطة الرسمية.",
+   "sources": [
+    "https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875",
+    "https://www.egyptianproleague.com/team/21/detials/2188/squad"
+   ]
+  },
+  {
+   "keep": "tm968009",
+   "drop": "121843",
+   "name": "محمد سعيد مكرونة",
+   "clubApp": "smouha",
+   "why": "نفس اللاعب مرتين: سموحة، مهاجم، رقم 14 (مكارونا = مكرونة). قائمة الرابطة الرسمية فيها «محمد سعيد» رقم 14.",
+   "sources": [
+    "https://www.egyptianproleague.com/team/30/detials/860/squad",
+    "https://www.vetogate.com/5801033"
+   ]
+  }
+ ],
+ "adds": [
+  {
+   "pid": "ov-kaied",
+   "name": "آدم كايد",
+   "nameEn": "Adam Kaied",
+   "pos": "MF",
+   "num": 18,
+   "clubApp": "zamalek",
+   "mv": 450000,
+   "posConfidence": "confirmed",
+   "sources": [
+    "https://www.yallakora.com/egyptian-league/2977/player/81814/",
+    "https://elgoon.com/player/105458",
+    "https://www.fotmob.com/ar/players/1254150/adam-kaied"
+   ],
+   "why": "غايب عن الزمالك بإصابة في السمانة ومش موجود في القاعدة. المركز وسط والرقم 18 في يلا كورة والجون وفوتموب."
+  },
+  {
+   "pid": "ov-kabaka",
+   "name": "أحمد خالد كباكا",
+   "nameEn": "Ahmed Khaled Kabaka",
+   "pos": "MF",
+   "num": 34,
+   "clubApp": "ahly",
+   "mv": null,
+   "posConfidence": "confirmed",
+   "sources": [
+    "https://www.transfermarkt.com/kabaka/profil/spieler/1158728",
+    "https://ar.wikipedia.org/wiki/%D8%A3%D8%AD%D9%85%D8%AF_%D8%AE%D8%A7%D9%84%D8%AF_%D9%83%D8%A8%D8%A7%D9%83%D8%A7",
+    "https://www.alahlyegypt.com/ar/football/first-team"
+   ],
+   "why": "وسط مدافع، رقم 34 (ترانسفير ماركت)، وفي قائمة الأهلي الرسمية. مش في القاعدة."
+  },
+  {
+   "pid": "ov-hawash",
+   "name": "أحمد نادر حواش",
+   "nameEn": "Ahmed Nader Hawash",
+   "pos": "MF",
+   "num": 7,
+   "clubApp": "enppi",
+   "mv": null,
+   "posConfidence": "confirmed",
+   "posNote": "الموقع الرسمي لرابطة الأندية ويلا كورة: وسط. كووورة والجون ويلا شوت: مهاجم/جناح. اتاخد بالموقع الرسمي.",
+   "sources": [
+    "https://www.egyptianproleague.com/team/26/detials/150/squad",
+    "https://www.yallakora.com/egyptian-league-cup/3055/player/76108/",
+    "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%84%D8%A7%D8%B9%D8%A8/%D8%A3%D8%AD%D9%85%D8%AF-%D9%86%D8%A7%D8%AF%D8%B1-%D8%AD%D9%88%D8%A7%D8%B4/b7KoJ2xEM98nHKJSG1jyH"
+   ],
+   "why": "مدافع/وسط إنبي اللي اتطرد أمام البنك الأهلي في الجولة 13، ومش موجود في القاعدة."
+  }
+ ],
+ "leftUnmerged": [
+  {
+   "club": "بترول أسيوط",
+   "num": 19,
+   "rows": [
+    "إبراهيم عباس (243416)",
+    "محمد هشه (243418)"
+   ],
+   "why": "أسماء مختلفة تمامًا ومراكز مختلفة في البيانات، فالأغلب لاعبين مختلفين بنفس الرقم. محتاج تصحيح رقم مش دمج."
+  },
+  {
+   "club": "وادي دجلة",
+   "num": 24,
+   "rows": [
+    "محمد رجب (100793)",
+    "ريجا (tm825116)"
+   ],
+   "why": "رويا سبورت بتسجل «ريغا» كمدافع دجلة رقم 24، وكورة بلس بتقول إن دجلة ضم «محمد رجب الصافي» مدافع في 2025. يبقى اتنين مختلفين بنفس الرقم."
+  },
+  {
+   "club": "وادي دجلة",
+   "num": 13,
+   "rows": [
+    "زياد محمد (218407)",
+    "زياد صيام (tm1435573)"
+   ],
+   "why": "مفيش مصدر بيربط الاسمين. موقع دجلة الرسمي بيحط زياد صيام على 45، وفيل جول وفوتموب على 13. محتاج تأكيد قبل أي دمج."
+  }
+ ]
+}

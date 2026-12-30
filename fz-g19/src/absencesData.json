@@ -1,1 +1,330 @@
-{"generatedAt":"2026-12-28T08:15:00+02:00","season":"2026/27","round":13,"roundLabel":"الجولة 13","window":{"firstKickoff":"2026-12-27T15:00:00+00:00","lastKickoff":"2026-12-29T18:00:00+00:00"},"note":"غيابات مؤكدة من مصادر منشورة أو من عقوبات رابطة الأندية. مفيش لاعب متحطوط من غير سطر مصدر. اللي مش في القايمة معناه مفيش خبر مؤكد عنه، مش إنه متاح.","entries":[{"pid":"tm308526","name":"محمود حمدي الونش","pos":"DF","num":28,"clubApp":"zamalek","club":"الزمالك","reason":"إصابة","cause":"إصابة","note":"مزق عضلي في العضلة الخلفية أمام طلائع الجيش — غياب من 10 لـ14 يوم","rounds":[13],"confidence":"confirmed","source":"القاهرة 24","sourceUrl":"https://www.cairo24.com/2554152","asOf":"2026-12-26","fixture":{"opponentApp":"pyramids","opponent":"بيراميدز","home":false,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"49591","name":"أحمد فتوح","pos":"DF","num":13,"clubApp":"zamalek","club":"الزمالك","reason":"إصابة","cause":"إصابة","note":"إصابة في العضلة الضامة","rounds":[13],"confidence":"confirmed","source":"يلا كورة","sourceUrl":"https://www.yallakora.com/egyptian-league/3031/news/579729/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83-%d8%a3%d9%85%d8%a7%d9%85-%d8%a8%d9%8a%d8%b1%d8%a7%d9%85%d9%8a%d8%af%d8%b2-%d9%88%d8%b9%d9%88%d8%af%d8%a9-%d8%ab%d9%84%d8%a7%d8%ab%d9%8a","asOf":"2026-12-26","fixture":{"opponentApp":"pyramids","opponent":"بيراميدز","home":false,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"85854","name":"عمرو ناصر","pos":"FW","num":90,"clubApp":"zamalek","club":"الزمالك","reason":"إصابة","cause":"إصابة","note":"إصابة في العضلة الخلفية","rounds":[13],"confidence":"confirmed","source":"القاهرة مباشر","sourceUrl":"https://www.cairomubasher.com/288966","asOf":"2026-12-26","fixture":{"opponentApp":"pyramids","opponent":"بيراميدز","home":false,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"tm960831","name":"أحمد الجفالي","pos":"FW","num":21,"clubApp":"zamalek","club":"الزمالك","reason":"إصابة","cause":"إصابة","note":"إصابة في العضلة الخلفية","rounds":[13],"confidence":"confirmed","source":"القاهرة مباشر","sourceUrl":"https://www.cairomubasher.com/288966","asOf":"2026-12-26","fixture":{"opponentApp":"pyramids","opponent":"بيراميدز","home":false,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"138727","name":"شيكو بانزا","pos":"MF","num":81,"clubApp":"zamalek","club":"الزمالك","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث أمام طلائع الجيش — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (FilGoal)","sourceUrl":"https://www.filgoal.com/articles/544935","asOf":"2026-12-26","fixture":{"opponentApp":"pyramids","opponent":"بيراميدز","home":false,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"79803","name":"أحمد شريف","pos":"FW","num":31,"clubApp":"zamalek","club":"الزمالك","reason":"إيقاف","cause":"طرد","note":"طرد بإنذارين في مباراة طلائع الجيش — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (FilGoal)","sourceUrl":"https://www.filgoal.com/articles/544935","asOf":"2026-12-26","fixture":{"opponentApp":"pyramids","opponent":"بيراميدز","home":false,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"51645","name":"ياسر إبراهيم","pos":"DF","num":6,"clubApp":"ahly","club":"الأهلي","reason":"إيقاف","cause":"قرار الرابطة","note":"اعتداء على لاعب بدون كرة بعد نهاية مباراة سيراميكا — إيقاف 3 مباريات (الجولة 13 أولى المباريات)","rounds":[13,14,15],"confidence":"confirmed","source":"رابطة الأندية (FilGoal)","sourceUrl":"https://www.filgoal.com/articles/544935","asOf":"2026-12-26","fixture":{"opponentApp":"ittihad","opponent":"الاتحاد السكندري","home":true,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"124950","name":"عمر الساعي","pos":"MF","num":15,"clubApp":"ahly","club":"الأهلي","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث أمام سيراميكا — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (FilGoal)","sourceUrl":"https://www.filgoal.com/articles/544935","asOf":"2026-12-26","fixture":{"opponentApp":"ittihad","opponent":"الاتحاد السكندري","home":true,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"51509","name":"محمد هاني","pos":"DF","num":30,"clubApp":"ahly","club":"الأهلي","reason":"إصابة","cause":"إصابة","note":"إجهاد في العضلة الضامة اليسرى والجهاز الطبي أوصى بإبعاده","rounds":[13],"confidence":"confirmed","source":"مبتدا","sourceUrl":"https://www.mobtada.com/sports/1682288/%D9%82%D9%85%D8%B5%D8%A7%D9%86-%D9%8A%D9%81%D8%A7%D8%B6%D9%84-%D8%A8%D9%8A%D9%86-3-%D9%84%D8%A7%D8%B9%D8%A8%D9%8A%D9%86-%D9%84%D8%AA%D8%B9%D9%88%D9%8A%D8%B6-%D8%BA%D9%8A%D8%A7%D8%A8-%D9%87%D8%A7%D9%86%D9%8A-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF","asOf":"2026-12-26","fixture":{"opponentApp":"ittihad","opponent":"الاتحاد السكندري","home":true,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"188372","name":"عمرو الجزار","pos":"DF","num":26,"clubApp":"ahly","club":"الأهلي","reason":"إصابة","cause":"إصابة","note":"قطع في الرباط الصليبي — غياب مستمر، خارج قائمة مباراة الاتحاد","rounds":[13],"confidence":"confirmed","source":"اليوم السابع","sourceUrl":"https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875","asOf":"2026-12-25","fixture":{"opponentApp":"ittihad","opponent":"الاتحاد السكندري","home":true,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"81857","name":"يوسف بلعمري","pos":"DF","num":20,"clubApp":"ahly","club":"الأهلي","reason":"إصابة","cause":"إصابة","note":"قطع في الرباط الصليبي — غياب مستمر، خارج قائمة مباراة الاتحاد","rounds":[13],"confidence":"confirmed","source":"اليوم السابع","sourceUrl":"https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875","asOf":"2026-12-25","fixture":{"opponentApp":"ittihad","opponent":"الاتحاد السكندري","home":true,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"10675","name":"حسام حسن","pos":"FW","num":10,"clubApp":"ittihad","club":"الاتحاد السكندري","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث أمام زد — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"يلا كورة","sourceUrl":"https://www.yallakora.com/news/579698/%d8%b9%d9%84%d9%89-%d8%b1%d8%a3%d8%b3%d9%87%d9%85-%d8%ad%d8%b3%d8%a7%d9%85-%d8%ad%d8%b3%d9%86-%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%a7%d8%aa%d8%ad%d8%a7%d8%af-%d8%a7%d9%84%d8%b3%d9%83%d9%86%d8%af%d8%b1%d9%8a-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a","asOf":"2026-12-26","fixture":{"opponentApp":"ahly","opponent":"الأهلي","home":false,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"85918","name":"ميدو مصطفى","pos":"DF","num":7,"clubApp":"ittihad","club":"الاتحاد السكندري","reason":"إصابة","cause":"إصابة","note":"تمزق في أربطة الكاحل أمام إنبي — غياب من 4 لـ6 أسابيع","rounds":[13,14,15],"confidence":"confirmed","source":"يلا كورة","sourceUrl":"https://www.yallakora.com/news/579698/%d8%b9%d9%84%d9%89-%d8%b1%d8%a3%d8%b3%d9%87%d9%85-%d8%ad%d8%b3%d8%a7%d9%85-%d8%ad%d8%b3%d9%86-%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%a7%d8%aa%d8%ad%d8%a7%d8%af-%d8%a7%d9%84%d8%b3%d9%83%d9%86%d8%af%d8%b1%d9%8a-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a","asOf":"2026-12-26","fixture":{"opponentApp":"ahly","opponent":"الأهلي","home":false,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"tm933697","name":"أحمد السيد","pos":"MF","num":19,"clubApp":"ittihad","club":"الاتحاد السكندري","reason":"إصابة","cause":"إصابة","note":"إصابة في العضلة الضامة","rounds":[13],"confidence":"confirmed","source":"يلا كورة","sourceUrl":"https://www.yallakora.com/news/579698/%d8%b9%d9%84%d9%89-%d8%b1%d8%a3%d8%b3%d9%87%d9%85-%d8%ad%d8%b3%d8%a7%d9%85-%d8%ad%d8%b3%d9%86-%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%a7%d8%aa%d8%ad%d8%a7%d8%af-%d8%a7%d9%84%d8%b3%d9%83%d9%86%d8%af%d8%b1%d9%8a-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a","asOf":"2026-12-26","fixture":{"opponentApp":"ahly","opponent":"الأهلي","home":false,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"51635","name":"محمد بسام","pos":"GK","num":18,"clubApp":"ceramica","club":"سيراميكا كليوباترا","reason":"إيقاف","cause":"قرار الرابطة","note":"اعتداء على لاعب بدون كرة بعد نهاية مباراة الأهلي — إيقاف 3 مباريات (الجولات 13 و14 و15)","rounds":[13,14,15],"confidence":"confirmed","source":"رابطة الأندية (FilGoal)","sourceUrl":"https://www.filgoal.com/articles/544935","asOf":"2026-12-26","fixture":{"opponentApp":"gaish","opponent":"طلائع الجيش","home":false,"kickoff":"2026-12-29T15:00:00+00:00"}},{"pid":"122225","name":"جاستيس أرثر","pos":"DF","num":24,"clubApp":"ceramica","club":"سيراميكا كليوباترا","reason":"إيقاف","cause":"قرار الرابطة","note":"تلفظ بألفاظ بذيئة تجاه لاعبي المنافس — إيقاف 3 مباريات (الجولات 13 و14 و15)","rounds":[13,14,15],"confidence":"confirmed","source":"رابطة الأندية (FilGoal)","sourceUrl":"https://www.filgoal.com/articles/544935","asOf":"2026-12-26","fixture":{"opponentApp":"gaish","opponent":"طلائع الجيش","home":false,"kickoff":"2026-12-29T15:00:00+00:00"}},{"pid":"tm731665-b","name":"عبد الرحمن سمير","pos":"GK","num":null,"clubApp":"enppi","club":"إنبي","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (البلد)","sourceUrl":"https://www.elbalad.news/7232705","asOf":"2026-12-26","fixture":{"opponentApp":"nbe","opponent":"البنك الأهلي","home":true,"kickoff":"2026-12-27T15:00:00+00:00"}},{"pid":"60475","name":"أحمد أيمن","pos":"DF","num":23,"clubApp":"degla","club":"وادي دجلة","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (البلد)","sourceUrl":"https://www.elbalad.news/7232705","asOf":"2026-12-26","fixture":{"opponentApp":"asyut","opponent":"بترول أسيوط","home":true,"kickoff":"2026-12-29T15:00:00+00:00"}},{"pid":"188277","name":"موري توريه","pos":"MF","num":20,"clubApp":"mahalla","club":"غزل المحلة","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (البلد)","sourceUrl":"https://www.elbalad.news/7232705","asOf":"2026-12-26","fixture":{"opponentApp":"gouna","opponent":"الجونة","home":false,"kickoff":"2026-12-28T15:00:00+00:00"}},{"pid":"192776","name":"مهاب سامي","pos":"DF","num":15,"clubApp":"qanah","club":"القناة","reason":"إيقاف","cause":"تراكم إنذارات","note":"الإنذار الثالث — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (البلد)","sourceUrl":"https://www.elbalad.news/7232705","asOf":"2026-12-26","fixture":{"opponentApp":"petrojet","opponent":"بتروجت","home":true,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"85879","name":"أحمد يوسف","pos":"MF","num":12,"clubApp":"modern","club":"مودرن سبورت","reason":"إيقاف","cause":"طرد","note":"طرد بإنذارين أمام بتروجت — إيقاف مباراة واحدة","rounds":[13],"confidence":"confirmed","source":"رابطة الأندية (البلد)","sourceUrl":"https://www.elbalad.news/7232705","asOf":"2026-12-26","fixture":{"opponentApp":"masry","opponent":"المصري البورسعيدي","home":true,"kickoff":"2026-12-29T18:00:00+00:00"}},{"pid":"104391","name":"أحمد العش","pos":"DF","num":3,"clubApp":"mahalla","club":"غزل المحلة","reason":"إيقاف","cause":"إيقاف","note":"موقوف — من بيانات المباراة","rounds":[13],"confidence":"match-data","source":"elgoon بيانات المباراة","sourceUrl":"https://elgoon.com/m/4804933","asOf":"2026-12-26","fixture":{"opponentApp":"gouna","opponent":"الجونة","home":false,"kickoff":"2026-12-28T15:00:00+00:00"}},{"pid":"187885","name":"رشاد المتولي","pos":"MF","num":8,"clubApp":"nbe","club":"البنك الأهلي","reason":"إصابة","cause":"إصابة","note":"إصابة في الركبة — من بيانات المباراة","rounds":[13],"confidence":"match-data","source":"elgoon بيانات المباراة","sourceUrl":"https://elgoon.com/m/4804932","asOf":"2026-12-26","fixture":{"opponentApp":"enppi","opponent":"إنبي","home":false,"kickoff":"2026-12-27T15:00:00+00:00"}},{"pid":"196516","name":"أحمد زكي","pos":"FW","num":11,"clubApp":"gouna","club":"الجونة","reason":"إصابة","cause":"إصابة","note":"إصابة — من بيانات المباراة","rounds":[13],"confidence":"match-data","source":"elgoon بيانات المباراة","sourceUrl":"https://elgoon.com/m/4804933","asOf":"2026-12-26","fixture":{"opponentApp":"mahalla","opponent":"غزل المحلة","home":true,"kickoff":"2026-12-28T15:00:00+00:00"}},{"pid":"121650","name":"بركات حجاج","pos":"DF","num":25,"clubApp":"petrojet","club":"بتروجت","reason":"إصابة","cause":"إصابة","note":"إصابة في غضروف الركبة — من بيانات المباراة","rounds":[13],"confidence":"match-data","source":"elgoon بيانات المباراة","sourceUrl":"https://elgoon.com/m/4804926","asOf":"2026-12-27","fixture":{"opponentApp":"qanah","opponent":"القناة","home":false,"kickoff":"2026-12-28T18:00:00+00:00"}},{"pid":"tm369901","name":"محمد حمدي","pos":"DF","num":21,"clubApp":"pyramids","club":"بيراميدز","reason":"إصابة","cause":"إصابة","note":"مش في قائمة المباراة — رجع للتدريبات الجماعية بعد تعافيه من قطع الرباط الصليبي","rounds":[13],"confidence":"confirmed","source":"القاهرة مباشر","sourceUrl":"https://www.cairomubasher.com/289483","asOf":"2026-12-26","fixture":{"opponentApp":"zamalek","opponent":"الزمالك","home":true,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"52967","name":"أسامة جلال","pos":"DF","num":6,"clubApp":"pyramids","club":"بيراميدز","reason":"إصابة","cause":"إصابة","note":"كسر في عظمتي الساق — يواصل البرنامج التأهيلي، ومش في قائمة المباراة","rounds":[13],"confidence":"confirmed","source":"القاهرة مباشر","sourceUrl":"https://www.cairomubasher.com/289483","asOf":"2026-12-26","fixture":{"opponentApp":"zamalek","opponent":"الزمالك","home":true,"kickoff":"2026-12-27T18:00:00+00:00"}},{"pid":"83061","name":"يحيى زكريا","pos":"DF","num":12,"clubApp":"mahalla","club":"غزل المحلة","reason":"إصابة","cause":"إصابة","note":"إصابة — خارج قائمة المحلة الرسمية لمباراة الجونة","rounds":[13],"confidence":"confirmed","source":"اليوم السابع (قائمة المحلة الرسمية)","sourceUrl":"https://www.youm7.com/story/2026/12/27/%D8%AE%D8%A7%D9%84%D8%AF-%D8%AC%D9%84%D8%A7%D9%84-%D9%8A%D8%B9%D9%84%D9%86-%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%BA%D8%B2%D9%84-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A9-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9-%D8%BA%D8%AF%D9%8B%D8%A7/7670993","asOf":"2026-12-27","fixture":{"opponentApp":"gouna","opponent":"الجونة","home":false,"kickoff":"2026-12-28T15:00:00+00:00"}},{"pid":"tm845079","name":"عبده يحيى","pos":"FW","num":63,"clubApp":"mahalla","club":"غزل المحلة","reason":"إصابة","cause":"إصابة","note":"إصابة — خارج قائمة المحلة الرسمية لمباراة الجونة","rounds":[13],"confidence":"confirmed","source":"اليوم السابع (قائمة المحلة الرسمية)","sourceUrl":"https://www.youm7.com/story/2026/12/27/%D8%AE%D8%A7%D9%84%D8%AF-%D8%AC%D9%84%D8%A7%D9%84-%D9%8A%D8%B9%D9%84%D9%86-%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%BA%D8%B2%D9%84-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A9-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9-%D8%BA%D8%AF%D9%8B%D8%A7/7670993","asOf":"2026-12-27","fixture":{"opponentApp":"gouna","opponent":"الجونة","home":false,"kickoff":"2026-12-28T15:00:00+00:00"}}],"revision":"4 — 28/12: اتضاف غيابين للمحلة (يحيى زكريا وعبده يحيى) من قائمة الفريق الرسمية، وتدقيق ملاحظات الأهلي"}
+{
+ "generatedAt": "2026-12-30T08:25:00+02:00",
+ "season": "2026/27",
+ "round": 14,
+ "roundLabel": "الجولة 14",
+ "window": {
+  "firstKickoff": "2027-01-04T15:00:00+00:00",
+  "lastKickoff": "2027-01-05T18:00:00+00:00"
+ },
+ "note": "غيابات مؤكدة للجولة 14 من مصادر منشورة أو من عقوبات رابطة الأندية. عقوبات الجولة 13 لسه ما نزلتش، فأي إيقاف جديد من الرابطة هيتضاف أول ما تنزل. اللي مش في القايمة معناه مفيش خبر مؤكد عنه، مش إنه متاح.",
+ "entries": [
+  {
+   "pid": "51645",
+   "name": "ياسر إبراهيم",
+   "pos": "DF",
+   "num": 6,
+   "clubApp": "ahly",
+   "club": "الأهلي",
+   "reason": "إيقاف",
+   "cause": "قرار الرابطة",
+   "note": "إيقاف 3 مباريات (اعتداء بدون كرة بعد مباراة سيراميكا) — الجولة 14 هي التانية",
+   "rounds": [
+    14,
+    15
+   ],
+   "confidence": "confirmed",
+   "source": "رابطة الأندية (FilGoal)",
+   "sourceUrl": "https://www.filgoal.com/articles/544935",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "gouna",
+    "opponent": "الجونة",
+    "home": true,
+    "kickoff": "2027-01-05T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "51635",
+   "name": "محمد بسام",
+   "pos": "GK",
+   "num": 18,
+   "clubApp": "ceramica",
+   "club": "سيراميكا كليوباترا",
+   "reason": "إيقاف",
+   "cause": "قرار الرابطة",
+   "note": "إيقاف 3 مباريات (اعتداء بدون كرة) — الجولة 14 هي التانية",
+   "rounds": [
+    14,
+    15
+   ],
+   "confidence": "confirmed",
+   "source": "رابطة الأندية (FilGoal)",
+   "sourceUrl": "https://www.filgoal.com/articles/544935",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "masry",
+    "opponent": "المصري البورسعيدي",
+    "home": false,
+    "kickoff": "2027-01-06T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "122225",
+   "name": "جاستيس أرثر",
+   "pos": "DF",
+   "num": 24,
+   "clubApp": "ceramica",
+   "club": "سيراميكا كليوباترا",
+   "reason": "إيقاف",
+   "cause": "قرار الرابطة",
+   "note": "إيقاف 3 مباريات (تلفظ تجاه لاعبي المنافس) — الجولة 14 هي التانية",
+   "rounds": [
+    14,
+    15
+   ],
+   "confidence": "confirmed",
+   "source": "رابطة الأندية (FilGoal)",
+   "sourceUrl": "https://www.filgoal.com/articles/544935",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "masry",
+    "opponent": "المصري البورسعيدي",
+    "home": false,
+    "kickoff": "2027-01-06T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "tm975359",
+   "name": "محمد شرقية",
+   "pos": "DF",
+   "num": 3,
+   "clubApp": "modern",
+   "club": "مودرن سبورت",
+   "reason": "إيقاف",
+   "cause": "طرد",
+   "note": "طرد في الدقيقة 81 أمام المصري (الجولة 13) — إيقاف مباراة",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "الجمهورية + egy2day",
+   "sourceUrl": "https://www.gomhuriaonline.com/5079180",
+   "asOf": "2026-12-29",
+   "fixture": {
+    "opponentApp": "smouha",
+    "opponent": "سموحة",
+    "home": false,
+    "kickoff": "2027-01-04T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "140227",
+   "name": "بابي بادجي",
+   "pos": "FW",
+   "num": 20,
+   "clubApp": "smouha",
+   "club": "سموحة",
+   "reason": "إيقاف",
+   "cause": "طرد",
+   "note": "طرد في الدقيقة 78 أمام زد (الجولة 13) — إيقاف مباراة",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "egy2day",
+   "sourceUrl": "https://www.egy2day.com/zed-smouha-modern-masry-round-13/",
+   "asOf": "2026-12-29",
+   "fixture": {
+    "opponentApp": "modern",
+    "opponent": "مودرن سبورت",
+    "home": true,
+    "kickoff": "2027-01-04T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "tm308526",
+   "name": "محمود حمدي الونش",
+   "pos": "DF",
+   "num": 28,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "تمزق في العضلة الخلفية — غياب مؤكد أمام وادي دجلة 4 يناير",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "بوابة مولانا",
+   "sourceUrl": "https://mwlana.com/details/563320/",
+   "asOf": "2026-12-29",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "49591",
+   "name": "أحمد فتوح",
+   "pos": "DF",
+   "num": 13,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة عضلية — خارج مواجهة وادي دجلة",
+   "rounds": [
+    14
+   ],
+   "confidence": "match-data",
+   "source": "kickoffscore بيانات الجولة 14",
+   "sourceUrl": "https://kickoffscore.com/ar/match/zamalek-sc-vs-wadi-degla/1612331",
+   "asOf": "2026-12-30",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "138727",
+   "name": "شيكو بانزا",
+   "pos": "MF",
+   "num": 81,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "التهابات في العضلة الضامة — غياب عن إنبي (كأس) ووادي دجلة",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "يلا كورة",
+   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/580119/%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%b4%d9%8a%d9%83%d9%88-%d8%a8%d8%a7%d9%86%d8%b2%d8%a7-%d9%8a%d8%ad%d8%b5%d9%84-%d8%b9%d9%84%d9%89-%d8%a5%d8%ac%d8%a7%d8%b2%d8%a9-%d9%88%d9%8a%d8%ba%d9%8a%d8%a8-%d8%b9%d9%86-3-%d9%85%d8%a8%d8%a7%d8%b1%d9%8a%d8%a7%d8%aa-%d9%84%d9%84%d8%b2%d9%85%d8%a7%d9%84%d9%83",
+   "asOf": "2026-12-29",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "188372",
+   "name": "عمرو الجزار",
+   "pos": "DF",
+   "num": 26,
+   "clubApp": "ahly",
+   "club": "الأهلي",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "قطع في الرباط الصليبي — غياب مستمر",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "اليوم السابع",
+   "sourceUrl": "https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875",
+   "asOf": "2026-12-27",
+   "fixture": {
+    "opponentApp": "gouna",
+    "opponent": "الجونة",
+    "home": true,
+    "kickoff": "2027-01-05T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "81857",
+   "name": "يوسف بلعمري",
+   "pos": "DF",
+   "num": 20,
+   "clubApp": "ahly",
+   "club": "الأهلي",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "قطع في الرباط الصليبي — غياب مستمر",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "اليوم السابع",
+   "sourceUrl": "https://www.youm7.com/story/2026/12/27/10-%D8%BA%D9%8A%D8%A7%D8%A8%D8%A7%D8%AA-%D8%AA%D8%B6%D8%B1%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%89-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%89-%D9%81%D9%89-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89/7670875",
+   "asOf": "2026-12-27",
+   "fixture": {
+    "opponentApp": "gouna",
+    "opponent": "الجونة",
+    "home": true,
+    "kickoff": "2027-01-05T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "85918",
+   "name": "ميدو مصطفى",
+   "pos": "DF",
+   "num": 7,
+   "clubApp": "ittihad",
+   "club": "الاتحاد السكندري",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "تمزق في أربطة الكاحل — غياب من 4 لـ6 أسابيع",
+   "rounds": [
+    14,
+    15
+   ],
+   "confidence": "confirmed",
+   "source": "يلا كورة",
+   "sourceUrl": "https://www.yallakora.com/news/579698/%d8%b9%d9%84%d9%89-%d8%b1%d8%a3%d8%b3%d9%87%d9%85-%d8%ad%d8%b3%d8%a7%d9%85-%d8%ad%d8%b3%d9%86-%d9%8a%d9%84%d8%a7-%d9%83%d9%88%d8%b1%d8%a9-%d9%8a%d9%83%d8%b4%d9%81-%d8%ba%d9%8a%d8%a7%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%a7%d8%aa%d8%ad%d8%a7%d8%af-%d8%a7%d9%84%d8%b3%d9%83%d9%86%d8%af%d8%b1%d9%8a-%d8%a3%d9%85%d8%a7%d9%85-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "nbe",
+    "opponent": "البنك الأهلي",
+    "home": false,
+    "kickoff": "2027-01-06T18:00:00+00:00"
+   }
+  },
+  {
+   "pid": "ov-hawash",
+   "name": "أحمد نادر حواش",
+   "pos": "MF",
+   "num": 7,
+   "clubApp": "enppi",
+   "club": "إنبي",
+   "reason": "إيقاف",
+   "cause": "طرد",
+   "note": "طرد في الدقيقة 37 أمام البنك الأهلي (الجولة 13) — إيقاف مباراة",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "3yonnews (تقرير المباراة)",
+   "sourceUrl": "https://3yonnews.com/%d8%a5%d9%86%d8%a8%d9%8a-%d9%88%d8%a7%d9%84%d8%a8%d9%86%d9%83-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a-1-0/",
+   "asOf": "2026-12-27",
+   "fixture": {
+    "opponentApp": "petrojet",
+    "opponent": "بتروجت",
+    "home": false,
+    "kickoff": "2027-01-05T15:00:00+00:00"
+   }
+  },
+  {
+   "pid": "ov-kaied",
+   "name": "آدم كايد",
+   "pos": "MF",
+   "num": 18,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة في عضلة السمانة — غايب عن قمة بيراميدز (الجولة 13) ووادي دجلة (14)",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "يلا كورة / القاهرة مباشر",
+   "sourceUrl": "https://www.cairomubasher.com/288966",
+   "asOf": "2026-12-26",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T15:00:00+00:00"
+   }
+  }
+ ],
+ "revision": "6 — بعد تصحيح التكرار: شرقية بقى tm975359، واتضاف حواش (إيقاف) وكايد (إصابة) بعد ما دخلوا البول"
+}

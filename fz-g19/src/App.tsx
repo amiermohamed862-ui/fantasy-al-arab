@@ -3,7 +3,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'rea
 import { useLocalState } from '@instinct/files';
 import PHOTO_KEY_LIST from './photoKeys.json';
 import { DataStamp, PRICE_SYNC_AR } from './stamp';
-import { cairoDay, CLUBS, CLUB_365, DATA_DATE_AR, FIXTURES, GAMEWEEKS, PLAYERS, Player, Pos } from './data';
+import { cairoDay, CLUBS, CLUB_365, DATA_DATE_AR, FIXTURES, GAMEWEEKS, PID_ALIASES, PLAYERS, Player, Pos } from './data';
 import { Points } from './Points';
 import { MyTeam } from './myteam';
 import { CLUB_COLOR } from './clubColors';
@@ -41,6 +41,30 @@ const AdminGate = lazy(() => import('./Admin').then((m) => ({ default: m.AdminGa
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
+const SQUAD_KEY = 'fantasy-arab.squad.v1';
+
+// الدمج في بول اللاعبين بيغيّر pid بعض الصفوف (نفس اللاعب مسجل مرتين). التشكيلة المحفوظة
+// على الجهاز لسه على الـpid القديم، ومراجعة المراكز بتشيل أي id مش في الداتا — فبنحوّل
+// القديم للجديد في التخزين نفسه قبل أول قراءة، وإلا اللاعب بيتشال والخانة تفضل فاضية.
+function remapStoredSquad() {
+    try {
+        const raw = window.localStorage.getItem(SQUAD_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw) as Squad | null;
+        if (!s || typeof s !== 'object') return;
+        const alias = (id: string) => PID_ALIASES[id] || id;
+        const ids = Array.isArray(s.ids) ? s.ids.map(alias) : [];
+        const bench = Array.isArray(s.bench) ? s.bench.map(alias) : [];
+        const captain = s.captain ? alias(s.captain) : s.captain;
+        const vice = s.vice ? alias(s.vice) : s.vice;
+        const before = JSON.stringify([s.ids, s.bench, s.captain, s.vice]);
+        const after = JSON.stringify([ids, bench, captain, vice]);
+        if (before === after) return;
+        window.localStorage.setItem(SQUAD_KEY, JSON.stringify({ ...s, ids, bench, captain, vice }));
+    } catch (e) { /* التخزين مقفول: التشكيلة هتتصلّح في الجلسة بس */ }
+}
+remapStoredSquad();
+
 const SQUAD_SIZE = 11;      // الأساسي على الملعب
 const BENCH_SIZE = 4;       // البدلاء
 const TEAM_SIZE = 15;       // الفريق كله: ١١ أساسي + ٤ بدلاء

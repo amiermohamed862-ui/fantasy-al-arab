@@ -213,8 +213,8 @@ def build_league(key):
     return {
         'key': key, 'nameAr': d['league']['nameAr'], 'clubs': clubs, 'table': table,
         'results': [g(x) for x in fin], 'upcoming': [g(x) for x in up],
-        # العدّادات بقت تيجي من الملفات الجديدة ناقصة، فبنحسبها من الداتا نفسها بدل ما البيلد يقع.
         'counts': {'clubs': len(clubs), 'games': len(games), 'gamesFinished': len(fin),
+                   # العدّادات بقت تيجي من الملفات الجديدة ناقصة، فبنحسبها من الداتا نفسها بدل ما البيلد يقع.
                    'players': d['counts'].get('players') or len(d['players']),
                    'playersWithStats': d['counts'].get('playersWithStats')
                    or sum(1 for p in d['players'] if p.get('rating') is not None)},
@@ -351,34 +351,65 @@ def dedupe_arabic(rows):
     return rows
 
 
+def apply_overrides(rows):
+    """تصحيحات ثابتة على البول: دمج صفوف مكررة لنفس اللاعب + زيادة لاعبين اتأكدوا من مصدر.
+    ملف player-overrides.json هو المصدر، والخطوة دي بتشتغل كل يوم بعد التعريب، فالتصحيح
+    مش بيضيع مع التحديث اليومي. بترجع كمان خريطة الـids اللي اتشالت (pidAliases) عشان
+    التطبيق يقدر يفتح تشكيلات محفوظة على الـid القديم."""
+    p = 'player-overrides.json'
+    if not os.path.exists(p):
+        print('overrides: none')
+        return rows, {}
+    o = json.load(io.open(p, encoding='utf-8'))
+    aliases = {}
+    for m in o.get('merges', []):
+        keep, drop = m.get('keep'), m.get('drop')
+        keep_row = next((r for r in rows if r['pid'] == keep), None)
+        if keep_row is None:
+            print('override merge skipped (keep missing):', m.get('name'), keep)
+            continue
+        drop_row = next((r for r in rows if r['pid'] == drop), None)
+        if drop_row is not None:
+            if m.get('name'):
+                keep_row['name'] = m['name']
+            if keep_row.get('mv') is None and drop_row.get('mv') is not None:
+                keep_row['mv'] = drop_row['mv']
+            if keep_row.get('num') is None and drop_row.get('num') is not None:
+                keep_row['num'] = drop_row['num']
+            rows[:] = [r for r in rows if r['pid'] != drop]
+            aliases[drop] = keep
+            print('override merged', m.get('name') or keep_row['name'], drop, '->', keep)
+        else:
+            print('override merge (drop already absent):', drop)
+    club_by_app = {c['appId']: c for L in leagues if L['key'] == 'egypt' for c in L['clubs']}
+    have = {r['pid'] for r in rows}
+    for a in o.get('adds', []):
+        if a.get('pid') in have:
+            print('override add skipped (exists):', a.get('pid'))
+            continue
+        c = club_by_app.get(a.get('clubApp'))
+        if not c or a.get('pos') not in ('GK', 'DF', 'MF', 'FW'):
+            print('override add skipped (club/pos):', a.get('name'))
+            continue
+        rows.append({
+            'pid': a['pid'], 'id': a['pid'], 'name': a['name'], 'nameEn': a.get('nameEn'),
+            'pos': a['pos'], 'posUnknown': False, 'posSelectable': True, 'posChangedFrom': None,
+            'posConfidence': a.get('posConfidence') or 'confirmed',
+            'club': c['appId'], 'clubName': c['name'],
+            'price': None, 'num': a.get('num'),
+            'goals': None, 'assists': None, 'rating': None, 'mv': a.get('mv'),
+        })
+        print('override added', a['name'], a['clubApp'], a['pos'], a.get('num'))
+    return rows, aliases
+
+
 rows = drop_coaches(rows)
 rows = apply_positions(rows)
 rows = drop_unknown_positions(rows)
 rows = arabize(rows)
 rows = dedupe_arabic(rows)
-
-# قرارات تقاعد بيدوية (pid قديم → pid جديد): الصف القديم بيتشال نهائيًا، والغيابات
-# اللي متثبتة على الـpid القديم بتتحول للجديد عشان اللاعب يفضل ظاهر في «غيابات الجولة».
-import os
-RETIRE = {}
-if os.path.exists('pid-retire.json'):
-    RETIRE = json.load(io.open('pid-retire.json', encoding='utf-8'))
-if RETIRE:
-    live_pids = {r['pid'] for r in rows}
-    gone = [old for old, v in RETIRE.items() if v.get('keep') in live_pids]
-    rows = [r for r in rows if r['pid'] not in gone]
-    print('retired pids:', [(old, RETIRE[old]['keep']) for old in gone])
-    ABS_PATH = 'fz-g19/src/absencesData.json'
-    if gone and os.path.exists(ABS_PATH):
-        absf = json.load(io.open(ABS_PATH, encoding='utf-8'))
-        moved = []
-        for e in absf.get('entries', []):
-            if str(e.get('pid')) in RETIRE and RETIRE[str(e.get('pid'))].get('keep') in live_pids:
-                moved.append((e.get('name'), e.get('pid'), RETIRE[str(e.get('pid'))]['keep']))
-                e['pid'] = RETIRE[str(e.get('pid'))]['keep']
-        if moved:
-            io.open(ABS_PATH, 'w', encoding='utf-8').write(json.dumps(absf, ensure_ascii=False, separators=(',', ':')))
-            print('absence pids remapped:', moved)
+rows, pid_aliases = apply_overrides(rows)
+fill_prices(rows)
 arabize_stats(rows)
 missing_names = sum(1 for r in rows if not r['nameEn'] == r['name'])
 
@@ -386,6 +417,7 @@ out = {
     'generatedAt': max(load(DATA[k])['fetchedAt'] for k in DATA),
     'leagues': leagues,
     'egyptPlayers': rows,
+    'pidAliases': pid_aliases,
 }
 io.open(LIVE_PATH, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 
