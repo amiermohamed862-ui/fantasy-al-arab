@@ -19,6 +19,7 @@ import { fetchDay, fetchFacts, FeedGame, MatchFacts, todayCairo } from './livefe
 import { gradePick, Grade, Verdict, VERDICT_MARK, playerById } from './grade';
 import { attachMusicPlayer, playLeagueIntro, preloadLeagueIntro, stopLeagueIntro } from './sound';
 import { askNotificationPermission, notificationPermission, notificationsSupported, notifyMatchAlert } from './notify';
+import { enablePush, disablePush, pushActive, pushSupported, needsInstallFirst, sendTestPush, syncPicks, PushState } from './pushapi';
 import { startLabelFitter } from './fitText';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
@@ -99,6 +100,16 @@ type Sheet = null
 
 const CLUB_NAME: Record<string, string> = {};
 CLUBS.forEach((c) => { CLUB_NAME[c.id] = c.name; });
+
+// خريطة أرقام أندية 365 للأسماء العربية، عشان إشعارات السيرفر تكتب أسماء عربية.
+const PUSH_CLUBS: Record<string, string> = Object.fromEntries(
+    Object.entries(CLUB_365).map(([c365, app]) => [c365, CLUB_NAME[app]]),
+);
+// مرجع اللاعب اللي بيتبعت للسيرفر مع التوقع (اسمه العربي والإنجليزي).
+const pushRefOf = (id: string) => {
+    const p = playerById(id);
+    return p ? { id: p.id, name: p.name, nameEn: p.nameEn || '' } : null;
+};
 
 const money = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 
@@ -388,7 +399,7 @@ function Fixture({ f, now, pick, saved, grade, onOpen }: {
 function Matches({ now, picks, savedPicks, grades, done, onOpen, scope, onScope, storeMessage }: {
     now: number;
     picks: Record<string, Pick>;
-    savedPicks: Record<string, boolean>;
+    savedPicks: Record<string, boolean | number>;
     grades: Record<string, Grade>;
     done: Match[];
     onOpen: (id: string) => void;
@@ -1132,7 +1143,7 @@ export function App() {
     const [confirmReset, setConfirmReset] = useState(false);
 
     const [picks, setPicks, picksSaved] = useLocalState<Record<string, Pick>>('fantasy-arab.picks.v1', {});
-    const [savedPicks, setSavedPicks] = useLocalState<Record<string, boolean>>('fantasy-arab.pickssaved.v1', {});
+    const [savedPicks, setSavedPicks] = useLocalState<Record<string, boolean | number>>('fantasy-arab.pickssaved.v1', {});
     // توقعاتك على ماتشات خلصت: بتفضل ظاهرة بنتيجتها وعلامات الصح بعد الجولة،
     // مش بتختفي مع أول تحديث بيانات.
     const doneMatches = useMemo(() => {
@@ -1347,6 +1358,24 @@ export function App() {
     const snapRef = useRef(liveSnap); snapRef.current = liveSnap;
     const factsRef = useRef(matchFacts); factsRef.current = matchFacts;
     const picksRef = useRef(picks); picksRef.current = picks;
+    // إشعارات السيرفر (Web Push): حالتها في كارت «المزيد».
+    const [pushState, setPushState] = useState<PushState>(() => {
+        if (!pushSupported()) return 'unsupported';
+        if (pushActive()) return 'on';
+        return notificationPermission() === 'denied' ? 'denied' : 'off';
+    });
+    const [pushMsg, setPushMsg] = useState('');
+    // أول فتحة: لو الإشعارات شغالة من السيرفر، بنجدد الاشتراك ونرفع أي توقع محفوظ —
+    // الإذن ممنوح أصلًا، فمفيش أي برومبت للمستخدم.
+    const pushBoot = useRef(false);
+    useEffect(() => {
+        if (pushBoot.current || !pushActive()) return;
+        pushBoot.current = true;
+        void (async () => {
+            await enablePush(PUSH_CLUBS);
+            await syncPicks(picksRef.current, savedPicks, FIXTURES, pushRefOf);
+        })();
+    }, []);
     const gradesRef = useRef(grades); gradesRef.current = grades;
     const seenRef = useRef(alertsSeen); seenRef.current = alertsSeen;
     const soundRef = useRef(alertsSound); soundRef.current = alertsSound;
@@ -2002,7 +2031,12 @@ export function App() {
             sheetRef={predictRef}
             onClose={() => setSheet(null)}
             onChange={(next) => setPicks((prev) => ({ ...prev, [openMatch.id]: next }))}
-            onSave={() => setSavedPicks((prev) => ({ ...prev, [openMatch.id]: true }))} />
+            onSave={() => {
+                // وقت الحفظ الحقيقي هو اللي بيتبعت للسيرفر — مش وقت الرفع.
+                const at = Date.now();
+                setSavedPicks((prev) => ({ ...prev, [openMatch.id]: at }));
+                void syncPicks(picksRef.current, { ...savedPicks, [openMatch.id]: at }, FIXTURES, pushRefOf);
+            }} />
         : null;
 
     // ---- الجولة: القفل ساعة قبل أول ماتش، ونسخة مثبتة لكل جولة لوحدها.
@@ -2427,6 +2461,48 @@ export function App() {
                                     : null}
                             </div>
                             : null}
+                        <div className="fz-notifcard">
+                            <div className="fz-notifcard-head">
+                                <span className="fz-notifcard-title">إشعارات من السيرفر (والتطبيق مقفول)</span>
+                                <span className={pushState === 'on' ? 'fz-notifcard-state is-on' : 'fz-notifcard-state'}>
+                                    {pushState === 'on' ? 'شغالة'
+                                        : pushState === 'denied' ? 'مقفولة من المتصفح'
+                                            : pushState === 'unsupported' ? 'مش مدعومة'
+                                                : pushState === 'error' ? 'مش جاهزة لسه' : 'مقفولة'}
+                                </span>
+                            </div>
+                            <p className="fz-notifcard-sub">{pushState === 'on'
+                                ? 'الإشعارات بتوصلك من السيرفر: بداية كل ماتش، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — حتى لو التطبيق مقفول.'
+                                : 'ضربة البداية، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — بتوصل من السيرفر حتى لو التطبيق مقفول.'}</p>
+                            {needsInstallFirst()
+                                ? <p className="fz-notifcard-note">على الآيفون: ضيف التطبيق للشاشة الرئيسية من Safari الأول، وبعدها شغّل الإشعارات.</p>
+                                : !pushSupported()
+                                    ? <p className="fz-notifcard-note">المتصفح ده مش بيدعم إشعارات النظام.</p>
+                                    : pushState === 'on'
+                                        ? <>
+                                            <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                                void sendTestPush().then((ok) => setPushMsg(ok
+                                                    ? 'بعتنالك إشعار تجريبي — بص على شريط الموبايل.'
+                                                    : 'الإشعارات مش جاهزة لسه. جرّب تاني بعد شوية.'));
+                                            }}>جرّب إشعار</button>
+                                            <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                                void disablePush().then(() => { setPushState('off'); setPushMsg('الإشعارات اتقفلت.'); });
+                                            }}>اقفل الإشعارات</button>
+                                        </>
+                                        : <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                            // لازم الطلب من نفس الدوسة: مفيش await قبل enablePush.
+                                            void enablePush(PUSH_CLUBS).then((s) => {
+                                                setPushState(s);
+                                                setPushMsg(s === 'error' ? 'الإشعارات مش جاهزة لسه.'
+                                                    : s === 'denied' ? 'الإذن مرفوض من المتصفح.'
+                                                        : s === 'off' ? 'محتاج توافق على الإشعارات عشان تشتغل.' : '');
+                                            });
+                                        }}>شغّل الإشعارات</button>}
+                            {pushState === 'denied'
+                                ? <p className="fz-notifcard-note">الإذن مرفوض من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.</p>
+                                : null}
+                            {pushMsg ? <p className="fz-notifcard-note">{pushMsg}</p> : null}
+                        </div>
                         <div className="fz-notready">
                             <p className="fz-notready-title">مش جاهز لسه</p>
                             <p className="fz-notready-text">{NOT_READY.more}</p>

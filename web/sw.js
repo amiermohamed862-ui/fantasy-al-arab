@@ -21,3 +21,26 @@ self.addEventListener('notificationclick', (event) => {
         return self.clients.openWindow(url.href);
     })());
 });
+
+// إشعار جاي من السيرفر (Web Push) — بيتعرض فورًا من غير أي شبكة.
+// مهم: showNotification لازم تتنادى على كل push. على iOS لو الـservice worker استلم
+// push وما عرضش إشعار، النظام بيلغي إذن الإشعارات للتطبيق نهائيًا.
+self.addEventListener('push', (event) => {
+    let data = {};
+    try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+    const scope = self.registration.scope; // /fantasy-al-arab/ أو /
+    const options = {
+        body: typeof data.body === 'string' ? data.body : '',
+        icon: scope + 'icons/icon-192.png',
+        badge: scope + 'icons/icon-96.png',
+        tag: typeof data.tag === 'string' ? data.tag : 'faa',
+        renotify: false,
+        dir: 'rtl',
+        lang: 'ar',
+        data: data.data && typeof data.data === 'object' ? data.data : { tab: 'points' },
+    };
+    event.waitUntil(self.registration.showNotification(
+        typeof data.title === 'string' && data.title ? data.title : 'فانتزي العرب',
+        options,
+    ));
+});
