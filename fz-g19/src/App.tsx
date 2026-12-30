@@ -335,6 +335,18 @@ function ClubMark({ club }: { club: string }) {
     return <span className="fz-team-badge" style={{ background: c, boxShadow: edge }} aria-hidden="true" />;
 }
 
+// النتيجة بتتعرض جوه سياق عربي (RTL)، فالأسطر بتتقلب ورقم كل فريق بيبان جنب التاني.
+// فبنعزل الرقمين: رقم صاحب الأرض على اليمين جنب اسمه، ورقم الضيف على الشمال — كل فريق جنبه نتيجته هو.
+function ScoreText({ value, className }: { value: string; className?: string }) {
+    const m = /^([0-9٠-٩]+)\s*([-–×x])\s*([0-9٠-٩]+)$/.exec(String(value).trim());
+    if (!m) return <span className={className}>{value}</span>;
+    return <span className={className} dir="rtl">
+        <bdi dir="ltr">{m[1]}</bdi>
+        <span aria-hidden="true">{` ${m[2]} `}</span>
+        <bdi dir="ltr">{m[3]}</bdi>
+    </span>;
+}
+
 function Fixture({ f, now, pick, saved, grade, onOpen }: {
     f: Match; now: number; pick: Pick; saved: boolean; grade?: Grade; onOpen: () => void;
 }) {
@@ -375,8 +387,9 @@ function Fixture({ f, now, pick, saved, grade, onOpen }: {
             <span className="fz-fix-mid">
                 {grade
                     ? <>
-                        <span className="fz-fix-res" dir="ltr">{`${grade.homeScore} - ${grade.awayScore}`}</span>
+                        <ScoreText className="fz-fix-res" value={`${grade.homeScore} - ${grade.awayScore}`} />
                         <span className="fz-fix-day">النتيجة</span>
+                        <span className="fz-fix-day">{AR_DAY[f.kickoff.getDay()]}</span>
                     </>
                     : <>
                         <span className="fz-time">{f.time}</span>
@@ -733,7 +746,7 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
     const gradeStrip = grade
         ? <div className="fz-gradesum">
             <span className="fz-gradesum-top">
-                <span className="fz-gradesum-score" dir="ltr">{`${grade.homeScore} - ${grade.awayScore}`}</span>
+                <ScoreText className="fz-gradesum-score" value={`${grade.homeScore} - ${grade.awayScore}`} />
                 <span className="fz-gradesum-text">{`توقعاتك: ${grade.correct} صح من ${grade.counted}`}</span>
             </span>
             <span className="fz-gradesum-note">النتيجة والهدافين وأول هداف بيتحسبوا · رجل المباراة والمعلق مفيش بيانات تحكم عليهم، فمش داخلين في العدّ.</span>
@@ -2556,7 +2569,7 @@ export function App() {
                             {alertsLog.map((a) => <div className="fz-alert-row" key={a.id}>
                                 <span className="fz-alert-row-label">{a.label}</span>
                                 <span className="fz-alert-row-teams">{a.teams}</span>
-                                {a.score ? <span className="fz-alert-row-score" dir="ltr">{a.score}</span> : null}
+                                {a.score ? <ScoreText className="fz-alert-row-score" value={a.score} /> : null}
                             </div>)}
                         </div>}
                     <p className="fz-alert-head">توقعات الجولة</p>
@@ -2568,7 +2581,7 @@ export function App() {
                                 return <div className="fz-alert-row" key={id}>
                                     <span className="fz-alert-row-label">{`✓ ${g.correct} من ${g.counted}`}</span>
                                     <span className="fz-alert-row-teams">{`${CLUB_NAME[g.home] || g.home} × ${CLUB_NAME[g.away] || g.away}`}</span>
-                                    <span className="fz-alert-row-score" dir="ltr">{`${g.homeScore} - ${g.awayScore}`}</span>
+                                    <ScoreText className="fz-alert-row-score" value={`${g.homeScore} - ${g.awayScore}`} />
                                 </div>;
                             })}
                         </div>}
@@ -2600,7 +2613,7 @@ export function App() {
                     <span className="fz-alertcard-title">{alertNow.teams}</span>
                     <span className="fz-alertcard-sub">{alertNow.line}</span>
                 </span>
-                {alertNow.score ? <span className="fz-alertcard-score" dir="ltr">{alertNow.score}</span> : null}
+                {alertNow.score ? <ScoreText className="fz-alertcard-score" value={alertNow.score} /> : null}
                 <span className="fz-alertcard-timer" aria-hidden="true" />
             </div>
             : null}
