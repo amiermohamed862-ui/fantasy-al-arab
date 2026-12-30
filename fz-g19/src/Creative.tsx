@@ -6,6 +6,7 @@ import { CLUB_CREST } from './crests';
 import { verifyKit } from './kitverify';
 import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED, NOKEY_POLICY } from './visioncheck';
 import { personCheck } from './personcheck';
+import { fingerprint, sameImage, Fp } from './dupe';
 // النصوص الثابتة بقت تتقرا من اللوحة: أي تعديل فيها بيظهر هنا على طول.
 import { tx } from './adminstore';
 
@@ -19,12 +20,12 @@ const CLUB_LABEL: Record<string, string> = {
 };
 const labelOf = (id: string) => CLUB_LABEL[id] || CLUBS.find((c) => c.id === id)?.name || id;
 
-type Design = { id: string; kind: 'kit' | 'ball'; club: string; title: string; at: number; likes: number; liked: boolean; image: string };
+type Design = { id: string; kind: 'kit' | 'ball'; club: string; title: string; at: number; likes: number; liked: boolean; image: string; fp?: Fp };
 type Store = { items: Design[] };
 const EMPTY: Store = { items: [] };
 
 // تصميم الفحص رجّع عليه شك: بيقف هنا لحد ما صاحب الجهاز يراجعه بنفسه.
-type Review = { id: string; kind: 'kit' | 'ball'; club: string; image: string; reason: string; at: number };
+type Review = { id: string; kind: 'kit' | 'ball'; club: string; image: string; reason: string; at: number; fp?: Fp };
 type ReviewStore = { items: Review[] };
 const EMPTY_REVIEWS: ReviewStore = { items: [] };
 
@@ -377,7 +378,16 @@ function DesignCard({ d, onLike, onDelete, showClub, onOpen }: { d: Design; onLi
 
 // One upload box. The photo is only accepted once the club is picked, and it
 // is always shown inside the kit or the ball, never as a loose photo.
-function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball'; club?: string; onPublish: (d: Design) => void; onReview: (r: Review) => void }) {
+// بيرجّع وصف المكان اللي الصورة موجودة فيه لو مرفوعة قبل كده، وإلا null.
+type DupeHit = { where: string } | null;
+
+function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
+    kind: 'kit' | 'ball';
+    club?: string;
+    onPublish: (d: Design) => void;
+    onReview: (r: Review) => void;
+    findDupe: (fp: Fp) => DupeHit;
+}) {
     const [image, setImage] = useState('');
     const [err, setErr] = useState('');
     const [warn, setWarn] = useState('');
@@ -397,6 +407,8 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
     // اسم الموديل اللي رد فعلًا، عشان يظهر على الشاشة مش يتسجل في الكود بس.
     const [modelUsed, setModelUsed] = useState('');
     const input = useRef<HTMLInputElement | null>(null);
+    // بصمة الصورة اللي اتاختارت، بتتحسب مرة واحدة وقت الاختيار.
+    const [fp, setFp] = useState<Fp | null>(null);
     const team = club || '';
     // Picking the club answers the "choose a club first" message, so drop it.
     useEffect(() => { if (club) setErr(''); }, [club]);
@@ -410,11 +422,21 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setHeld(''); setSent(''); setDoubt('');
-        setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed('');
+        setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed(''); setFp(null);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
             const url = await shrinkImage(f, 700);
+            // نفس الصورة اترفعت قبل كده؟ بنوقف قبل أي فحص — مفيش داعي نبعتها للموديل تاني.
+            const fpr = await fingerprint(url);
+            setFp(fpr);
+            const hit = findDupe(fpr);
+            if (hit) {
+                setErr(`الصورة دي مرفوعة قبل كده في ${hit.where} — مش هتتضاف تاني. ارفع صورة تانية.`);
+                setImage('');
+                if (input.current) input.current.value = '';
+                return;
+            }
             const img = await loadImage(url);
             if (kind === 'kit') {
                 if (!club) { setErr('اختار النادي الأول قبل ما ترفع صورة الطقم.'); return; }
@@ -503,7 +525,7 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
             return;
         }
         const name = isKit ? `يونيفورم ${labelOf(team || '')}` : 'كورة الدوري المصري';
-        const base = { kind, club: isKit ? (team || '') : 'league', title: name, at: Date.now(), image };
+        const base = { kind, club: isKit ? (team || '') : 'league', title: name, at: Date.now(), image, fp: fp || undefined };
         if (doubt) {
             // فيها شك: مش بتدخل الجاليري على طول، بتروح لقائمة «محتاج مراجعة».
             onReview({ ...base, id: `r${Date.now()}${Math.floor(Math.random() * 1000)}`, reason: doubt });
@@ -556,7 +578,7 @@ function UploadCard({ kind, club, onPublish, onReview }: { kind: 'kit' | 'ball';
         {image
             ? <>
                 <div className="fz-cr-actions">
-                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); setSent(''); setDoubt(''); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
+                    <button type="button" className="fz-cr-sec" onClick={() => { setImage(''); setErr(''); setWarn(''); setHeld(''); setDone(false); setSent(''); setDoubt(''); setFp(null); if (input.current) input.current.value = ''; }}>غيّر الصورة</button>
                     <button type="button" className="fz-cr-pub" disabled={kind === 'kit' && !(team && ready)} onClick={publish}>{done ? (sent === 'review' ? 'راحت للمراجعة ✓' : 'اتنشر ✓') : 'انشر'}</button>
                 </div>
                 {sent ? <p className={sent === 'review' ? 'fz-cr-warn' : 'fz-cr-pass'}>{sent === 'review'
@@ -643,6 +665,38 @@ export function CreativeScreen({ view, onView, openId, onOpen, onBack }: {
     const mine = club ? kits.filter((d) => d.club === club) : [];
     const counts: Record<string, number> = {};
     kits.forEach((d) => { counts[d.club] = (counts[d.club] || 0) + 1; });
+
+    // منع التكرار: بنقارن بصمة الصورة الجديدة بكل اللي في الجاليريتين وبقائمة المراجعة.
+    const findDupe = (f: Fp): DupeHit => {
+        const inGallery = items.find((d) => sameImage(d.fp, f));
+        if (inGallery) {
+            return { where: inGallery.kind === 'kit' ? `جاليري ${labelOf(inGallery.club)}` : 'جاليري كورة الدوري المصري' };
+        }
+        const inReview = reviewItems.find((r) => sameImage(r.fp, f));
+        if (inReview) return { where: 'قائمة «محتاج مراجعة»' };
+        return null;
+    };
+
+    // التصاميم القديمة (قبل منع التكرار) ملهاش بصمة — بنحسبها مرة واحدة عشان المقارنة تشملها.
+    const backfilled = useRef(false);
+    useEffect(() => {
+        if (backfilled.current) return;
+        backfilled.current = true;
+        const oldD = items.filter((d) => !d.fp);
+        const oldR = reviewItems.filter((r) => !r.fp);
+        if (oldD.length === 0 && oldR.length === 0) return;
+        let alive = true;
+        (async () => {
+            const dfp: Record<string, Fp> = {};
+            for (const d of oldD) dfp[d.id] = await fingerprint(d.image);
+            const rfp: Record<string, Fp> = {};
+            for (const r of oldR) rfp[r.id] = await fingerprint(r.image);
+            if (!alive) return;
+            if (Object.keys(dfp).length) update((l) => l.map((d) => (dfp[d.id] ? { ...d, fp: dfp[d.id] } : d)));
+            if (Object.keys(rfp).length) rupdate((l) => l.map((r) => (rfp[r.id] ? { ...r, fp: rfp[r.id] } : r)));
+        })();
+        return () => { alive = false; };
+    }, [items, reviewItems]);
 
     const openD = openId ? items.find((d) => d.id === openId) : undefined;
     const viewer = openD ? <DesignViewer d={openD} onLike={() => like(openD.id)} onClose={onBack} /> : null;
@@ -740,14 +794,14 @@ export function CreativeScreen({ view, onView, openId, onOpen, onBack }: {
                     {labelOf(c.id)}
                 </button>)}
             </div>
-            <UploadCard key="kit" kind="kit" club={club || undefined} onPublish={add} onReview={addReview} />
+            <UploadCard key="kit" kind="kit" club={club || undefined} onPublish={add} onReview={addReview} findDupe={findDupe} />
             <KeyPanel />
         </section>
 
         <section className="fz-cr-sec">
             <h2 className="fz-cr-sec-h">كورة الدوري المصري</h2>
             <p className="fz-cr-sub">ارفع صورة الكورة، والصورة بتظهر زي ما هي بالكامل — مش محتاجة تختار نادي.</p>
-            <UploadCard key="ball" kind="ball" onPublish={add} onReview={addReview} />
+            <UploadCard key="ball" kind="ball" onPublish={add} onReview={addReview} findDupe={findDupe} />
             <p className="fz-cr-note">تصاميم الكورة بتتحفظ جوه «ابداع الفانز لشكل كورة الدوري المصري» تحت، ومش بتظهر في أي مكان تاني.</p>
         </section>
 
