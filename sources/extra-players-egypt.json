@@ -1,0 +1,622 @@
+{
+ "fm:pyramids:samuel-amusan": {
+  "pid": "fm:pyramids:samuel-amusan",
+  "id": null,
+  "tmId": null,
+  "name": "Samuel Amusan",
+  "nameTm": null,
+  "clubId": 22143,
+  "clubName": "Pyramids",
+  "position": "Midfielder",
+  "positionTm": null,
+  "number": null,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.755Z",
+  "positionGroup": "MID",
+  "positionGroupAr": "وسط",
+  "positionConfidence": "confirmed",
+  "positionBasis": "تأكيد لاعب بلاعب: fotmob: Midfielder + filgoal.com/players/244816: وسط — النادي: بيراميدز",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "manual-check"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "365-merged"
+  ],
+  "squadSupport": 2,
+  "squadNote": "تأكيد يدوي: fotmob squad + filgoal player page: النادي بيراميدز"
+ },
+ "fm:ceramica-cleopatra:ashour-shika": {
+  "pid": "fm:ceramica-cleopatra:ashour-shika",
+  "id": null,
+  "tmId": null,
+  "name": "Ashour Shika",
+  "nameTm": null,
+  "clubId": 50882,
+  "clubName": "Ceramica Cleopatra",
+  "position": "DM",
+  "positionTm": null,
+  "number": null,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "MID",
+  "positionGroupAr": "وسط",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 3 مصادر: FotMob + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Wikipedia"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Wikipedia",
+   "365-merged"
+  ],
+  "squadSupport": 2
+ },
+ "fm:zed-fc:nader": {
+  "pid": "fm:zed-fc:nader",
+  "id": null,
+  "tmId": null,
+  "name": "Nader",
+  "nameTm": null,
+  "clubId": 29732,
+  "clubName": "Zed FC",
+  "position": "GK",
+  "positionTm": null,
+  "number": 31,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "GK",
+  "positionGroupAr": "حراسة",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 5 مصادر: FotMob + Wikipedia + Kooora + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Wikipedia",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Wikipedia",
+   "Kooora",
+   "365-merged"
+  ],
+  "squadSupport": 3
+ },
+ "fm:zed-fc:sulahmana-bah": {
+  "pid": "fm:zed-fc:sulahmana-bah",
+  "id": null,
+  "tmId": null,
+  "name": "Sulahmana Bah",
+  "nameTm": null,
+  "clubId": 29732,
+  "clubName": "Zed FC",
+  "position": "ST",
+  "positionTm": null,
+  "number": 25,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "FWD",
+  "positionGroupAr": "هجوم",
+  "positionConfidence": "confirmed",
+  "positionBasis": "تأكيد لاعب بلاعب: fbref: FW, Club: ZED + goal.com: Attacker, ZED FC",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "manual-check"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "365-merged"
+  ],
+  "squadSupport": 2,
+  "squadNote": "تأكيد يدوي: fotmob squad + fbref: Club ZED + goal.com: ZED FC"
+ },
+ "fm:enppi:anas-roshdy": {
+  "pid": "fm:enppi:anas-roshdy",
+  "id": null,
+  "tmId": null,
+  "name": "Anas Roshdy",
+  "nameTm": null,
+  "clubId": 8300,
+  "clubName": "ENPPI",
+  "position": "LW",
+  "positionTm": null,
+  "number": 40,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "MID",
+  "positionGroupAr": "وسط",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 3 مصادر: FotMob + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Kooora",
+   "365-merged"
+  ],
+  "squadSupport": 2
+ },
+ "fm:al-ittehad:bibo-hassan": {
+  "pid": "fm:al-ittehad:bibo-hassan",
+  "id": null,
+  "tmId": null,
+  "name": "Bibo Hassan",
+  "nameTm": null,
+  "clubId": 8312,
+  "clubName": "Al Ittehad",
+  "position": "DM",
+  "positionTm": null,
+  "number": null,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "MID",
+  "positionGroupAr": "وسط",
+  "positionConfidence": "confirmed",
+  "positionBasis": "تأكيد لاعب بلاعب: fotmob: DM + smouhasportingclub.com: وسط ملعب — اتنين قالوا وسط",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "manual-check"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "365-merged"
+  ],
+  "squadSupport": 2,
+  "squadNote": "تأكيد يدوي: fotmob squad + worldfootball career: Ittihad El Iskandary 07/2026-06/2028"
+ },
+ "fm:al-mokawloon-al-arab:mido-gaber": {
+  "pid": "fm:al-mokawloon-al-arab:mido-gaber",
+  "id": null,
+  "tmId": null,
+  "name": "Mido Gaber",
+  "nameTm": null,
+  "clubId": 8310,
+  "clubName": "Al Mokawloon Al Arab",
+  "position": "RW, LW",
+  "positionTm": null,
+  "number": 22,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "MID",
+  "positionGroupAr": "وسط",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 2 مصادر: FotMob + FotMob",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Kooora"
+  ],
+  "squadSupport": 2
+ },
+ "fm:smouha:hady-amer": {
+  "pid": "fm:smouha:hady-amer",
+  "id": null,
+  "tmId": null,
+  "name": "Hady Amer",
+  "nameTm": null,
+  "clubId": 8309,
+  "clubName": "Smouha",
+  "position": "Attacker",
+  "positionTm": null,
+  "number": 77,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "FWD",
+  "positionGroupAr": "هجوم",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Kooora + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "YallaKora",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "YallaKora",
+   "Kooora",
+   "365-merged"
+  ],
+  "squadSupport": 3
+ },
+ "fm:petrojet:faiz-ahmed": {
+  "pid": "fm:petrojet:faiz-ahmed",
+  "id": null,
+  "tmId": null,
+  "name": "Faiz Ahmed",
+  "nameTm": null,
+  "clubId": 8302,
+  "clubName": "Petrojet",
+  "position": "Defender",
+  "positionTm": null,
+  "number": null,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "DEF",
+  "positionGroupAr": "دفاع",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 4 مصادر: FotMob + Kooora + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Kooora",
+   "365-merged"
+  ],
+  "squadSupport": 2
+ },
+ "fm:modern-sport-fc:abdallah-hafez": {
+  "pid": "fm:modern-sport-fc:abdallah-hafez",
+  "id": null,
+  "tmId": null,
+  "name": "Abdallah Hafez",
+  "nameTm": null,
+  "clubId": 50877,
+  "clubName": "Modern Sport FC",
+  "position": "ST, CM, AM",
+  "positionTm": null,
+  "number": null,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "FWD",
+  "positionGroupAr": "هجوم",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 2 مصادر: FotMob + FotMob",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Kooora"
+  ],
+  "squadSupport": 2
+ },
+ "fm:el-qanah-fc:muhaisen-abu-jablah": {
+  "pid": "fm:el-qanah-fc:muhaisen-abu-jablah",
+  "id": null,
+  "tmId": null,
+  "name": "Muhaisen Abu Jablah",
+  "nameTm": null,
+  "clubId": 12252,
+  "clubName": "El Qanah FC",
+  "position": "Defender",
+  "positionTm": null,
+  "number": 12,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "DEF",
+  "positionGroupAr": "دفاع",
+  "positionConfidence": "confirmed",
+  "positionBasis": "تأكيد لاعب بلاعب: fotmob: Defender + filgoal.com/players/247932: مدافع — النادي: القناة",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "manual-check"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "365-merged"
+  ],
+  "squadSupport": 2,
+  "squadNote": "تأكيد يدوي: fotmob squad + filgoal player page: النادي القناة + alkhaleej.ae: انتقاله لنادي القناة"
+ },
+ "fm:el-gounah:hesham-wael": {
+  "pid": "fm:el-gounah:hesham-wael",
+  "id": null,
+  "tmId": null,
+  "name": "Hesham Wael",
+  "nameTm": null,
+  "clubId": 8308,
+  "clubName": "El Gounah",
+  "position": "Defender",
+  "positionTm": null,
+  "number": 37,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "DEF",
+  "positionGroupAr": "دفاع",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 5 مصادر: FotMob + YallaKora + Kooora + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "YallaKora",
+   "Kooora"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "YallaKora",
+   "Kooora",
+   "365-merged"
+  ],
+  "squadSupport": 3
+ },
+ "fm:petrol-asyut:ahmed-gamal": {
+  "pid": "fm:petrol-asyut:ahmed-gamal",
+  "id": null,
+  "tmId": null,
+  "name": "Ahmed Gamal",
+  "nameTm": null,
+  "clubId": 12254,
+  "clubName": "Petrol Asyut",
+  "position": "GK",
+  "positionTm": null,
+  "number": 23,
+  "dob": null,
+  "nationality": null,
+  "marketValueEur": null,
+  "goals": null,
+  "assists": null,
+  "rating": null,
+  "price": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-30T07:24:35.756Z",
+  "positionGroup": "GK",
+  "positionGroupAr": "حراسة",
+  "positionConfidence": "confirmed",
+  "positionBasis": "اتفاق 4 مصادر: FotMob + Wikipedia + FotMob + 365-merged",
+  "positionSelectable": true,
+  "squadStatus": "confirmed",
+  "squadStatusAr": "متأكد من أكتر من قائمة",
+  "squadSources": [
+   "FotMob",
+   "Wikipedia"
+  ],
+  "dataGaps": [
+   "dob: null — مش متاح من المصدر اللي قرأناه",
+   "nationality: null — مش متاح من المصدر اللي قرأناه",
+   "tmId: null — مش متاح من المصدر اللي قرأناه",
+   "photo: null — مش متاح من المصدر اللي قرأناه"
+  ],
+  "positionSources": [
+   "FotMob",
+   "Wikipedia",
+   "365-merged"
+  ],
+  "squadSupport": 2
+ },
+ "fm:enppi:youssef-labib": {
+  "pid": "fm:enppi:youssef-labib",
+  "id": null,
+  "tmId": null,
+  "name": "Youssef Labib",
+  "clubName": "ENPPI",
+  "position": "ST",
+  "positionGroup": "FWD",
+  "positionGroupAr": "هجوم",
+  "positionConfidence": "confirmed",
+  "number": 20,
+  "dob": null,
+  "sources": [
+   "fotmob"
+  ],
+  "addedAt": "2026-12-29T07:09:52.052Z",
+  "positionSelectable": true
+ }
+}
