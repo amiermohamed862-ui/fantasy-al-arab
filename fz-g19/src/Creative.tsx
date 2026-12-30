@@ -7,6 +7,7 @@ import { verifyKit } from './kitverify';
 import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED, NOKEY_POLICY } from './visioncheck';
 import { personCheck } from './personcheck';
 import { fingerprint, sameImage, Fp } from './dupe';
+import { serverCheck, ServerVerdict } from './checkapi';
 // النصوص الثابتة بقت تتقرا من اللوحة: أي تعديل فيها بيظهر هنا على طول.
 import { tx, isBlocked } from './adminstore';
 
@@ -473,6 +474,8 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
     const [needsKey, setNeedsKey] = useState(false);
     // اسم الموديل اللي رد فعلًا، عشان يظهر على الشاشة مش يتسجل في الكود بس.
     const [modelUsed, setModelUsed] = useState('');
+    // نتيجة فحص السيرفر على آخر صورة (سيرفر ابداع هو الفحص النهائي).
+    const [srv, setSrv] = useState<ServerVerdict | null>(null);
     const input = useRef<HTMLInputElement | null>(null);
     // بصمة الصورة اللي اتاختارت، بتتحسب مرة واحدة وقت الاختيار.
     const [fp, setFp] = useState<Fp | null>(null);
@@ -484,12 +487,14 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
     useEffect(() => { (window as any).__fzVerifyKit = verifyKit; }, []);
     // خطاف تاني: نفس فحص أمير بالظبط على أي ملف، بيرجع الرسالة والموديل والوقت.
     useEffect(() => { (window as any).__fzCheckKit = visionCheckFile; (window as any).__fzModel = () => MODEL_USED; }, []);
+    // خطاف تالت: فحص السيرفر على طول، عشان نختبره من غير رفع.
+    useEffect(() => { (window as any).__fzServerCheck = serverCheck; }, []);
 
     // Checks never stop a photo the user picked on purpose: a weak crest match
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setSent(''); setDoubt('');
-        setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed(''); setFp(null);
+        setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed(''); setFp(null); setSrv(null);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
@@ -543,7 +548,23 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                     return;
                 }
                 // الفحص المحلي مش بيعرف يقرا الكلام المتطبع جوه الصورة، فالصورة بتروح للمراجعة.
-                setDoubt((((v.debug as any)?.check === 'local') && NOKEY_POLICY === 'review') ? tx('nokey.note') : '');
+                const localDoubt = (((v.debug as any)?.check === 'local') && NOKEY_POLICY === 'review') ? tx('nokey.note') : '';
+                // الفحص النهائي على سيرفر ابداع: هو اللي بيقول تنشر ولا تترفض ولا تروح للمراجعة.
+                setChecking(true);
+                const sv = await serverCheck(url, 'kit', club);
+                setChecking(false);
+                setSrv(sv);
+                (window as any).__fzServer = sv;
+                if (sv.decision === 'error') { setErr(sv.message); if (input.current) input.current.value = ''; return; }
+                if (sv.decision === 'rejected') { setErr(sv.message || 'الصورة مش مقبولة.'); if (input.current) input.current.value = ''; return; }
+                if (sv.decision === 'needs_review') {
+                    setDoubt(sv.message || localDoubt || 'الصورة محتاجة مراجعة قبل ما تنشر.');
+                    setChecked(true);
+                    setImage(url);
+                    return;
+                }
+                // السيرفر وافق: مفيش شك، والصورة بتنشر على طول.
+                setDoubt('');
                 setChecked(true);
             } else if (kind === 'ball') {
                 // نفس ضوابط الطقم على الكورة: شكل كروي، مفيش شخص، مفيش ألفاظ، مفيش شعارات.
@@ -579,8 +600,9 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                     setImage(url);
                     return;
                 }
+                let localDoubt = '';
                 if (v.state === 'pass') {
-                    setDoubt('');
+                    localDoubt = '';
                 } else {
                     // من غير مفتاح مفيش فحص بيفهم الصورة، فبنفحص الأشخاص محليًا والباقي بيتحول للمراجعة.
                     const who = await personCheck(img);
@@ -589,8 +611,24 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                         if (input.current) input.current.value = '';
                         return;
                     }
-                    setDoubt(NOKEY_POLICY === 'review' ? tx('nokey.note') : '');
+                    localDoubt = NOKEY_POLICY === 'review' ? tx('nokey.note') : '';
                 }
+                // نفس الفحص النهائي على السيرفر للكورة.
+                setChecking(true);
+                const svb = await serverCheck(url, 'ball');
+                setChecking(false);
+                setSrv(svb);
+                (window as any).__fzServer = svb;
+                if (svb.decision === 'error') { setErr(svb.message); if (input.current) input.current.value = ''; return; }
+                if (svb.decision === 'rejected') { setErr(svb.message || 'الصورة مش مقبولة.'); if (input.current) input.current.value = ''; return; }
+                if (svb.decision === 'needs_review') {
+                    setDoubt(svb.message || localDoubt || 'الصورة محتاجة مراجعة قبل ما تنشر.');
+                    setChecked(true);
+                    setImage(url);
+                    return;
+                }
+                // السيرفر وافق: مفيش شك، والصورة بتنشر على طول.
+                setDoubt('');
                 setChecked(true);
             }
             setImage(url);
@@ -649,8 +687,14 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                     ? 'الفحص اللي اشتغل: الفحص المحلي — الفحص الكامل (موديل رؤية) محتاج مفتاح Gemini تحت.'
                     : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
             : null}
-        {kind === 'kit' && image && checked
+        {srv && srv.decision === 'approved'
+            ? <p className="fz-cr-key-note">{`اتفحصت على سيرفر ابداع ✓${srv.model ? ` · ${srv.model}` : ''}${typeof srv.ms === 'number' ? ` · ${(srv.ms / 1000).toFixed(1)} ث` : ''}`}</p>
+            : null}
+        {kind === 'kit' && image && checked && !doubt
             ? <p className="fz-cr-pass">{`الصورة عدّت الفحص ✓ — فيها شعار ${labelOf(team)}، وتيشيرت وشورت، ومفيش شخص ولا ألفاظ خارجة.`}</p>
+            : null}
+        {kind === 'kit' && image && checked && doubt
+            ? <p className="fz-cr-warn">الصورة محتاجة مراجعة قبل ما تدخل الجاليري.</p>
             : null}
         {kind === 'ball' && image && checked
             ? <p className={doubt ? 'fz-cr-warn' : 'fz-cr-pass'}>{doubt
