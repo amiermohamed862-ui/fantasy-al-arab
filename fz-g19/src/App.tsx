@@ -27,6 +27,8 @@ import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
 import { alertsEnabled } from './adminstore';
+import { Account, loadAccount, sessionUnlocked } from './account';
+import { PinGate } from './authgate';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -1043,7 +1045,7 @@ const LEAGUES: { id: string; name: string; comp: string; logo: string; ready: bo
     { id: 'saudi', name: 'فانتزي السعودية', comp: 'دوري روشن السعودي', logo: '/leagues/sa.webp', ready: false },
 ];
 
-function LeaguePicker({ current, onPick, onClose, onSoon }: {
+export function LeaguePicker({ current, onPick, onClose, onSoon }: {
     current: string;
     onPick: (id: string) => void;
     onClose?: () => void;
@@ -1150,6 +1152,10 @@ export function App() {
     // البطولة المختارة: بتتفتكر على الجهاز، وشاشة الاختيار بتظهر في كل فتحة للتطبيق (طلب أمير ٢٦/١٢).
     const [league, setLeague] = useLocalState<string>('fantasy-arab.league.v1', '');
     const [leagueOpen, setLeagueOpen] = useState(true);
+    // الحساب والقفل: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش)، فالقفل مش بيمنع حد.
+    // أول ما يبقى فيه حساب عليه ٤ أرقام، القفل بيظهر على شاشة البطولة.
+    const [account] = useState<Account | null>(() => loadAccount());
+    const [unlocked, setUnlocked] = useState<boolean>(() => sessionUnlocked());
     const [posFilter, setPosFilter] = useState<Pos | 'all'>('all');
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(PAGE_STEP);
@@ -2268,6 +2274,7 @@ export function App() {
     const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet;
 
     const pickLeague = league === '' || leagueOpen;
+    const pinLocked = !!account && !!account.pin && !unlocked;
 
     // تبديل بديل بأساسي في نفس المركز (نقاطي مرآة انتقالات، فالتغيير بيظهر في الشاشتين).
     const swapBenchWithStarter = (starterId: string, benchId: string) => {
@@ -2306,7 +2313,8 @@ export function App() {
 
     return <div className="fz-app" dir="rtl" lang="ar" ref={appRef}>
         {pickLeague
-            ? <LeaguePicker current={league}
+            ? <>
+                <LeaguePicker current={league}
                 onClose={league !== '' ? () => { setLeagueOpen(false); setStatus(''); } : undefined}
                 onPick={(id) => {
                     setLeague(id);
@@ -2317,6 +2325,8 @@ export function App() {
                     playLeagueIntro(id, soundOnRef.current);
                 }}
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
+                {pinLocked && account ? <PinGate account={account} onUnlock={() => setUnlocked(true)} /> : null}
+            </>
             : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
