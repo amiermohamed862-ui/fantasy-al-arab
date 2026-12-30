@@ -1,0 +1,54 @@
+rules_version = '2';
+// ===== قواعد قاعدة البيانات (Firestore) =====
+// القاعدة الأولى: مفيش وصول افتراضي. أي مسار مش مكتوب هنا مرفوض.
+// القاعدة التانية: كل حد بيقرا ويكتب ملفه هو وبس، والأدمن على حسابه هو.
+// القاعدة التالتة: الدور (role) مش بيتغيّر من التطبيق — بيتغيّر من لوحة Firebase
+// أو من حساب أمير، وإلا أي لاعب يقدر يخلي نفسه أدمن.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // حسابات أمير: بيتحدد بالـuid بعد أول دخول بحسابه (سطر واحد).
+    // لحد ما يتحط، مفيش حد بياخد صلاحية الأدمن من هنا.
+    function ownerUids() {
+      return ['OWNER_UID_PENDING'];
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isOwner() {
+      return signedIn() && request.auth.uid in ownerUids();
+    }
+
+    // القفل الافتراضي: أي مسار تاني مرفوض.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ملف اللاعب: التشكيلة والتوقعات والنقاط والدور.
+    match /users/{uid} {
+      allow read: if isMe(uid) || isOwner();
+      // أول إنشاء: الدور لازم يبقى لاعب. صاحب الحساب مش بيقدر يرفع نفسه.
+      allow create: if isMe(uid) && request.resource.data.role == 'player';
+      // التعديل: الدور زي ما هو (أو أمير بيغيّره).
+      allow update: if isMe(uid) && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    // باب أمير: بصمة الرقم وهويات الأجهزة المسموح لها.
+    // القراءة والكتابة لحسابه هو بس؛ مفيش حد تاني بيقدر يشوفها أو يعدّلها.
+    match /doors/{uid} {
+      allow read, write: if isMe(uid);
+    }
+
+    // مجموعات الأدمن (إعلانات، تصحيحات، مراجعة تصاميم): أمير بس.
+    match /admin/{doc} {
+      allow read, write: if isOwner();
+    }
+  }
+}
