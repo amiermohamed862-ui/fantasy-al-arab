@@ -27,8 +27,9 @@ import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
 import { alertsEnabled } from './adminstore';
-import { Account, loadAccount, sessionUnlocked } from './account';
-import { PinGate, PinSetup } from './authgate';
+import { Account, loadAccount } from './account';
+import { SignInScreen } from './authgate';
+import { authReady } from './authprovider';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -1152,10 +1153,9 @@ export function App() {
     // البطولة المختارة: بتتفتكر على الجهاز، وشاشة الاختيار بتظهر في كل فتحة للتطبيق (طلب أمير ٢٦/١٢).
     const [league, setLeague] = useLocalState<string>('fantasy-arab.league.v1', '');
     const [leagueOpen, setLeagueOpen] = useState(true);
-    // الحساب والقفل: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش)، فالقفل مش بيمنع حد.
-    // أول ما يبقى فيه حساب عليه ٤ أرقام، القفل بيظهر على شاشة البطولة.
+    // الحساب: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش). أول ما يتركّب مزوّد،
+    // شاشة الدخول بتظهر لوحدها قبل التطبيق.
     const [account, setAccount] = useState<Account | null>(() => loadAccount());
-    const [unlocked, setUnlocked] = useState<boolean>(() => sessionUnlocked());
     const [posFilter, setPosFilter] = useState<Pos | 'all'>('all');
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(PAGE_STEP);
@@ -2274,7 +2274,7 @@ export function App() {
     const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet;
 
     const pickLeague = league === '' || leagueOpen;
-    const pinLocked = !!account && !!account.pin && !unlocked;
+    const needSignIn = !account && authReady();
 
     // تبديل بديل بأساسي في نفس المركز (نقاطي مرآة انتقالات، فالتغيير بيظهر في الشاشتين).
     const swapBenchWithStarter = (starterId: string, benchId: string) => {
@@ -2313,8 +2313,7 @@ export function App() {
 
     return <div className="fz-app" dir="rtl" lang="ar" ref={appRef}>
         {pickLeague
-            ? <>
-                <LeaguePicker current={league}
+            ? <LeaguePicker current={league}
                 onClose={league !== '' ? () => { setLeagueOpen(false); setStatus(''); } : undefined}
                 onPick={(id) => {
                     setLeague(id);
@@ -2325,13 +2324,9 @@ export function App() {
                     playLeagueIntro(id, soundOnRef.current);
                 }}
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
-                {pinLocked && account ? <PinGate account={account} onUnlock={() => setUnlocked(true)} /> : null}
-            </>
             : null}
-        {/* أول مرة بعد الدخول: ٤ أرقام قبل ما يشوف أي حاجة. مش بيظهر دلوقتي لأن مفيش حساب. */}
-        {account && !account.pin
-            ? <div className="fz-pin-stepup"><PinSetup account={account} onDone={(a) => setAccount(a)} /></div>
-            : null}
+        {/* شاشة الدخول: بتظهر لوحدها أول ما يتركّب مزوّد (Firebase). دلوقتي مفيش مزوّد فمش بتظهر. */}
+        {needSignIn ? <div className="fz-auth-stepup"><SignInScreen onSignedIn={setAccount} /></div> : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
             <Suspense key={adminVersion} fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>

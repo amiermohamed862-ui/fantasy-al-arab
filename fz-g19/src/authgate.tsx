@@ -1,10 +1,11 @@
-// ===== شاشات الدخول الحقيقية =====
-// نفس اللي اتوافق عليه في المعاينة: دخول بحساب، رقم سري ٤ أرقام أول مرة،
-// وقفل الرقم على شاشة اختيار البطولة (كارت في النص والبطولات مظللة ورا).
-// مفيش أي شبكة هنا: الدخول بيروح لـauthprovider، والقفل بيتحقق على الجهاز.
+// ===== شاشة الدخول =====
+// اللاعبين بيدخلوا بجوجل أو فيسبوك بس. تحت الزرارين فيه باب احتياطي لأمير وحده:
+// «دخول بكلمة السر» — بيظهر لما يبقى الجهاز عليه حسابه (أدمن)، أو بعد ضغطة طويلة
+// على اسم التطبيق فوق. الباب بيفتح بإيميله وكلمة سر، فلو جوجل أو فيسبوك وقعوا
+// بيدخل عادي. مفيش أي شبكة هنا: الدخول بيروح لـauthprovider.
 import React, { useEffect, useRef, useState } from 'react';
-import { Account, hasPin, hashPin, isAdmin, markUnlocked, roleFor, saveAccount, verifyPin } from './account';
-import { PROVIDER_AR, signIn } from './authprovider';
+import { Account, SignInMethod, isAdmin, loadAccount, roleFor, saveAccount } from './account';
+import { PROVIDER_AR, passwordDoorReady, signIn, signInWithPassword } from './authprovider';
 
 // شارة الأدمن: بتظهر جنب اسمه في أي مكان اللاعبين بيشوفوه فيه.
 export function AdminBadge() {
@@ -26,167 +27,123 @@ function FacebookMark() {
     </svg>;
 }
 
-// ── حقل ٤ أرقام: نقط بتتعبى، والكيبورد الرقمي بيفتح لوحده ──────────
-export function PinInput({ value, onChange, onComplete, disabled, label }: {
-    value: string;
-    onChange: (v: string) => void;
-    onComplete?: (v: string) => void;
-    disabled?: boolean;
-    label?: string;
+function toAccount(r: { uid: string; name: string; email?: string; photo?: string; provider: SignInMethod }): Account {
+    return {
+        uid: r.uid, name: r.name, email: r.email, photo: r.photo,
+        provider: r.provider, role: roleFor(r.email), createdAt: Date.now(),
+    };
+}
+
+// ── الباب الاحتياطي: إيميل وكلمة سر ─────────────────────────────
+function PasswordDoor({ known, onBack, onSignedIn }: {
+    known: Account | null;
+    onBack: () => void;
+    onSignedIn: (a: Account) => void;
 }) {
-    const ref = useRef<HTMLInputElement | null>(null);
-    const fired = useRef('');
-    useEffect(() => {
-        if (value.length === 4 && onComplete && fired.current !== value) {
-            fired.current = value;
-            onComplete(value);
-        }
-        if (value.length < 4) fired.current = '';
-    }, [value, onComplete]);
-    return <div className={`fz-pin-box${disabled ? ' is-off' : ''}`} onClick={() => ref.current?.focus()}>
-        <div className="fz-pin-dots" aria-hidden="true">
-            {[0, 1, 2, 3].map((i) => <span key={i} className={`fz-pin-dot${i < value.length ? ' is-on' : ''}`} />)}
-        </div>
-        <input
-            ref={ref}
-            className="fz-pin-real"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={4}
-            value={value}
-            disabled={disabled}
-            aria-label={label || 'الرقم السري'}
-            onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
-        />
+    const [email, setEmail] = useState(known?.email || '');
+    const [pass, setPass] = useState('');
+    const [show, setShow] = useState(false);
+    const [err, setErr] = useState('');
+    const [busy, setBusy] = useState(false);
+    const ok = /.+@.+\..+/.test(email) && pass.length >= 8;
+    const go = async () => {
+        if (!ok || busy) return;
+        setBusy(true); setErr('');
+        try {
+            const a = toAccount(await signInWithPassword(email.trim(), pass));
+            saveAccount(a);
+            onSignedIn(a);
+        } catch (e) {
+            setErr((e as Error).message || 'الدخول مش متاح دلوقتي.');
+        } finally { setBusy(false); }
+    };
+    return <div className="fz-auth-card">
+        <h1 className="fz-auth-h">دخول بكلمة السر</h1>
+        <p className="fz-auth-p">الباب الاحتياطي لحسابك انت — لو جوجل أو فيسبوك عملوا مشكلة.</p>
+        <label className="fz-auth-field">
+            <span>الإيميل</span>
+            <input type="email" inputMode="email" dir="ltr" autoComplete="username" value={email}
+                onChange={(e) => { setEmail(e.target.value); if (err) setErr(''); }} placeholder="you@example.com" />
+        </label>
+        <label className="fz-auth-field">
+            <span>كلمة السر</span>
+            <div className="fz-door-pass">
+                <input type={show ? 'text' : 'password'} dir="ltr" autoComplete="current-password" value={pass}
+                    onChange={(e) => { setPass(e.target.value); if (err) setErr(''); }} placeholder="••••••••" />
+                <button type="button" className="fz-door-eye" onClick={() => setShow((s) => !s)}>
+                    {show ? 'إخفاء' : 'إظهار'}
+                </button>
+            </div>
+        </label>
+        {err ? <p className="fz-auth-err">{err}</p> : null}
+        <button type="button" className={ok && !busy ? 'fz-auth-primary' : 'fz-auth-primary is-off'}
+            onClick={go} disabled={!ok || busy}>{busy ? 'بيدخل…' : 'دخول'}</button>
+        <button type="button" className="fz-auth-link" onClick={onBack}>رجوع</button>
     </div>;
 }
 
-// ── ١) الدخول ────────────────────────────────────────────────────
-export function SignInScreen({ onSignedIn }: { onSignedIn: (a: Account) => void }) {
+// ── شاشة الدخول ─────────────────────────────────────────────────
+export function SignInScreen({ onSignedIn, forceDoor, openDoor }: {
+    onSignedIn: (a: Account) => void;
+    /** يبيّن الباب الاحتياطي على طول (للمعاينة والاختبار). */
+    forceDoor?: boolean;
+    /** يفتح الباب الاحتياطي على طول. */
+    openDoor?: boolean;
+}) {
+    const known = useRef<Account | null>(loadAccount());
+    const owner = known.current && known.current.role === 'admin' ? known.current : null;
+    const [doorLink, setDoorLink] = useState(!!forceDoor || !!owner);
+    const [door, setDoor] = useState(!!openDoor);
     const [err, setErr] = useState('');
     const [busy, setBusy] = useState<'' | 'google' | 'facebook'>('');
+    const press = useRef<number | null>(null);
+
+    // ضغطة طويلة (٠.٩ ثانية) على اسم التطبيق بتفتح الباب. مفيش أي علامة ظاهرة للاعب.
+    const holdStart = () => {
+        if (doorLink) return;
+        press.current = window.setTimeout(() => setDoorLink(true), 900);
+    };
+    const holdStop = () => {
+        if (press.current !== null) { window.clearTimeout(press.current); press.current = null; }
+    };
+    useEffect(() => () => holdStop(), []);
+
     const go = async (id: 'google' | 'facebook') => {
         setErr(''); setBusy(id);
         try {
-            const r = await signIn(id);
-            const a: Account = {
-                uid: r.uid, name: r.name, email: r.email, photo: r.photo,
-                provider: r.provider, role: roleFor(r.email), createdAt: Date.now(),
-            };
+            const a = toAccount(await signIn(id));
             saveAccount(a);
             onSignedIn(a);
         } catch (e) {
             setErr((e as Error).message || 'الدخول مش متاح دلوقتي.');
         } finally { setBusy(''); }
     };
+
     return <div className="fz-screen fz-auth">
         <div className="fz-auth-top">
-            <div className="fz-auth-brand">فانتزي العرب</div>
+            <div className="fz-auth-brand" onTouchStart={holdStart} onTouchEnd={holdStop} onTouchCancel={holdStop}
+                onMouseDown={holdStart} onMouseUp={holdStop} onMouseLeave={holdStop}
+                onContextMenu={(e) => e.preventDefault()}>فانتزي العرب</div>
             <div className="fz-auth-sub">الدوري المصري الممتاز</div>
         </div>
-        <div className="fz-auth-card">
-            <h1 className="fz-auth-h">ادخل بحسابك</h1>
-            <p className="fz-auth-p">فريقك وتوقعاتك ونقاطك بيفضلوا معاك على أي موبايل، ومحدش يشوفهم غيرك.</p>
-            <button type="button" className="fz-auth-btn is-google" onClick={() => go('google')} disabled={busy !== ''}>
-                <GoogleMark /><span>{busy === 'google' ? 'بيفتح جوجل…' : 'الدخول بجوجل'}</span>
-            </button>
-            <button type="button" className="fz-auth-btn is-fb" onClick={() => go('facebook')} disabled={busy !== ''}>
-                <FacebookMark /><span>{busy === 'facebook' ? 'بيفتح فيسبوك…' : 'الدخول بفيسبوك'}</span>
-            </button>
-            {err ? <p className="fz-auth-err">{err}</p> : null}
-            <p className="fz-auth-note">بناخد اسمك وإيميلك بس، ومش بننشر أي حاجة على حسابك.</p>
-        </div>
+        {door
+            ? <PasswordDoor known={owner} onBack={() => setDoor(false)} onSignedIn={onSignedIn} />
+            : <div className="fz-auth-card">
+                <h1 className="fz-auth-h">ادخل بحسابك</h1>
+                <p className="fz-auth-p">فريقك وتوقعاتك ونقاطك بيفضلوا معاك على أي موبايل، ومحدش يشوفهم غيرك.</p>
+                <button type="button" className="fz-auth-btn is-google" onClick={() => go('google')} disabled={busy !== ''}>
+                    <GoogleMark /><span>{busy === 'google' ? 'بيفتح جوجل…' : 'الدخول بجوجل'}</span>
+                </button>
+                <button type="button" className="fz-auth-btn is-fb" onClick={() => go('facebook')} disabled={busy !== ''}>
+                    <FacebookMark /><span>{busy === 'facebook' ? 'بيفتح فيسبوك…' : 'الدخول بفيسبوك'}</span>
+                </button>
+                {err ? <p className="fz-auth-err">{err}</p> : null}
+                <p className="fz-auth-note">بناخد اسمك وإيميلك بس، ومش بننشر أي حاجة على حسابك.</p>
+                {doorLink
+                    ? <button type="button" className="fz-auth-door" onClick={() => setDoor(true)}>دخول بكلمة السر</button>
+                    : null}
+            </div>}
     </div>;
 }
 
-// ── ٢) أول مرة: ٤ أرقام ─────────────────────────────────────────
-export function PinSetup({ account, onDone }: { account: Account; onDone: (a: Account) => void }) {
-    const [step, setStep] = useState<'set' | 'confirm'>('set');
-    const [first, setFirst] = useState('');
-    const [pin, setPin] = useState('');
-    const [err, setErr] = useState('');
-    const [busy, setBusy] = useState(false);
-    const next = async (v: string) => {
-        if (step === 'set') { setFirst(v); setPin(''); setErr(''); setStep('confirm'); return; }
-        if (v !== first) { setErr('الرقمين مش زي بعض. جرّب تاني.'); setPin(''); setFirst(''); setStep('set'); return; }
-        setBusy(true);
-        try {
-            const a: Account = { ...account, pin: await hashPin(v) };
-            saveAccount(a);
-            markUnlocked(true);
-            onDone(a);
-        } finally { setBusy(false); }
-    };
-    return <div className="fz-screen fz-auth">
-        <div className="fz-auth-top">
-            <div className="fz-auth-brand">فانتزي العرب</div>
-            <div className="fz-auth-sub">{step === 'set' ? 'خطوة واحدة وخلاص' : 'خطوة أخيرة'}</div>
-        </div>
-        <div className="fz-auth-card">
-            <div className="fz-pin-who">
-                <span className="fz-auth-ava" aria-hidden="true">{(account.name || '؟').trim().charAt(0)}</span>
-                <span className="fz-pin-whoname">{account.name}{isAdmin(account) ? <AdminBadge /> : null}</span>
-            </div>
-            <h1 className="fz-auth-h">{step === 'set' ? 'اختار ٤ أرقام' : 'أكّد الـ٤ أرقام'}</h1>
-            <p className="fz-auth-p">
-                {step === 'set'
-                    ? 'الرقم ده قفل على جهازك: بيتكتب بعد الدخول وقبل ما تختار البطولة.'
-                    : 'اكتب نفس الـ٤ أرقام تاني.'}
-            </p>
-            <PinInput value={pin} onChange={setPin} onComplete={next} disabled={busy} label={step === 'set' ? 'الرقم السري الجديد' : 'تأكيد الرقم السري'} />
-            {err ? <p className="fz-auth-err">{err}</p> : null}
-            <p className="fz-auth-note">مش بنحفظ الرقم نفسه — بنحفظ بصمته بس، ومش بنقدر نشوفه.</p>
-        </div>
-    </div>;
-}
-
-// ── ٣) القفل على شاشة اختيار البطولة (الشكل اللي اتوافق عليه) ─────
-export function PinGate({ account, onUnlock, verify }: {
-    account: Account;
-    onUnlock: () => void;
-    /** للاختبار بس؛ في التطبيق بيتحقق من بصمة الرقم المحفوظة. */
-    verify?: (pin: string) => Promise<boolean>;
-}) {
-    const [pin, setPin] = useState('');
-    const [err, setErr] = useState('');
-    const [busy, setBusy] = useState(false);
-    const [tries, setTries] = useState(0);
-    const [cool, setCool] = useState(0);
-    const [forgot, setForgot] = useState(false);
-    useEffect(() => {
-        if (cool <= 0) return;
-        const t = window.setTimeout(() => setCool((c) => c - 1), 1000);
-        return () => window.clearTimeout(t);
-    }, [cool]);
-    const submit = async (v: string) => {
-        if (busy || cool > 0 || v.length !== 4) return;
-        setBusy(true); setErr('');
-        try {
-            const ok = verify ? await verify(v) : await verifyPin(account, v);
-            if (ok) { markUnlocked(true); onUnlock(); return; }
-            const t = tries + 1;
-            setPin('');
-            if (t >= 5) { setTries(0); setCool(30); setErr('جرّبت ٥ مرات — استنى ٣٠ ثانية وجرّب تاني.'); }
-            else { setTries(t); setErr(`الرقم مش صح. باقي ${5 - t} محاولات.`); }
-        } finally { setBusy(false); }
-    };
-    return <div className="fz-auth-veil" dir="rtl" lang="ar" role="dialog" aria-modal="true" aria-label="قفل الرقم السري">
-        <div className="fz-auth-card fz-pin-card">
-            <div className="fz-pin-who">
-                <span className="fz-auth-ava" aria-hidden="true">{(account.name || '؟').trim().charAt(0)}</span>
-                <span className="fz-pin-whoname">{account.name}{isAdmin(account) ? <AdminBadge /> : null}</span>
-            </div>
-            <h1 className="fz-auth-h">اكتب الرقم السري</h1>
-            <p className="fz-auth-p">٤ أرقام عشان تكمّل لاختيار البطولة.</p>
-            <PinInput value={pin} onChange={(v) => { setPin(v); if (err) setErr(''); }} onComplete={submit} disabled={busy || cool > 0} />
-            {err ? <p className="fz-auth-err">{err}</p> : null}
-            <button type="button" className={pin.length === 4 && cool === 0 ? 'fz-auth-primary' : 'fz-auth-primary is-off'}
-                onClick={() => submit(pin)} disabled={pin.length !== 4 || cool > 0 || busy}>دخول</button>
-            <button type="button" className="fz-auth-link" onClick={() => setForgot((f) => !f)}>نسيت الرقم؟</button>
-            {forgot ? <p className="fz-auth-note">الرقم بيترجع من حسابك: بنبعتلك لينك على إيميل {account.email || 'حسابك'} تختار منه رقم جديد. الحاجة دي بتشتغل أول ما الدخول يتفتح.</p> : null}
-        </div>
-    </div>;
-}
-
-export { hasPin, PROVIDER_AR };
+export { passwordDoorReady, isAdmin };
