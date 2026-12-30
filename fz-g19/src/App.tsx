@@ -28,7 +28,8 @@ import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
 import { alertsEnabled } from './adminstore';
 import { Account, loadAccount } from './account';
-import { SignInScreen } from './authgate';
+import { DoorCard, SignInScreen } from './authgate';
+import { doorOpen, loadDoor, openSession } from './door';
 import { authReady } from './authprovider';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
@@ -1156,6 +1157,9 @@ export function App() {
     // الحساب: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش). أول ما يتركّب مزوّد،
     // شاشة الدخول بتظهر لوحدها قبل التطبيق.
     const [account, setAccount] = useState<Account | null>(() => loadAccount());
+    // باب أمير: لو الجهاز ده عليه رقم متسجّل، الكارت بيقف على شاشة البطولة لحد ما يتكتب.
+    // جهاز اللاعب مالوش سجل، فمفيش أي حاجة بتظهر له.
+    const [doorLocked, setDoorLocked] = useState<boolean>(() => !!loadDoor() && !doorOpen());
     const [posFilter, setPosFilter] = useState<Pos | 'all'>('all');
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(PAGE_STEP);
@@ -2327,6 +2331,12 @@ export function App() {
             : null}
         {/* شاشة الدخول: بتظهر لوحدها أول ما يتركّب مزوّد (Firebase). دلوقتي مفيش مزوّد فمش بتظهر. */}
         {needSignIn ? <div className="fz-auth-stepup"><SignInScreen onSignedIn={setAccount} /></div> : null}
+        {/* كارت الباب فوق شاشة البطولة — زي الشكل اللي اتوافق عليه بالحرف */}
+        {doorLocked && !needSignIn
+            ? <DoorCard account={account} allowEscape
+                onUnlock={() => { openSession(); setDoorLocked(false); }}
+                onClose={() => { openSession(); setDoorLocked(false); }} />
+            : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
             <Suspense key={adminVersion} fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>
