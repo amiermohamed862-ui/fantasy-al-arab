@@ -155,8 +155,8 @@ def arabize(rows):
 
 
 OLD_EXPORT = 'export-egypt-a6253cda.json'
-MERGED = {'egypt': 'merged-egypt-05947207.json', 'saudi': 'merged-saudi-f815b23c.json', 'morocco': 'merged-morocco-363c71bd.json'}
-DATA = {'egypt': 'data-egypt-786a4e4f.json', 'saudi': 'data-saudi-20ef56e8.json', 'morocco': 'data-morocco-0c44a518.json'}
+MERGED = {'egypt': 'merged-egypt-56611033.json', 'saudi': 'merged-saudi-0f1a00c6.json', 'morocco': 'merged-morocco-74b76f05.json'}
+DATA = {'egypt': 'data-egypt-e73dc122.json', 'saudi': 'data-saudi-51d64146.json', 'morocco': 'data-morocco-1d42ffca.json'}
 LIVE_PATH = 'fz-g19/src/liveData.json'
 AGES_PATH = 'fz-g19/src/ages.json'
 
