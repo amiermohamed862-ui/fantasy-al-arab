@@ -27,9 +27,13 @@ import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
 import { alertsEnabled } from './adminstore';
-import { Account, loadAccount } from './account';
+import { Account, loadAccount, signOutLocal } from './account';
 import { DoorCard, SignInScreen } from './authgate';
-import { doorOpen, loadDoor, openSession } from './door';
+import { clearDoor, closeSession, doorOpen, loadDoor, openSession } from './door';
+import { Profile, loadProfile, saveProfile } from './profile';
+import { ChangePinScreen, DeleteAccountScreen, EditProfileScreen, FeedbackScreen, FixturesScreen, HowPredictScreen,
+    ICO, LogoutScreen, MoreHead, MoreList, MoreRowDef, NewsScreen, PrizesScreen, RateScreen, TermsScreen,
+    TopPointsScreen, VideosScreen } from './moremenu';
 import { authReady } from './authprovider';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
@@ -1170,6 +1174,10 @@ export function App() {
     // الحساب: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش). أول ما يتركّب مزوّد،
     // شاشة الدخول بتظهر لوحدها قبل التطبيق.
     const [account, setAccount] = useState<Account | null>(() => loadAccount());
+    // شاشة «المزيد»: الصفوف بتفتح شاشات فرعية، والرجوع بيرجّعها للقايمة.
+    const [moreView, setMoreView] = useState<string | null>(null);
+    // ملف اللاعب (الاسم والصورة) على الجهاز — شاشة «المزيد» بتقرا منه.
+    const [profile, setProfile] = useState<Profile | null>(() => loadProfile());
     // باب أمير: الكارت بيقف على شاشة البطولة **بس** لما يكون فيه طريق دخول تاني شغال
     // (جوجل/فيسبوك متوصّلين) — قبل كده ممنوع يقفل حد بره التطبيق. لحد ما الدخول يشتغل،
     // الكارت بيتفتح بالضغطة الطويلة على اسم التطبيق، ومابيقفلش التطبيق.
@@ -1341,6 +1349,7 @@ export function App() {
         const next = { tab: t, cr: crFrom(st && st.cr ? st.cr : 'home'), open: st && st.open ? st.open : null };
         navRef.current = next;
         setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
+        setMoreView(null);
     };
     const navPush = (patch: { tab?: Tab; cr?: CrView; open?: string | null }) => {
         const cur = navRef.current;
@@ -1356,6 +1365,7 @@ export function App() {
     // نفس التاب تاني = مفيش خطوة جديدة في التاريخ.
     const goTab = (t: Tab) => {
         const cur = navRef.current;
+        setMoreView(null);
         if (t === cur.tab && cur.cr.v === 'home' && !cur.open) return;
         navPush({ tab: t, cr: { v: 'home' }, open: null });
     };
@@ -1365,6 +1375,8 @@ export function App() {
         if (sheet) { setSheet(null); return true; }
         if (alertsOpen) { setAlertsOpen(false); return true; }
         if (adminOpen) { setAdminOpen(false); setAdminVersion((v) => v + 1); return true; }
+        // شاشة فرعية في «المزيد»: الرجوع بيرجّع القايمة الأول.
+        if (moreView !== null) { setMoreView(null); return true; }
         return false;
     };
     useEffect(() => {
@@ -2295,6 +2307,186 @@ export function App() {
     const pickLeague = league === '' || leagueOpen;
     const needSignIn = !account && authReady();
 
+    // ---- شاشة «المزيد»: نفس ترتيب تطبيق الدوري المصري (فيديو ٣١/١٢) ----
+    const moreName = (account && account.name) || (profile && profile.name) || 'حساب الجهاز';
+    const moreSub = account
+        ? (account.email || 'حساب مسجّل على الجهاز ده')
+        : profile && profile.name ? 'البيانات على الموبايل ده' : 'مفيش حساب — البيانات على الموبايل ده';
+    const morePhoto = (account && account.photo) || (profile && profile.photo) || '';
+
+    const saveProfileNow = (next: Profile) => {
+        saveProfile(next);
+        setProfile(next);
+        setStatus('اتحفظ. الاسم والصورة على الجهاز ده.');
+        setMoreView(null);
+    };
+    const signOutNow = () => {
+        signOutLocal();
+        setAccount(null);
+        closeSession();
+        setStatus('اتسجل الخروج من الجهاز ده.');
+        setMoreView(null);
+    };
+    const forgetPin = () => {
+        clearDoor();
+        setStatus('الرقم السري اتشال من الجهاز.');
+        setMoreView(null);
+    };
+    const deleteAccountNow = () => {
+        try {
+            const keys: string[] = [];
+            for (let i = 0; i < window.localStorage.length; i += 1) {
+                const k = window.localStorage.key(i);
+                if (k && k.indexOf('fantasy-arab.') === 0) keys.push(k);
+            }
+            keys.forEach((k) => window.localStorage.removeItem(k));
+        } catch (e) { /* التخزين مقفول */ }
+        try { window.sessionStorage.clear(); } catch (e) { /* مقفول */ }
+        setAccount(null);
+        setProfile(null);
+        saveProfile(null);
+        setStatus('الحساب اتمسح من الجهاز.');
+        setMoreView(null);
+        try { window.location.reload(); } catch (e) { /* مش مهم */ }
+    };
+    // سويتش «التنبيهات»: نفس إشعارات السيرفر اللي في الكارت تحت، بس بمفتاح واحد.
+    const toggleAlerts = () => {
+        if (!pushSupported()) { setPushMsg('المتصفح ده مش بيدعم إشعارات النظام.'); return; }
+        if (needsInstallFirst()) { setPushMsg('على الآيفون: ضيف التطبيق للشاشة الرئيسية الأول، وبعدها شغّل الإشعارات.'); return; }
+        if (pushState === 'on') {
+            void disablePush().then(() => { setPushState('off'); setPushMsg('الإشعارات اتقفلت.'); });
+            return;
+        }
+        void enablePush(PUSH_CLUBS).then((st) => {
+            setPushState(st);
+            setPushMsg(st === 'error' ? 'الإشعارات مش جاهزة لسه.'
+                : st === 'denied' ? 'الإذن مرفوض من المتصفح.'
+                    : st === 'off' ? 'محتاج توافق على الإشعارات عشان تشتغل.' : 'الإشعارات شغالة.');
+        });
+    };
+
+    const moreRows: MoreRowDef[] = [
+        { id: 'edit', label: 'تعديل', icon: ICO.edit, onClick: () => setMoreView('edit') },
+        { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => setMoreView('password') },
+        { id: 'alerts', label: 'التنبيهات', icon: ICO.bell, toggle: true, on: pushState === 'on', onClick: toggleAlerts },
+        { id: 'league', label: 'تغيير البطولة', icon: ICO.league, onClick: () => setLeagueOpen(true) },
+        { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => setMoreView('prizes') },
+        { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => setMoreView('fixtures') },
+        { id: 'standings', label: 'المتصدرون', icon: ICO.podium, onClick: () => { setMoreView(null); goTab('table'); } },
+        { id: 'top', label: 'اللاعبون الأعلى نقاطًا', icon: ICO.star, onClick: () => setMoreView('top') },
+        { id: 'news', label: 'آخر الأخبار', icon: ICO.news, onClick: () => setMoreView('news') },
+        { id: 'videos', label: 'آخر الفيديوهات', icon: ICO.video, onClick: () => setMoreView('videos') },
+        { id: 'how', label: 'شرح توصيحي', icon: ICO.compass, onClick: () => setMoreView('how') },
+        { id: 'terms', label: 'الشروط والجوائز', icon: ICO.doc, onClick: () => setMoreView('terms') },
+        { id: 'feedback', label: 'الشكاوى والمقترحات', icon: ICO.chat, onClick: () => setMoreView('feedback') },
+        { id: 'rate', label: 'قيم التطبيق', icon: ICO.thumb, onClick: () => setMoreView('rate') },
+        { id: 'logout', label: 'تسجيل خروج', icon: ICO.out, onClick: () => setMoreView('logout') },
+        { id: 'delete', label: 'حذف الحساب', icon: ICO.trash, danger: true, onClick: () => setMoreView('delete') },
+    ];
+
+    const backToMore = () => setMoreView(null);
+    const moreSubScreen = moreView === 'edit'
+        ? <EditProfileScreen profile={profile} fallbackName={moreName} onSave={saveProfileNow} onBack={backToMore} />
+        : moreView === 'password'
+            ? <ChangePinScreen onDone={(msg) => { setStatus(msg); setMoreView(null); }} onBack={backToMore} />
+            : moreView === 'prizes' ? <PrizesScreen onBack={backToMore} />
+                : moreView === 'fixtures' ? <FixturesScreen onBack={backToMore} />
+                    : moreView === 'top' ? <TopPointsScreen players={PLAYERS} positions={posById} onBack={backToMore} />
+                        : moreView === 'news' ? <NewsScreen onBack={backToMore} onAbsences={() => { setMoreView(null); goTab('absences'); }} />
+                            : moreView === 'videos' ? <VideosScreen onBack={backToMore} />
+                                : moreView === 'how' ? <HowPredictScreen onBack={backToMore} />
+                                    : moreView === 'terms' ? <TermsScreen onBack={backToMore} />
+                                        : moreView === 'feedback' ? <FeedbackScreen onBack={backToMore} />
+                                            : moreView === 'rate' ? <RateScreen onBack={backToMore} />
+                                                : moreView === 'logout' ? <LogoutScreen account={account} doorOn={Boolean(loadDoor())}
+                                                    onSignOut={signOutNow} onForgetPin={forgetPin} onBack={backToMore} />
+                                                    : moreView === 'delete' ? <DeleteAccountScreen onDelete={deleteAccountNow} onBack={backToMore} />
+                                                        : null;
+
+    const moreScreen = moreView !== null ? moreSubScreen : <div className="fz-screen fz-mm">
+        <div className="fz-screen-bar">
+            <span className="fz-screen-title">المزيد</span>
+            <span className="fz-screen-icons" aria-hidden="true"><TabIcon id="more" /></span>
+        </div>
+        <MoreHead name={moreName} sub={moreSub} photo={morePhoto}
+            hasName={Boolean((account && account.name) || (profile && profile.name))}
+            onEdit={() => setMoreView('edit')} onPassword={() => setMoreView('password')} />
+        <MoreList rows={moreRows} />
+                        <button type="button" className="fz-more-league" onClick={() => setLeagueOpen(true)}>
+                            <span className="fz-more-league-name">{`البطولة: ${(LEAGUES.find((l) => l.id === league) || LEAGUES[0]).name}`}</span>
+                            <span className="fz-more-league-act">تغيير البطولة</span>
+                        </button>
+                        {notificationsSupported()
+                            ? <div className="fz-notifcard">
+                                <div className="fz-notifcard-head">
+                                    <span className="fz-notifcard-title">إشعارات الماتشات</span>
+                                    <span className={notifPerm === 'granted' ? 'fz-notifcard-state is-on' : 'fz-notifcard-state'}>
+                                        {notifPerm === 'granted' ? 'شغالة' : notifPerm === 'denied' ? 'مقفولة من المتصفح' : 'مقفولة'}
+                                    </span>
+                                </div>
+                                <p className="fz-notifcard-sub">النتايج لحظة بلحظة وتوقعاتك تطلع في شريط إشعارات الموبايل، حتى لو التطبيق في الخلفية.</p>
+                                {notifPerm === 'granted'
+                                    ? <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                        void notifyMatchAlert({
+                                            id: `test-${Date.now()}`, kind: 'goal', label: 'هدف',
+                                            teams: 'سيراميكا كليوباترا × الأهلي', score: '١ × ٢',
+                                            line: 'د ٦٧ · إمام عاشور', at: Date.now(),
+                                        });
+                                    }}>جرّب إشعار دلوقتي</button>
+                                    : <button type="button" className="fz-notifcard-btn" onClick={async () => {
+                                        const res = await askNotificationPermission();
+                                        setNotifPerm(res);
+                                    }}>شغّل الإشعارات</button>}
+                                {notifPerm === 'denied'
+                                    ? <p className="fz-notifcard-note">الإذن مرفوض من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.</p>
+                                    : null}
+                            </div>
+                            : null}
+                        <div className="fz-notifcard">
+                            <div className="fz-notifcard-head">
+                                <span className="fz-notifcard-title">إشعارات من السيرفر (والتطبيق مقفول)</span>
+                                <span className={pushState === 'on' ? 'fz-notifcard-state is-on' : 'fz-notifcard-state'}>
+                                    {pushState === 'on' ? 'شغالة'
+                                        : pushState === 'denied' ? 'مقفولة من المتصفح'
+                                            : pushState === 'unsupported' ? 'مش مدعومة'
+                                                : pushState === 'error' ? 'مش جاهزة لسه' : 'مقفولة'}
+                                </span>
+                            </div>
+                            <p className="fz-notifcard-sub">{pushState === 'on'
+                                ? 'الإشعارات بتوصلك من السيرفر: بداية كل ماتش، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — حتى لو التطبيق مقفول.'
+                                : 'ضربة البداية، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — بتوصل من السيرفر حتى لو التطبيق مقفول.'}</p>
+                            {needsInstallFirst()
+                                ? <p className="fz-notifcard-note">على الآيفون: ضيف التطبيق للشاشة الرئيسية من Safari الأول، وبعدها شغّل الإشعارات.</p>
+                                : !pushSupported()
+                                    ? <p className="fz-notifcard-note">المتصفح ده مش بيدعم إشعارات النظام.</p>
+                                    : pushState === 'on'
+                                        ? <>
+                                            <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                                void sendTestPush().then((ok) => setPushMsg(ok
+                                                    ? 'بعتنالك إشعار تجريبي — بص على شريط الموبايل.'
+                                                    : 'الإشعارات مش جاهزة لسه. جرّب تاني بعد شوية.'));
+                                            }}>جرّب إشعار</button>
+                                            <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                                void disablePush().then(() => { setPushState('off'); setPushMsg('الإشعارات اتقفلت.'); });
+                                            }}>اقفل الإشعارات</button>
+                                        </>
+                                        : <button type="button" className="fz-notifcard-btn" onClick={() => {
+                                            // لازم الطلب من نفس الدوسة: مفيش await قبل enablePush.
+                                            void enablePush(PUSH_CLUBS).then((s) => {
+                                                setPushState(s);
+                                                setPushMsg(s === 'error' ? 'الإشعارات مش جاهزة لسه.'
+                                                    : s === 'denied' ? 'الإذن مرفوض من المتصفح.'
+                                                        : s === 'off' ? 'محتاج توافق على الإشعارات عشان تشتغل.' : '');
+                                            });
+                                        }}>شغّل الإشعارات</button>}
+                            {pushState === 'denied'
+                                ? <p className="fz-notifcard-note">الإذن مرفوض من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.</p>
+                                : null}
+                            {pushMsg ? <p className="fz-notifcard-note">{pushMsg}</p> : null}
+                        </div>
+    </div>;
+
+
     // تبديل بديل بأساسي في نفس المركز (نقاطي مرآة انتقالات، فالتغيير بيظهر في الشاشتين).
     const swapBenchWithStarter = (starterId: string, benchId: string) => {
         setSquad((prev) => {
@@ -2474,89 +2666,9 @@ export function App() {
                             const next = storeRoundResult(prev.roundResults, r);
                             return next === prev.roundResults ? prev : { ...prev, roundResults: next };
                         })} />
-                    : tab === 'more' ? <div className="fz-screen">
-                        <div className="fz-screen-bar">
-                            <span className="fz-screen-title">المزيد</span>
-                            <span className="fz-screen-icons" aria-hidden="true"><TabIcon id="more" /></span>
-                        </div>
-                        <button type="button" className="fz-more-league" onClick={() => setLeagueOpen(true)}>
-                            <span className="fz-more-league-name">{`البطولة: ${(LEAGUES.find((l) => l.id === league) || LEAGUES[0]).name}`}</span>
-                            <span className="fz-more-league-act">تغيير البطولة</span>
-                        </button>
-                        {notificationsSupported()
-                            ? <div className="fz-notifcard">
-                                <div className="fz-notifcard-head">
-                                    <span className="fz-notifcard-title">إشعارات الماتشات</span>
-                                    <span className={notifPerm === 'granted' ? 'fz-notifcard-state is-on' : 'fz-notifcard-state'}>
-                                        {notifPerm === 'granted' ? 'شغالة' : notifPerm === 'denied' ? 'مقفولة من المتصفح' : 'مقفولة'}
-                                    </span>
-                                </div>
-                                <p className="fz-notifcard-sub">النتايج لحظة بلحظة وتوقعاتك تطلع في شريط إشعارات الموبايل، حتى لو التطبيق في الخلفية.</p>
-                                {notifPerm === 'granted'
-                                    ? <button type="button" className="fz-notifcard-btn" onClick={() => {
-                                        void notifyMatchAlert({
-                                            id: `test-${Date.now()}`, kind: 'goal', label: 'هدف',
-                                            teams: 'سيراميكا كليوباترا × الأهلي', score: '١ × ٢',
-                                            line: 'د ٦٧ · إمام عاشور', at: Date.now(),
-                                        });
-                                    }}>جرّب إشعار دلوقتي</button>
-                                    : <button type="button" className="fz-notifcard-btn" onClick={async () => {
-                                        const res = await askNotificationPermission();
-                                        setNotifPerm(res);
-                                    }}>شغّل الإشعارات</button>}
-                                {notifPerm === 'denied'
-                                    ? <p className="fz-notifcard-note">الإذن مرفوض من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.</p>
-                                    : null}
-                            </div>
-                            : null}
-                        <div className="fz-notifcard">
-                            <div className="fz-notifcard-head">
-                                <span className="fz-notifcard-title">إشعارات من السيرفر (والتطبيق مقفول)</span>
-                                <span className={pushState === 'on' ? 'fz-notifcard-state is-on' : 'fz-notifcard-state'}>
-                                    {pushState === 'on' ? 'شغالة'
-                                        : pushState === 'denied' ? 'مقفولة من المتصفح'
-                                            : pushState === 'unsupported' ? 'مش مدعومة'
-                                                : pushState === 'error' ? 'مش جاهزة لسه' : 'مقفولة'}
-                                </span>
-                            </div>
-                            <p className="fz-notifcard-sub">{pushState === 'on'
-                                ? 'الإشعارات بتوصلك من السيرفر: بداية كل ماتش، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — حتى لو التطبيق مقفول.'
-                                : 'ضربة البداية، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — بتوصل من السيرفر حتى لو التطبيق مقفول.'}</p>
-                            {needsInstallFirst()
-                                ? <p className="fz-notifcard-note">على الآيفون: ضيف التطبيق للشاشة الرئيسية من Safari الأول، وبعدها شغّل الإشعارات.</p>
-                                : !pushSupported()
-                                    ? <p className="fz-notifcard-note">المتصفح ده مش بيدعم إشعارات النظام.</p>
-                                    : pushState === 'on'
-                                        ? <>
-                                            <button type="button" className="fz-notifcard-btn" onClick={() => {
-                                                void sendTestPush().then((ok) => setPushMsg(ok
-                                                    ? 'بعتنالك إشعار تجريبي — بص على شريط الموبايل.'
-                                                    : 'الإشعارات مش جاهزة لسه. جرّب تاني بعد شوية.'));
-                                            }}>جرّب إشعار</button>
-                                            <button type="button" className="fz-notifcard-btn" onClick={() => {
-                                                void disablePush().then(() => { setPushState('off'); setPushMsg('الإشعارات اتقفلت.'); });
-                                            }}>اقفل الإشعارات</button>
-                                        </>
-                                        : <button type="button" className="fz-notifcard-btn" onClick={() => {
-                                            // لازم الطلب من نفس الدوسة: مفيش await قبل enablePush.
-                                            void enablePush(PUSH_CLUBS).then((s) => {
-                                                setPushState(s);
-                                                setPushMsg(s === 'error' ? 'الإشعارات مش جاهزة لسه.'
-                                                    : s === 'denied' ? 'الإذن مرفوض من المتصفح.'
-                                                        : s === 'off' ? 'محتاج توافق على الإشعارات عشان تشتغل.' : '');
-                                            });
-                                        }}>شغّل الإشعارات</button>}
-                            {pushState === 'denied'
-                                ? <p className="fz-notifcard-note">الإذن مرفوض من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.</p>
-                                : null}
-                            {pushMsg ? <p className="fz-notifcard-note">{pushMsg}</p> : null}
-                        </div>
-                        <div className="fz-notready">
-                            <p className="fz-notready-title">مش جاهز لسه</p>
-                            <p className="fz-notready-text">{NOT_READY.more}</p>
-                        </div>
-                    </div>
+                    : tab === 'more' ? moreScreen
                     : <NotReady tab={tab} />}
+
             <div className="fz-alertdock">
                 <button type="button" className={`fz-sound${alertsSound ? '' : ' is-off'}`}
                     aria-pressed={alertsSound}

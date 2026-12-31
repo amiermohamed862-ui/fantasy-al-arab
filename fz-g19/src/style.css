@@ -3740,3 +3740,109 @@ img {
 .fz-pin-whoname { font-size: 12.5px; font-weight: 800; color: #eef1f5; }
 /* الكارت لازم يبقى فوق شاشة البطولة (z-index 400) وفوق أي طبقة تانية */
 .fz-auth-veil { z-index: 600; }
+
+/* ===== شاشة «المزيد»: هيدر البروفايل + قايمة الصفوف (٣١ ديسمبر) =====
+   نفس ترتيب تطبيق الدوري المصري: هيدر فوق، وتحته كارت واحد فيه الصفوف،
+   وأيقونة كل صف على اليمين وسويتش أو سهم على الشمال. ممنوع أي خروج أفقي:
+   كل صف بيمدّد النص بدل ما يدفع الشاشة. */
+.fz-mm-head { margin: 12px 12px 0; padding: 14px; border-radius: 20px;
+    background: linear-gradient(180deg, #14181d 0%, #0e1114 100%); border: 1px solid var(--fz-line-2); }
+.fz-mm-who { display: flex; align-items: center; gap: 12px; }
+.fz-mm-ava { width: 54px; height: 54px; border-radius: 50%; flex: none; overflow: hidden;
+    display: grid; place-items: center; font-size: 20px; font-weight: 800; color: var(--fz-lime);
+    background: rgba(212,255,63,.12); border: 1px solid rgba(212,255,63,.35); }
+.fz-mm-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fz-mm-ava.is-big { width: 72px; height: 72px; font-size: 26px; }
+.fz-mm-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.fz-mm-name { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-mm-sub { font-size: 10.5px; color: var(--fz-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-mm-headbtns { display: flex; gap: 8px; margin-top: 12px; }
+.fz-mm-hbtn { flex: 1; padding: 9px 6px; border-radius: 12px; font-size: 11.5px; font-weight: 800;
+    border: 1px solid rgba(212,255,63,.42); background: rgba(212,255,63,.1); color: var(--fz-lime); }
+.fz-mm-hbtn.is-ghost { border-color: var(--fz-line-2); background: transparent; color: var(--fz-ink); }
+
+.fz-mm-list { margin: 10px 12px 0; border-radius: 18px; background: #101216; border: 1px solid var(--fz-line-2); overflow: hidden; }
+.fz-mm-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 13px 14px;
+    background: transparent; border: 0; border-bottom: 1px solid var(--fz-line); color: inherit; font: inherit;
+    text-align: start; cursor: pointer; }
+.fz-mm-row:last-child { border-bottom: 0; }
+.fz-mm-row:active { background: rgba(255,255,255,.04); }
+.fz-mm-row.is-off { opacity: .55; }
+.fz-mm-ico { display: inline-flex; flex: none; color: #aab2be; }
+.fz-mm-label { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-mm-chev { flex: none; color: #5b626d; font-size: 16px; line-height: 1; }
+.fz-mm-row.is-danger .fz-mm-ico, .fz-mm-row.is-danger .fz-mm-label { color: #ff8f7a; }
+.fz-mm-switch { flex: none; position: relative; width: 38px; height: 22px; border-radius: 999px;
+    background: rgba(255,255,255,.1); border: 1px solid var(--fz-line-2); transition: background .18s, border-color .18s; }
+.fz-mm-switch span { position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #8b929e; transition: inset-inline-start .18s, background .18s; }
+.fz-mm-switch.is-on { background: rgba(212,255,63,.22); border-color: rgba(212,255,63,.5); }
+.fz-mm-switch.is-on span { inset-inline-start: calc(100% - 18px); background: var(--fz-lime); }
+
+.fz-mm-info { padding: 14px 14px 20px; }
+.fz-mm-lead { margin: 0 0 8px; font-size: 13px; font-weight: 800; line-height: 1.7; }
+.fz-mm-h { margin: 16px 0 8px; font-size: 12.5px; font-weight: 800; color: var(--fz-lime); }
+.fz-mm-note { margin: 8px 0; font-size: 11.5px; line-height: 1.85; color: var(--fz-muted); }
+.fz-mm-ul { margin: 0; padding-inline-start: 18px; font-size: 11.5px; line-height: 1.95; color: #cfd5df; }
+.fz-mm-empty { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #cfd5df; }
+.fz-mm-btn { width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; font-size: 12.5px; font-weight: 800;
+    border: 1px solid rgba(212,255,63,.45); background: rgba(212,255,63,.12); color: var(--fz-lime); }
+.fz-mm-btn.is-off { opacity: .45; }
+.fz-mm-btn.is-ghost { border-color: var(--fz-line-2); background: transparent; color: var(--fz-ink); }
+.fz-mm-btn.is-danger { border-color: rgba(255,120,95,.5); background: rgba(255,120,95,.12); color: #ff8f7a; }
+.fz-mm-fieldlabel { display: block; margin: 14px 0 6px; font-size: 11px; color: var(--fz-muted); }
+.fz-mm-field { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--fz-line-2);
+    background: #101216; color: var(--fz-ink); font-family: inherit; font-size: 13px; }
+.fz-mm-file { display: none; }
+.fz-mm-editava { display: flex; align-items: center; gap: 14px; }
+.fz-mm-editalic { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.fz-mm-err { margin: 8px 0 0; font-size: 11px; color: #ffb4a2; }
+.fz-mm-ok { margin: 8px 0 0; font-size: 11.5px; color: var(--fz-lime); }
+.fz-mm-stars { display: flex; gap: 4px; margin: 6px 0; }
+.fz-mm-star { background: none; border: 0; padding: 0 2px; font-size: 30px; line-height: 1; color: #2c3239; cursor: pointer; }
+.fz-mm-star.is-on { color: var(--fz-lime); }
+
+.fz-mm-score { border: 1px solid var(--fz-line-2); border-radius: 14px; overflow: hidden; background: #101216; }
+.fz-mm-score-head, .fz-mm-score-row { display: grid; grid-template-columns: 1fr repeat(4, 34px); gap: 4px;
+    padding: 7px 10px; font-size: 10.5px; text-align: center; }
+.fz-mm-score-head { color: var(--fz-muted); border-bottom: 1px solid var(--fz-line); }
+.fz-mm-score-row { border-bottom: 1px solid var(--fz-line); }
+.fz-mm-score-row:last-child { border-bottom: 0; }
+.fz-mm-score-head span:first-child, .fz-mm-score-row span:first-child { text-align: start; }
+.fz-mm-score-row .is-na { color: #59606b; }
+
+.fz-mm-board { border: 1px solid var(--fz-line-2); border-radius: 14px; overflow: hidden; background: #101216; }
+.fz-mm-board-head, .fz-mm-board-row { display: grid; grid-template-columns: 24px 1fr 44px; gap: 8px; align-items: center; padding: 9px 10px; }
+.fz-mm-board-head { font-size: 10px; color: var(--fz-muted); border-bottom: 1px solid var(--fz-line); }
+.fz-mm-board-row { border-bottom: 1px solid var(--fz-line); }
+.fz-mm-board-row:last-child { border-bottom: 0; }
+.fz-mm-board-rank { text-align: center; font-size: 11px; font-weight: 800; color: var(--fz-muted); }
+.fz-mm-board-who { display: grid; grid-template-columns: 20px 1fr; column-gap: 8px; align-items: center; min-width: 0; }
+.fz-mm-board-who img { width: 20px; height: 20px; object-fit: contain; grid-row: span 2; }
+.fz-mm-board-name { font-size: 11.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-mm-board-meta { font-size: 9.5px; color: var(--fz-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-mm-board-pts { text-align: center; font-size: 12px; font-weight: 800; color: var(--fz-lime); }
+
+.fz-mm-fx-round { margin-bottom: 12px; border: 1px solid var(--fz-line-2); border-radius: 16px; background: #101216; overflow: hidden; }
+.fz-mm-fx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+    border-bottom: 1px solid var(--fz-line); font-size: 11.5px; font-weight: 800; }
+.fz-mm-fx-dates { font-size: 10px; font-weight: 400; color: var(--fz-muted); }
+.fz-mm-fx-row { display: grid; grid-template-columns: 42px 1fr 26px 1fr; gap: 4px; align-items: center;
+    padding: 9px 8px; border-bottom: 1px solid var(--fz-line); font-size: 10.5px; }
+.fz-mm-fx-row:last-child { border-bottom: 0; }
+.fz-mm-fx-time { font-size: 10px; color: var(--fz-muted); }
+.fz-mm-fx-team { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.fz-mm-fx-team.is-home { justify-content: flex-end; }
+.fz-mm-fx-team.is-away { justify-content: flex-start; }
+.fz-mm-fx-team img { width: 17px; height: 17px; object-fit: contain; flex: none; }
+.fz-mm-fx-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-mm-fx-score { text-align: center; font-weight: 800; }
+.fz-mm-fx-row.is-done .fz-mm-fx-score { color: var(--fz-lime); }
+
+/* ٣٢٠ بكسل: أعمدة جدول المباريات تضيق شوية عشان أسماء الأندية تبان كاملة */
+@media (max-width: 360px) {
+    .fz-mm-fx-row { grid-template-columns: 36px 1fr 16px 1fr; gap: 3px; padding: 9px 6px; font-size: 10px; }
+    .fz-mm-fx-team img { width: 15px; height: 15px; }
+    .fz-mm-score-head, .fz-mm-score-row { grid-template-columns: 1fr repeat(4, 28px); font-size: 10px; padding: 7px 8px; }
+}
