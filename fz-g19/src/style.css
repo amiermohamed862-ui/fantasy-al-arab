@@ -3831,7 +3831,8 @@ img {
 .fz-mm-fx-row { display: grid; grid-template-columns: 42px 1fr 26px 1fr; gap: 4px; align-items: center;
     padding: 9px 8px; border-bottom: 1px solid var(--fz-line); font-size: 10.5px; }
 .fz-mm-fx-row:last-child { border-bottom: 0; }
-.fz-mm-fx-time { font-size: 10px; color: var(--fz-muted); }
+.fz-mm-fx-time { display: flex; flex-direction: column; gap: 1px; font-size: 10px; color: var(--fz-muted); }
+.fz-mm-fx-day { font-size: 8.5px; color: #5b626d; }
 .fz-mm-fx-team { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .fz-mm-fx-team.is-home { justify-content: flex-end; }
 .fz-mm-fx-team.is-away { justify-content: flex-start; }

@@ -299,11 +299,19 @@ export function FixturesScreen({ onBack }: { onBack: () => void }) {
                     <span>{`الجولة ${g.round}`}</span>
                     <span className="fz-mm-fx-dates">{`${arDay(new Date(g.first).getTime())} — ${arDay(new Date(g.last).getTime())}`}</span>
                 </div>
-                {g.fixtures.map((f) => {
+                {g.fixtures.map((f, i) => {
                     const t = new Date(f.kickoff).getTime();
                     const done = f.homeGoals !== null && f.awayGoals !== null;
+                    // اليوم بيتكتب لما يتغير، عشان الجولة اللي على أكتر من يوم تبقى واضحة.
+                    const d = new Date(t);
+                    const day = Number.isNaN(t) ? '' : `${d.getDate()}/${d.getMonth() + 1}`;
+                    const prev = i > 0 ? new Date(g.fixtures[i - 1].kickoff) : null;
+                    const newDay = !prev || Number.isNaN(prev.getTime()) || prev.getDate() !== d.getDate() || prev.getMonth() !== d.getMonth();
                     return <div className={`fz-mm-fx-row${done ? ' is-done' : ''}`} key={f.id}>
-                        <span className="fz-mm-fx-time">{Number.isNaN(t) ? '—' : arClock(t)}</span>
+                        <span className="fz-mm-fx-time">
+                            <span>{Number.isNaN(t) ? '—' : arClock(t)}</span>
+                            {newDay && day ? <span className="fz-mm-fx-day">{day}</span> : null}
+                        </span>
                         <span className="fz-mm-fx-team is-home">
                             <span>{clubName(f.home)}</span>
                             {CLUB_CREST[f.home] ? <img src={CLUB_CREST[f.home]} alt="" loading="lazy" decoding="async" /> : null}
