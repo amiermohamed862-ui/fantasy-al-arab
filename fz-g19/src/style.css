@@ -3884,3 +3884,78 @@ img {
 .fz-ch-row-note { margin: 6px 0 0; font-size: 10px; line-height: 1.8; color: var(--fz-muted); }
 .fz-ch-empty { margin: 0; font-size: 11px; color: var(--fz-muted); }
 .fz-ch-note { margin: 10px 14px 0; font-size: 9.5px; line-height: 1.7; color: #ffcf70; }
+
+/* ===== مقارنة لاعب بلاعب (تاب الإحصائيات، ٣١ ديسمبر) =====
+   كارت دخول فوق الإحصائيات، وشاشة مقارنة: كرتان جنب بعض وفاصل VS،
+   وتحتها صف لكل رقم: قيمة كل لاعب على طرفه، وشريط نصفي بلون كل لاعب. */
+.fz-cmp-card { display: flex; align-items: center; gap: 12px; width: calc(100% - 24px); margin: 12px 12px 0;
+    padding: 14px; border-radius: 20px; text-align: start; color: inherit; font: inherit; cursor: pointer;
+    border: 1px solid rgba(212,255,63,.35);
+    background: radial-gradient(120% 120% at 0% 0%, rgba(34,211,238,.18), transparent 60%),
+                radial-gradient(120% 120% at 100% 0%, rgba(212,255,63,.18), transparent 60%), #101216; }
+.fz-cmp-card-faces { position: relative; width: 40px; height: 30px; flex: none; }
+.fz-cmp-card-dot { position: absolute; top: 3px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #101216; }
+.fz-cmp-card-dot.is-a { inset-inline-start: 0; background: var(--fz-lime); }
+.fz-cmp-card-dot.is-b { inset-inline-start: 16px; background: var(--fz-cyan); }
+.fz-cmp-card-txt { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.fz-cmp-card-title { font-size: 13px; font-weight: 800; }
+.fz-cmp-card-sub { font-size: 10px; color: var(--fz-muted); }
+.fz-cmp-card-go { flex: none; font-size: 18px; color: var(--fz-lime); }
+
+.fz-cmp-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 6px; padding: 14px 12px 0; }
+.fz-cmp-pick { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 8px; border-radius: 18px;
+    border: 1px solid var(--fz-line-2); background: #101216; color: inherit; font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.fz-cmp-pick.is-a { border-color: rgba(212,255,63,.4); }
+.fz-cmp-pick.is-b { border-color: rgba(34,211,238,.4); }
+.fz-cmp-face { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+    font-size: 20px; font-weight: 800; background: rgba(255,255,255,.06); }
+.fz-cmp-face img { width: 100%; height: 100%; object-fit: cover; }
+.fz-cmp-face.is-a { color: var(--fz-lime); border: 2px solid rgba(212,255,63,.5); }
+.fz-cmp-face.is-b { color: var(--fz-cyan); border: 2px solid rgba(34,211,238,.5); }
+.fz-cmp-face.is-empty { font-size: 26px; color: #6b7280; border-style: dashed; }
+.fz-cmp-name { font-size: 12px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-cmp-sub { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: var(--fz-muted); max-width: 100%; }
+.fz-cmp-sub span, .fz-cmp-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-cmp-crest { width: 14px; height: 14px; object-fit: contain; flex: none; }
+.fz-cmp-crest.is-dot { border-radius: 50%; display: inline-block; }
+.fz-cmp-pos { font-size: 9px; color: var(--fz-lime); }
+.fz-cmp-pick.is-b .fz-cmp-pos { color: var(--fz-cyan); }
+.fz-cmp-empty { font-size: 10.5px; color: var(--fz-muted); }
+.fz-cmp-vs { align-self: center; font-size: 10px; font-weight: 800; color: #0a0c07; background: var(--fz-lime);
+    border-radius: 999px; padding: 3px 8px; }
+
+.fz-cmp-rows { padding: 14px 12px 0; }
+.fz-cmp-rowm { padding: 8px 2px; border-bottom: 1px solid var(--fz-line); }
+.fz-cmp-rowm:last-of-type { border-bottom: 0; }
+.fz-cmp-rowm-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 8px; }
+.fz-cmp-v { font-size: 13px; font-weight: 800; color: #cfd5df; }
+.fz-cmp-v.is-a { text-align: start; }
+.fz-cmp-v.is-b { text-align: end; }
+.fz-cmp-v.is-win.is-a { color: var(--fz-lime); }
+.fz-cmp-v.is-win.is-b { color: var(--fz-cyan); }
+.fz-cmp-lbl { font-size: 10px; color: var(--fz-muted); text-align: center; white-space: nowrap; }
+.fz-cmp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 6px; margin-top: 6px; }
+.fz-cmp-bar-a { justify-self: end; background: linear-gradient(90deg, rgba(212,255,63,.5), var(--fz-lime)); border-radius: 999px; min-width: 2px; }
+.fz-cmp-bar-b { justify-self: start; background: linear-gradient(90deg, var(--fz-cyan), rgba(34,211,238,.5)); border-radius: 999px; min-width: 2px; }
+.fz-cmp-note { margin: 12px 0 0; font-size: 9.5px; line-height: 1.7; color: var(--fz-muted); }
+.fz-cmp-hint { margin: 16px 14px 0; font-size: 11px; color: var(--fz-muted); }
+
+.fz-cmp-veil { position: fixed; inset: 0; z-index: 40; background: rgba(4,5,7,.72); display: flex; align-items: flex-end; }
+.fz-cmp-sheet { width: 100%; max-width: 430px; margin: 0 auto; max-height: 82vh; display: flex; flex-direction: column;
+    background: #0d1014; border: 1px solid var(--fz-line-2); border-radius: 20px 20px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.fz-cmp-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; }
+.fz-cmp-x { background: none; border: 0; color: var(--fz-muted); font-size: 15px; }
+.fz-cmp-input { margin-top: 10px; padding: 11px 12px; border-radius: 12px; background: #101216;
+    border: 1px solid var(--fz-line-2); color: var(--fz-ink); font-family: inherit; font-size: 12px; }
+.fz-cmp-list { margin-top: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.fz-cmp-row { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px;
+    background: #101216; border: 1px solid var(--fz-line-2); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.fz-cmp-row-face { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center;
+    background: rgba(255,255,255,.06); font-size: 11px; font-weight: 800; color: #cfd5df; }
+.fz-cmp-row-face img { width: 100%; height: 100%; object-fit: cover; }
+.fz-cmp-row-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.fz-cmp-row-name { font-size: 11.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-cmp-row-club { font-size: 9px; color: var(--fz-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-cmp-row-price { font-size: 10px; font-weight: 800; color: var(--fz-lime); flex: none; }
+.fz-cmp-none { margin: 6px 0; font-size: 11px; color: var(--fz-muted); }
+.fz-cmp-warn { margin: 12px 0 0; font-size: 9.5px; line-height: 1.7; color: #ffcf70; }

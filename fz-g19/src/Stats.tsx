@@ -3,6 +3,7 @@ import { CLUBS } from './data';
 import { CLUB_CREST } from './crests';
 import { CLUB_COLOR } from './clubColors';
 import STATS from './stats.json';
+import { CompareCard, CompareScreen } from './compare';
 
 // League leaderboards. The numbers come from stats-egypt.json: a category that is
 // missing from the file is left out entirely, never shown as zeros or placeholders.
@@ -109,6 +110,7 @@ function CategoryCard({ cat }: { cat: StatCategory }) {
 }
 
 export function StatsScreen() {
+    const [compare, setCompare] = useState(false);
     const cats = DATA.categories || [];
     const byGroup = useMemo(() => {
         const map: Record<string, StatCategory[]> = { general: [], defenders: [], keepers: [] };
@@ -122,12 +124,15 @@ export function StatsScreen() {
     const total = byGroup.general.length + byGroup.defenders.length + byGroup.keepers.length;
     const updated = arDate(DATA.updated);
 
+    if (compare) return <CompareScreen onBack={() => setCompare(false)} />;
+
     return <div className="fz-screen">
         <div className="fz-screen-bar">
             <span className="fz-screen-title">الإحصائيات</span>
             {DATA.season ? <span className="fz-stat-season">{`موسم ${arDigits(DATA.season)}`}</span> : null}
         </div>
         {updated ? <p className="fz-stat-updated">{`آخر تحديث ${updated}`}</p> : null}
+        <CompareCard onOpen={() => setCompare(true)} />
         {GROUPS.map((g) => <div key={g.id} className="fz-stat-group">
             <div className="fz-stat-group-head">
                 <span className="fz-stat-group-title">{g.title}</span>
