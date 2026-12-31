@@ -2349,6 +2349,12 @@ export function App() {
         setMoreView(null);
         try { window.location.reload(); } catch (e) { /* مش مهم */ }
     };
+    // سويتش «الصوت»: نفس زرار «الصوت شغال» اللي كان عايم في الشاشات، بقى في «المزيد» بس.
+    const toggleSound = () => {
+        unlockAudio();
+        if (alertsSound) stopLeagueIntro();
+        setAlertsSound(!alertsSound);
+    };
     // سويتش «التنبيهات»: نفس إشعارات السيرفر اللي في الكارت تحت، بس بمفتاح واحد.
     const toggleAlerts = () => {
         if (!pushSupported()) { setPushMsg('المتصفح ده مش بيدعم إشعارات النظام.'); return; }
@@ -2369,6 +2375,7 @@ export function App() {
         { id: 'edit', label: 'تعديل', icon: ICO.edit, onClick: () => setMoreView('edit') },
         { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => setMoreView('password') },
         { id: 'alerts', label: 'التنبيهات', icon: ICO.bell, toggle: true, on: pushState === 'on', onClick: toggleAlerts },
+        { id: 'sound', label: 'الصوت', icon: ICO.sound, toggle: true, on: alertsSound, onClick: toggleSound },
         { id: 'league', label: 'تغيير البطولة', icon: ICO.league, onClick: () => setLeagueOpen(true) },
         { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => setMoreView('prizes') },
         { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => setMoreView('fixtures') },
@@ -2669,7 +2676,9 @@ export function App() {
                     : tab === 'more' ? moreScreen
                     : <NotReady tab={tab} />}
 
-            <div className="fz-alertdock">
+            {/* زرا «الصوت» و«التنبيهات» العايمين: مش بيظهروا في تاب المدربين (طلب أمير ٣١/١٢)،
+                والاتنين بقوا سويتشين في «المزيد». */}
+            {tab === 'coaches' ? null : <div className="fz-alertdock">
                 <button type="button" className={`fz-sound${alertsSound ? '' : ' is-off'}`}
                     aria-pressed={alertsSound}
                     aria-label={alertsSound ? 'الصوت شغال — اقفله' : 'الصوت مقفول — شغّله'}
@@ -2693,7 +2702,7 @@ export function App() {
                     <span className="fz-bell-dot" aria-hidden="true" />
                     <span>التنبيهات</span>
                 </button>
-            </div>
+            </div>}
             {alertsOpen
                 ? <div className="fz-sheet fz-alerts" ref={alertsRef}>
                     <div className="fz-sheet-head">

@@ -33,6 +33,7 @@ function Ico({ d, extra }: { d: string; extra?: string }) {
 export const ICO = {
     edit: <Ico d="M4 20h4L19.2 8.8a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16v4Z" extra="M14.5 6.5 17.5 9.5" />,
     key: <Ico d="M14.5 10.5a4 4 0 1 1-3.4 1.9L4 19.5V15h4.5v-3" extra="M17 8.5h.01" />,
+    sound: <Ico d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" extra="M15.4 9.2c1.2 1.2 1.2 4.4 0 5.6M17.8 6.8c2.4 2.4 2.4 8 0 10.4" />,
     bell: <Ico d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5s1.5-1.5 1.5-5.5Z" extra="M10 18.5a2 2 0 0 0 4 0" />,
     league: <Ico d="M4 7.5h16M4 16.5h16M8.5 4 7 20M17 4l-1.5 16" />,
     trophy: <Ico d="M8 4h8v5a4 4 0 0 1-8 0V4Z" extra="M8 5.5H5.5V7a3 3 0 0 0 3 3M16 5.5h2.5V7a3 3 0 0 1-3 3M12 13v4M9 20h6" />,
