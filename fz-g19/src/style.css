@@ -3847,3 +3847,40 @@ img {
     .fz-mm-fx-team img { width: 15px; height: 15px; }
     .fz-mm-score-head, .fz-mm-score-row { grid-template-columns: 1fr repeat(4, 28px); font-size: 10px; padding: 7px 8px; }
 }
+
+/* ===== تاب المدربين: خريطة تنقّل بالفئات (تصميم ١٠ — اختيار أمير ٣١/١٢) =====
+   أربع بلاطات بأرقام كبيرة، وكل بلاطة بتفتح فئتها. الشبكة ٢ في الصف،
+   والبلاطة الأخيرة لو العدد فردي بتاخد عرض الصف كله — فبلاطة خامسة أو سادسة
+   بتنزل من غير ما الشكل يبظ. */
+.fz-ch { padding-bottom: 20px; }
+.fz-ch-hub { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 12px; }
+.fz-ch-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; text-align: start;
+    color: inherit; font: inherit; border: 1px solid var(--fz-line-2); background: #101216; min-height: 104px; }
+.fz-ch-tile:active { background: #151a20; }
+.fz-ch-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 88px; }
+.fz-ch-tile-n { font-size: 26px; font-weight: 800; line-height: 1; color: var(--fz-lime); }
+.fz-ch-tile.is-warn .fz-ch-tile-n { color: #ffb020; }
+.fz-ch-tile.is-cyan .fz-ch-tile-n { color: var(--fz-cyan); }
+.fz-ch-tile.is-ink .fz-ch-tile-n { color: #cfd5df; }
+.fz-ch-tile-t { font-size: 12px; font-weight: 800; margin-top: 4px; }
+.fz-ch-tile-s { font-size: 9px; color: var(--fz-muted); }
+.fz-ch-hint { margin: 2px 14px 0; font-size: 10px; color: var(--fz-muted); }
+.fz-ch-back { margin: 10px 12px 0; padding: 7px 12px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    color: var(--fz-lime); border: 1px solid rgba(212,255,63,.4); background: rgba(212,255,63,.08); }
+.fz-ch-list { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.fz-ch-row { padding: 11px 12px; border-radius: 15px; background: #101216; border: 1px solid var(--fz-line-2); }
+.fz-ch-row-top { display: flex; align-items: center; gap: 8px; }
+.fz-ch-crest { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.fz-ch-crest.is-dot { border-radius: 50%; background: #585254; }
+.fz-ch-ava { width: 20px; height: 20px; border-radius: 7px; flex: none; display: grid; place-items: center;
+    font-size: 10px; font-weight: 800; color: var(--fz-lime); background: rgba(212,255,63,.12); }
+.fz-ch-row-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fz-ch-tag { flex: none; font-size: 8.5px; font-weight: 800; color: #cfd5df; border: 1px solid var(--fz-line-2);
+    border-radius: 999px; padding: 2px 7px; }
+.fz-ch-tag.is-warn { color: #ffcf70; border-color: rgba(255,176,32,.45); background: rgba(255,176,32,.08); }
+.fz-ch-tag.is-off { color: #8b929e; }
+.fz-ch-row-club { display: block; margin-top: 4px; font-size: 9.5px; color: var(--fz-lime); }
+.fz-ch-row-note { margin: 6px 0 0; font-size: 10px; line-height: 1.8; color: var(--fz-muted); }
+.fz-ch-empty { margin: 0; font-size: 11px; color: var(--fz-muted); }
+.fz-ch-note { margin: 10px 14px 0; font-size: 9.5px; line-height: 1.7; color: #ffcf70; }
