@@ -4,7 +4,7 @@
 // الباب بيظهر لما الجهاز عليه حسابه (أدمن)، أو بعد ضغطة طويلة على اسم التطبيق.
 import React, { useEffect, useRef, useState } from 'react';
 import { Account, SignInMethod, isAdmin, loadAccount, roleFor, saveAccount } from './account';
-import { PROVIDER_AR, signIn } from './authprovider';
+import { PROVIDER_AR, authReady, signIn } from './authprovider';
 import { Door, checkDoor, clearDoor, lockedForMs, loadDoor, registerDoor, triesLeft } from './door';
 
 // شارة الأدمن: بتظهر جنب اسمه في أي مكان اللاعبين بيشوفوه فيه.
@@ -195,12 +195,15 @@ export function SignInScreen({ onSignedIn, forceDoor, openDoor }: {
     const card = <div className="fz-auth-card">
         <h1 className="fz-auth-h">ادخل بحسابك</h1>
         <p className="fz-auth-p">فريقك وتوقعاتك ونقاطك بيفضلوا معاك على أي موبايل، ومحدش يشوفهم غيرك.</p>
-        <button type="button" className="fz-auth-btn is-google" onClick={() => go('google')} disabled={busy !== ''}>
-            <GoogleMark /><span>{busy === 'google' ? 'بيفتح جوجل…' : 'الدخول بجوجل'}</span>
-        </button>
-        <button type="button" className="fz-auth-btn is-fb" onClick={() => go('facebook')} disabled={busy !== ''}>
-            <FacebookMark /><span>{busy === 'facebook' ? 'بيفتح فيسبوك…' : 'الدخول بفيسبوك'}</span>
-        </button>
+        {/* الأزرار بتظهر بس لما المزوّد يبقى شغال فعلاً — ممنوع زرار ميت. */}
+        {authReady() ? <>
+            <button type="button" className="fz-auth-btn is-google" onClick={() => go('google')} disabled={busy !== ''}>
+                <GoogleMark /><span>{busy === 'google' ? 'بيفتح جوجل…' : 'الدخول بجوجل'}</span>
+            </button>
+            <button type="button" className="fz-auth-btn is-fb" onClick={() => go('facebook')} disabled={busy !== ''}>
+                <FacebookMark /><span>{busy === 'facebook' ? 'بيفتح فيسبوك…' : 'الدخول بفيسبوك'}</span>
+            </button>
+        </> : null}
         {err ? <p className="fz-auth-err">{err}</p> : null}
         <p className="fz-auth-note">بناخد اسمك وإيميلك بس، ومش بننشر أي حاجة على حسابك.</p>
         {doorLink ? <button type="button" className="fz-auth-door" onClick={() => setDoor(true)}>دخول بكلمة السر</button> : null}
