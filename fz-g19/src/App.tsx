@@ -27,6 +27,10 @@ import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
 import { alertsEnabled } from './adminstore';
+import { Account, loadAccount } from './account';
+import { DoorCard, SignInScreen } from './authgate';
+import { doorOpen, loadDoor, openSession } from './door';
+import { authReady } from './authprovider';
 import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, applyFix, arClock, arDay, currentGameweek, editingGameweek, formationById, gwState, lockAt, transfersForRound } from './gameweek';
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
@@ -1043,12 +1047,23 @@ const LEAGUES: { id: string; name: string; comp: string; logo: string; ready: bo
     { id: 'saudi', name: 'فانتزي السعودية', comp: 'دوري روشن السعودي', logo: '/leagues/sa.webp', ready: false },
 ];
 
-function LeaguePicker({ current, onPick, onClose, onSoon }: {
+export function LeaguePicker({ current, onPick, onClose, onSoon, onBrandHold }: {
     current: string;
     onPick: (id: string) => void;
     onClose?: () => void;
     onSoon: (name: string) => void;
+    /** ضغطة طويلة على اسم التطبيق — باب أمير الاحتياطي. مفيش أي علامة ظاهرة. */
+    onBrandHold?: () => void;
 }) {
+    const brandPress = useRef<number | null>(null);
+    const brandStart = () => {
+        if (!onBrandHold) return;
+        brandPress.current = window.setTimeout(onBrandHold, 900);
+    };
+    const brandStop = () => {
+        if (brandPress.current !== null) { window.clearTimeout(brandPress.current); brandPress.current = null; }
+    };
+    useEffect(() => () => brandStop(), []);
     // مفيش زرار إغلاق في الشاشة (طلب أمير): الرجوع بقى بلمسة برّه الكارت أو بزرار Esc،
     // وبيشتغل بس لما يكون فيه بطولة متختارة أصلًا (يعني الشاشة اتفتحت لتغيير البطولة).
     useEffect(() => {
@@ -1059,7 +1074,9 @@ function LeaguePicker({ current, onPick, onClose, onSoon }: {
     }, [onClose]);
     return <div className="fz-lp" dir="rtl" lang="ar"
         onClick={(e) => { if (onClose && e.target === e.currentTarget) onClose(); }}>
-        <div className="fz-lp-head">
+        <div className="fz-lp-head" onTouchStart={brandStart} onTouchEnd={brandStop} onTouchCancel={brandStop}
+            onMouseDown={brandStart} onMouseUp={brandStop} onMouseLeave={brandStop}
+            onContextMenu={(e) => e.preventDefault()}>
             <span className="fz-lp-brand">فانتزي العرب</span>
         </div>
         <div className="fz-lp-panel">
@@ -1150,6 +1167,14 @@ export function App() {
     // البطولة المختارة: بتتفتكر على الجهاز، وشاشة الاختيار بتظهر في كل فتحة للتطبيق (طلب أمير ٢٦/١٢).
     const [league, setLeague] = useLocalState<string>('fantasy-arab.league.v1', '');
     const [leagueOpen, setLeagueOpen] = useState(true);
+    // الحساب: مفيش حساب دلوقتي (الدخول لسه ما اتركّبش). أول ما يتركّب مزوّد،
+    // شاشة الدخول بتظهر لوحدها قبل التطبيق.
+    const [account, setAccount] = useState<Account | null>(() => loadAccount());
+    // باب أمير: الكارت بيقف على شاشة البطولة **بس** لما يكون فيه طريق دخول تاني شغال
+    // (جوجل/فيسبوك متوصّلين) — قبل كده ممنوع يقفل حد بره التطبيق. لحد ما الدخول يشتغل،
+    // الكارت بيتفتح بالضغطة الطويلة على اسم التطبيق، ومابيقفلش التطبيق.
+    const [doorLocked, setDoorLocked] = useState<boolean>(() => authReady() && !!loadDoor() && !doorOpen());
+    const [doorManual, setDoorManual] = useState(false);
     const [posFilter, setPosFilter] = useState<Pos | 'all'>('all');
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(PAGE_STEP);
@@ -2268,6 +2293,7 @@ export function App() {
     const sheetEl = pickerSheet || menuSheet || swapSheet || formationSheet;
 
     const pickLeague = league === '' || leagueOpen;
+    const needSignIn = !account && authReady();
 
     // تبديل بديل بأساسي في نفس المركز (نقاطي مرآة انتقالات، فالتغيير بيظهر في الشاشتين).
     const swapBenchWithStarter = (starterId: string, benchId: string) => {
@@ -2307,6 +2333,7 @@ export function App() {
     return <div className="fz-app" dir="rtl" lang="ar" ref={appRef}>
         {pickLeague
             ? <LeaguePicker current={league}
+                onBrandHold={() => setDoorManual(true)}
                 onClose={league !== '' ? () => { setLeagueOpen(false); setStatus(''); } : undefined}
                 onPick={(id) => {
                     setLeague(id);
@@ -2317,6 +2344,14 @@ export function App() {
                     playLeagueIntro(id, soundOnRef.current);
                 }}
                 onSoon={(name) => setStatus(`${name} لسه مش جاهزة — بنجهز دوريها، وهتلاقيها هنا أول ما تخلص.`)} />
+            : null}
+        {/* شاشة الدخول: بتظهر لوحدها أول ما يتركّب مزوّد (Firebase). دلوقتي مفيش مزوّد فمش بتظهر. */}
+        {needSignIn ? <div className="fz-auth-stepup"><SignInScreen onSignedIn={setAccount} /></div> : null}
+        {/* كارت الباب فوق شاشة البطولة — زي الشكل اللي اتوافق عليه بالحرف */}
+        {(doorLocked || doorManual) && !needSignIn
+            ? <DoorCard account={account} allowEscape
+                onUnlock={() => { openSession(); setDoorLocked(false); setDoorManual(false); }}
+                onClose={() => { openSession(); setDoorLocked(false); setDoorManual(false); }} />
             : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>

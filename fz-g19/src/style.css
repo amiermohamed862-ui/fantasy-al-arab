@@ -3673,3 +3673,70 @@ img {
   border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); }
 .fz-cr-upblock-h { margin: 0 0 2px; font-size: 13px; font-weight: 800; color: #fff; }
 .fz-cr-upblock-s { margin: 0 0 8px; font-size: 10.5px; line-height: 1.7; color: #8b9198; }
+
+/* ── معاينة شاشات الدخول (?preview=) — نفس شكل التطبيق، مفيش أي شبكة ── */
+.fz-auth-frame { min-height: 100vh; background: #0b0d10; }
+.fz-auth, .fz-auth * { box-sizing: border-box; }
+.fz-auth { display: flex; flex-direction: column; align-items: center; padding: 26px 16px 30px; gap: 14px; min-height: 100vh; }
+.fz-auth-top { text-align: center; margin-top: 10px; }
+.fz-auth-brand { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; color: #f4f7fb; }
+.fz-auth-sub { margin-top: 3px; font-size: 11px; color: #9aa3b0; }
+.fz-auth-card { width: min(100%, 360px); margin-inline: auto; background: #101216; border: 1px solid var(--fz-line-2); border-radius: 20px; padding: 18px 16px 16px; }
+.fz-auth-h { margin: 0 0 6px; font-size: 18px; font-weight: 900; color: #f4f7fb; }
+.fz-auth-p { margin: 0 0 14px; font-size: 11.5px; line-height: 1.8; color: #9aa3b0; }
+.fz-auth-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 12px; border-radius: 13px; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid var(--fz-line-2); background: #15181e; color: #eef1f5; }
+.fz-auth-btn.is-google { background: #ffffff; color: #1b1b1b; border-color: #ffffff; }
+.fz-auth-btn.is-fb { background: #1877F2; color: #ffffff; border-color: #1877F2; margin-top: 9px; }
+.fz-auth-note { margin: 12px 0 0; font-size: 10px; line-height: 1.7; color: #7d8695; text-align: center; }
+.fz-auth-field { display: block; margin-bottom: 11px; }
+.fz-auth-field > span { display: block; margin-bottom: 5px; font-size: 10.5px; color: #9aa3b0; }
+.fz-auth-field > input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--fz-line-2); background: #0c0e12; color: #eef1f5; font-size: 13px; }
+.fz-auth-field > input:focus { outline: none; border-color: rgba(212,255,63,0.55); }
+.fz-auth-field.is-inline { width: min(100%, 360px); margin-bottom: 0; }
+.fz-auth-primary { width: 100%; padding: 12px; border-radius: 13px; border: none; font-size: 13.5px; font-weight: 900; cursor: pointer; background: var(--fz-lime, #d4ff3f); color: #10130a; margin-top: 4px; }
+.fz-auth-primary.is-off { background: #23272f; color: #6f7683; cursor: default; }
+.fz-auth-link { width: 100%; margin-top: 10px; background: none; border: none; color: #9aa3b0; font-size: 11px; text-decoration: underline; cursor: pointer; }
+.fz-auth-err { margin: 0 0 10px; font-size: 10.5px; color: #ff8f7a; }
+.fz-auth-behind { width: min(100%, 360px); opacity: 0.35; filter: blur(0.4px); pointer-events: none; }
+.fz-auth-behind.is-dim { opacity: 0.18; margin-top: 14px; }
+.fz-auth-veil { position: fixed; inset: 0; background: rgba(6,7,9,0.82); display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); }
+.fz-auth-veil .fz-auth-card { box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
+.fz-auth-lockedbar { width: min(100%, 360px); display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(212,255,63,0.10); border: 1px solid rgba(212,255,63,0.35); }
+.fz-auth-lockico { font-size: 13px; }
+.fz-auth-locktxt { font-size: 11px; font-weight: 700; color: #d4ff3f; }
+/* شارة الأدمن */
+.fz-adminbadge { display: inline-block; margin-inline-start: 5px; padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 900; color: #10130a; background: var(--fz-lime, #d4ff3f); vertical-align: middle; }
+.fz-auth-seehow { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--fz-line-2); }
+.fz-auth-seehow-t { display: block; margin-bottom: 8px; font-size: 10px; color: #7d8695; }
+.fz-auth-row { display: flex; align-items: center; gap: 9px; }
+.fz-auth-ava { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(212,255,63,0.14); color: var(--fz-lime); font-size: 12px; font-weight: 900; }
+.fz-auth-rownames { display: flex; flex-direction: column; gap: 2px; }
+.fz-auth-rowname { font-size: 12px; font-weight: 800; color: #eef1f5; }
+.fz-auth-rowsub { font-size: 9.5px; color: #7d8695; }
+
+/* ── الباب الاحتياطي في شاشة الدخول (لأمير وحده) ── */
+.fz-auth-door { display: block; width: 100%; margin-top: 12px; padding: 8px 0 2px; background: none; border: none;
+  border-top: 1px solid var(--fz-line-2); color: #8b93a1; font-size: 11px; font-family: inherit; text-decoration: underline; cursor: pointer; }
+.fz-door-pass { position: relative; display: flex; align-items: center; }
+.fz-door-pass > input { width: 100%; padding: 11px 12px 11px 64px; border-radius: 12px; border: 1px solid var(--fz-line-2);
+  background: #0c0e12; color: #eef1f5; font-size: 13px; }
+.fz-door-pass > input:focus { outline: none; border-color: rgba(212,255,63,0.55); }
+.fz-door-eye { position: absolute; inset-inline-end: 8px; padding: 4px 8px; border-radius: 8px; border: none;
+  background: rgba(255,255,255,0.06); color: #9aa3b0; font-size: 10px; font-family: inherit; cursor: pointer; }
+/* شاشة الدخول لما تشتغل: بتغطي التطبيق لحد ما يدخل */
+.fz-auth-stepup { position: fixed; inset: 0; z-index: 650; background: #0b0d10; overflow-y: auto; }
+
+/* ── باب كلمة السر (٤ أرقام، لأمير وحده) ── */
+.fz-pin-box { position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 12px;
+  margin: 2px 0 12px; border-radius: 14px; border: 1px solid var(--fz-line-2); background: #0c0e12; cursor: text; }
+.fz-pin-box.is-off { opacity: .55; }
+.fz-pin-dots { display: flex; align-items: center; gap: 14px; }
+.fz-pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.28); background: transparent; }
+.fz-pin-dot.is-on { background: var(--fz-lime, #d4ff3f); border-color: var(--fz-lime, #d4ff3f); }
+.fz-pin-real { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; background: transparent;
+  font-size: 16px; color: transparent; caret-color: transparent; }
+.fz-pin-card { padding-top: 16px; }
+.fz-pin-who { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.fz-pin-whoname { font-size: 12.5px; font-weight: 800; color: #eef1f5; }
+/* الكارت لازم يبقى فوق شاشة البطولة (z-index 400) وفوق أي طبقة تانية */
+.fz-auth-veil { z-index: 600; }
