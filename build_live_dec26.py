@@ -155,8 +155,40 @@ def arabize(rows):
 
 
 OLD_EXPORT = 'export-egypt-a6253cda.json'
-MERGED = {'egypt': 'merged-egypt-56611033.json', 'saudi': 'merged-saudi-0f1a00c6.json', 'morocco': 'merged-morocco-74b76f05.json'}
-DATA = {'egypt': 'data-egypt-e73dc122.json', 'saudi': 'data-saudi-51d64146.json', 'morocco': 'data-morocco-1d42ffca.json'}
+# مفيش أسماء ملفات مثبّتة هنا (كانت بتخلّي البيلد يقرا توليد قديم بالسكوت).
+# لكل دوري: ملف الدوري الثابت اللي fetch_data.py بيكتب فيه لو موجود، وإلا أحدث
+# توليد كامل. وبنطبع اسم الملف اللي اتقرا فعلاً — إثبات لكل دوري في اللوج.
+import glob
+
+
+def newest_generation(prefix, key):
+    live = '%s-%s-live.json' % (prefix, key)
+    if os.path.exists(live):
+        d = json.load(io.open(live, encoding='utf-8'))
+        return (live, d.get('fetchedAt') or d.get('generatedAt') or 'live')
+    best = None
+    for path in glob.glob('%s-%s-*.json' % (prefix, key)):
+        try:
+            d = json.load(io.open(path, encoding='utf-8'))
+        except Exception:
+            continue
+        ts = d.get('generatedAt') or d.get('fetchedAt')
+        if not ts:
+            continue
+        rank = ((ts or '')[:10], len(d.get('players') or []), d.get('rebuiltAt') or '', path)
+        if best is None or rank > best[0]:
+            best = (rank, path, ts)
+    return (best[1], best[2]) if best else (None, None)
+
+
+DATA, MERGED = {}, {}
+for _key in ('egypt', 'saudi', 'morocco'):
+    _d = newest_generation('data', _key)
+    _m = newest_generation('merged', _key)
+    if not _d[0] or not _m[0]:
+        raise SystemExit('مفيش ملف توليد للدوري %s' % _key)
+    DATA[_key], MERGED[_key] = _d[0], _m[0]
+    print('توليد %s: بيانات=%s (%s) · مدموج=%s (%s)' % (_key, _d[0], _d[1], _m[0], _m[1]))
 LIVE_PATH = 'fz-g19/src/liveData.json'
 AGES_PATH = 'fz-g19/src/ages.json'
 

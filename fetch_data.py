@@ -147,10 +147,40 @@ def apply_overrides(games):
     return games, changed
 
 
+LEAGUE_KEYS = ('egypt', 'saudi', 'morocco')
+
+
+def _gen_rank(path):
+    """ترتيب توليد: اليوم الأول، وبعده أكبر بول لاعبين (التوليد الكامل)، وبعده الاسم."""
+    d = load(path)
+    day = (d.get('fetchedAt') or '')[:10]
+    players = len(d.get('players') or [])
+    return (day, players, d.get('rebuiltAt') or '', path)
+
+
+def current_files():
+    """لكل دوري: ملف واحد ثابت بنكتب فيه (data-<league>-live.json).
+    لو مش موجود، بنبدأ من أحدث توليد كامل. التوليدات القديمة مبنكتبش فوقها —
+    قبل كده كان بيلف على كل ملفات data-*.json ويكتب فوقها كلها، فالتوليدات
+    القديمة كانت بتتمسح وتاخد تاريخ النهاردة، ومحدش يعرف البيلد قرا إيه."""
+    out = []
+    for key in LEAGUE_KEYS:
+        live = 'data-%s-live.json' % key
+        if os.path.exists(live):
+            out.append((key, live))
+            continue
+        cands = [p for p in sorted(glob.glob('data-%s-*.json' % key)) if not p.endswith('-live.json')]
+        if not cands:
+            continue
+        out.append((key, max(cands, key=_gen_rank)))
+    return out
+
+
 def main():
-    files = sorted(glob.glob('data-*.json'))
+    files = current_files()
+    print('بيحدّث ملف واحد لكل دوري: %s' % ', '.join('%s ← %s' % (k, p) for k, p in files))
     changed_any = False
-    for path in files:
+    for key, path in files:
         d = load(path)
         league = d.get('league') or {}
         comp = league.get('sourceCompetitionId')
@@ -196,7 +226,10 @@ def main():
         d['counts'] = counts
         print('%s (%s): table %d rows, games %d (new %d, updated %d)' % (path, key, len(rows), len(merged), len(added), len(updated)))
         if not DRY:
-            io.open(path, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+            # بنكتب في ملف الدوري الثابت، مش في ملف التوليد اللي قريناه.
+            out_path = 'data-%s-live.json' % key
+            io.open(out_path, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+            print('%s: اتحفظ في %s' % (key, out_path))
             changed_any = True
     print('done', '(dry run)' if DRY else '')
 
