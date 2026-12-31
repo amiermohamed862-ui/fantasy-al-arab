@@ -356,7 +356,15 @@ async function geometryCheck() {
         }
 
         // ٣) التنبيهات: توقعات الجولة وكارت التنبيه
-        if (await tap("document.querySelector('.fz-bell')")) {
+        // زرار الجرس العايم اتشال من كل الشاشات (طلب أمير ٣١ ديسمبر)، واللوحة بقت تفتح
+        // من تاب «المزيد» ← صف «سجل التنبيهات». بنجرّب الجرس الأول لو رجع تاني، وبعدها المسار الجديد.
+        const bellTapped = await tap("document.querySelector('.fz-bell')");
+        if (!bellTapped) {
+            await ev("(function(){var t=document.querySelector('.fz-tab[data-tab=\"more\"]'); if(t) t.click();})()");
+            await sleep(700);
+            await tap("(function(){var r=[].slice.call(document.querySelectorAll('.fz-mm-row')); return r.find(function(x){return x.textContent.indexOf('سجل التنبيهات')>=0;}) || null;})()");
+        }
+        if (bellTapped || await ev("Boolean(document.querySelector('.fz-alert-row, .fz-alertcard-score'))")) {
             await sleep(800);
             const alertSnap = await ev(rule);
             const before = checked;
