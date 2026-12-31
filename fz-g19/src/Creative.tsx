@@ -3,9 +3,9 @@ import { useLocalState } from '@instinct/files';
 import { CLUBS } from './data';
 import { CLUB_COLOR } from './clubColors';
 import { CLUB_CREST } from './crests';
-import { verifyKit } from './kitverify';
-import { clearVisionKey, getVisionKey, setVisionKey, visionCheckFile, visionCheckBallImage, MODEL_USED, NOKEY_POLICY } from './visioncheck';
-import { personCheck } from './personcheck';
+// مسار الفحص المحلي/المفتاح بيتحدد وقت البيلد: نسخة الفانز مفيهاش أي مفتاح،
+// ونسخة المالك هي اللي فيها المفتاح والفلتر المحلي. القرار النهائي للسيرفر في الحالتين.
+import { localKitCheck, localBallCheck, KeyPanel } from './checkmode';
 import { fingerprint, sameImage, Fp } from './dupe';
 import { serverCheck, ServerVerdict } from './checkapi';
 // النصوص الثابتة بقت تتقرا من اللوحة: أي تعديل فيها بيظهر هنا على طول.
@@ -467,13 +467,6 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
     // فحص الطقم: نتيجة واحدة بس — عدّى ولا مرفوض وليه.
     const [checked, setChecked] = useState(false);
     const [checking, setChecking] = useState(false);
-    // مفتاح Gemini: بيتخزن على الجهاز بس. مش بيتبعت لأي حد ومش بيتكتب في الكود.
-    // أنهي فحص اللي اشتغل على آخر صورة: موديل الرؤية ولا الفحص المحلي.
-    const [which, setWhich] = useState<'' | 'vision' | 'local'>('');
-    // لما مفيش مفتاح: الفحص المحلي بيشتغل، وبنقول إن الفحص الكامل محتاج مفتاح.
-    const [needsKey, setNeedsKey] = useState(false);
-    // اسم الموديل اللي رد فعلًا، عشان يظهر على الشاشة مش يتسجل في الكود بس.
-    const [modelUsed, setModelUsed] = useState('');
     // نتيجة فحص السيرفر على آخر صورة (سيرفر ابداع هو الفحص النهائي).
     const [srv, setSrv] = useState<ServerVerdict | null>(null);
     const input = useRef<HTMLInputElement | null>(null);
@@ -483,18 +476,14 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
     // Picking the club answers the "choose a club first" message, so drop it.
     useEffect(() => { if (club) setErr(''); }, [club]);
 
-    // خطاف تشخيص: نفس دالة الفحص بالظبط، عشان نقدر نختبرها على اللايف من غير رفع.
-    useEffect(() => { (window as any).__fzVerifyKit = verifyKit; }, []);
-    // خطاف تاني: نفس فحص أمير بالظبط على أي ملف، بيرجع الرسالة والموديل والوقت.
-    useEffect(() => { (window as any).__fzCheckKit = visionCheckFile; (window as any).__fzModel = () => MODEL_USED; }, []);
-    // خطاف تالت: فحص السيرفر على طول، عشان نختبره من غير رفع.
+    // خطاف تشخيص: فحص السيرفر على طول، عشان نقدر نختبره من غير رفع.
     useEffect(() => { (window as any).__fzServerCheck = serverCheck; }, []);
 
     // Checks never stop a photo the user picked on purpose: a weak crest match
     // is only a note, and a ball that looks off can be pushed through.
     const pick = async (f: File | undefined) => {
         setErr(''); setWarn(''); setDone(false); setSent(''); setDoubt('');
-        setChecked(false); setWhich(''); setNeedsKey(false); setModelUsed(''); setFp(null); setSrv(null);
+        setChecked(false); setFp(null); setSrv(null);
         if (!f) return;
         if (!f.type.startsWith('image/')) { setErr('الملف ده مش صورة. ارفع صورة JPG أو PNG.'); return; }
         try {
@@ -525,112 +514,52 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                 return;
             }
             const img = await loadImage(url);
-            if (kind === 'kit') {
-                if (!club) { setErr('اختار النادي الأول قبل ما ترفع صورة الطقم.'); return; }
-                // الفحص على الصورة زي ما هي: مفيش شعار بنضيفه، ومفيش حاجة بتعدي من غير فحص.
-                setChecking(true);
-                const v = await verifyKit(img, club, labelOf(club), labelOf);
-                setChecking(false);
-                (window as any).__fzKit = v.debug;
-                setWhich(((v.debug as any)?.check as 'vision' | 'local') || 'local');
-                setNeedsKey(Boolean((v.debug as any)?.needsKey));
-                setModelUsed(String(((v.debug as any)?.vision?.model) || ''));
-                if (!v.ok && v.doubt) {
-                    // شك من الموديل: مش مخالفة — بتقف في «محتاج مراجعة».
-                    setDoubt(v.doubt);
-                    setChecked(true);
-                    setImage(url);
-                    return;
-                }
-                if (!v.ok) {
-                    setErr(v.message || 'الصورة مش مقبولة.');
-                    if (input.current) input.current.value = '';
-                    return;
-                }
-                // الفحص المحلي مش بيعرف يقرا الكلام المتطبع جوه الصورة، فالصورة بتروح للمراجعة.
-                const localDoubt = (((v.debug as any)?.check === 'local') && NOKEY_POLICY === 'review') ? tx('nokey.note') : '';
-                // الفحص النهائي على سيرفر ابداع: هو اللي بيقول تنشر ولا تترفض ولا تروح للمراجعة.
-                setChecking(true);
-                const sv = await serverCheck(url, 'kit', club);
-                setChecking(false);
-                setSrv(sv);
-                (window as any).__fzServer = sv;
-                if (sv.decision === 'error') { setErr(sv.message); if (input.current) input.current.value = ''; return; }
-                if (sv.decision === 'rejected') { setErr(sv.message || 'الصورة مش مقبولة.'); if (input.current) input.current.value = ''; return; }
-                if (sv.decision === 'needs_review') {
-                    setDoubt(sv.message || localDoubt || 'الصورة محتاجة مراجعة قبل ما تنشر.');
-                    setChecked(true);
-                    setImage(url);
-                    return;
-                }
-                // السيرفر وافق: مفيش شك، والصورة بتنشر على طول.
-                setDoubt('');
-                setChecked(true);
-            } else if (kind === 'ball') {
-                // نفس ضوابط الطقم على الكورة: شكل كروي، مفيش شخص، مفيش ألفاظ، مفيش شعارات.
-                const b = ballShape(img);
-                (window as any).__fzDebug = b;
-                if (!b.ok) {
-                    if ((b.flat ?? 1) >= 0.5) {
-                        // خلفية مسطّحة = شكل شاشة مش صورة كورة: مفيش استثناء ومفيش «ارفعها زي ما هي».
-                        setErr('الصورة دي شكلها سكرين شوت مش صورة كورة — مش بنقبل سكرين شوت هنا. صوّر الكورة بالموبايل.');
+            if (kind === 'kit' && !club) { setErr('اختار النادي الأول قبل ما ترفع صورة الطقم.'); return; }
+            // نسخة المالك بس: فلتر محلي سريع قبل الرفع (شكل الكورة + الموديل لو فيه مفتاح).
+            // نسخة الفانز مفيهاش أي حاجة هنا — الصورة بتروح للسيرفر على طول.
+            if (__OWNER__) {
+                if (kind === 'ball') {
+                    const b = ballShape(img);
+                    if (!b.ok) {
+                        if ((b.flat ?? 1) >= 0.5) {
+                            setErr('الصورة دي شكلها سكرين شوت مش صورة كورة — مش بنقبل سكرين شوت هنا. صوّر الكورة بالموبايل.');
+                        } else {
+                            setErr('الشكل مش كروي — لازم الكورة تبان دايرة واضحة في الصورة. جرّب صورة تانية.');
+                        }
                         setImage('');
                         if (input.current) input.current.value = '';
                         return;
                     }
-                    setErr('الشكل مش كروي — لازم الكورة تبان دايرة واضحة في الصورة. جرّب صورة تانية.');
+                }
+                setChecking(true);
+                const note = kind === 'kit'
+                    ? await localKitCheck(img, club, labelOf(club), labelOf)
+                    : await localBallCheck(img);
+                setChecking(false);
+                if (note && note.kind === 'reject') {
+                    setErr(note.text);
                     if (input.current) input.current.value = '';
                     return;
                 }
-                setChecking(true);
-                const v = await visionCheckBallImage(img);
-                setChecking(false);
-                (window as any).__fzBall = v;
-                setWhich(v.state === 'pass' ? 'vision' : 'local');
-                setNeedsKey(v.state === 'nokey');
-                setModelUsed(String(v.model || ''));
-                if (v.state === 'reject' || v.state === 'error') {
-                    setErr(v.message || 'الصورة مش مقبولة.');
-                    if (input.current) input.current.value = '';
-                    return;
-                }
-                if (v.state === 'unsure') {
-                    setDoubt(v.reason || v.message || 'الفحص فيه شك في الصورة دي.');
-                    setChecked(true);
-                    setImage(url);
-                    return;
-                }
-                let localDoubt = '';
-                if (v.state === 'pass') {
-                    localDoubt = '';
-                } else {
-                    // من غير مفتاح مفيش فحص بيفهم الصورة، فبنفحص الأشخاص محليًا والباقي بيتحول للمراجعة.
-                    const who = await personCheck(img);
-                    if (who === 'person') {
-                        setErr('ممنوع يكون في أشخاص في الصورة. ارفع تصميم الكورة بس.');
-                        if (input.current) input.current.value = '';
-                        return;
-                    }
-                    localDoubt = NOKEY_POLICY === 'review' ? tx('nokey.note') : '';
-                }
-                // نفس الفحص النهائي على السيرفر للكورة.
-                setChecking(true);
-                const svb = await serverCheck(url, 'ball');
-                setChecking(false);
-                setSrv(svb);
-                (window as any).__fzServer = svb;
-                if (svb.decision === 'error') { setErr(svb.message); if (input.current) input.current.value = ''; return; }
-                if (svb.decision === 'rejected') { setErr(svb.message || 'الصورة مش مقبولة.'); if (input.current) input.current.value = ''; return; }
-                if (svb.decision === 'needs_review') {
-                    setDoubt(svb.message || localDoubt || 'الصورة محتاجة مراجعة قبل ما تنشر.');
-                    setChecked(true);
-                    setImage(url);
-                    return;
-                }
-                // السيرفر وافق: مفيش شك، والصورة بتنشر على طول.
-                setDoubt('');
-                setChecked(true);
+                if (note && note.kind === 'review') setDoubt(note.text);
             }
+            // القرار النهائي: سيرفر ابداع. مفيش أي طريق محلي بيوافق أو بيرفض بدله.
+            setChecking(true);
+            const sv = kind === 'kit' ? await serverCheck(url, 'kit', club) : await serverCheck(url, 'ball');
+            setChecking(false);
+            setSrv(sv);
+            (window as any).__fzServer = sv;
+            if (sv.decision === 'error') { setErr(sv.message); if (input.current) input.current.value = ''; return; }
+            if (sv.decision === 'rejected') { setErr(sv.message || 'الصورة مش مقبولة.'); if (input.current) input.current.value = ''; return; }
+            if (sv.decision === 'needs_review') {
+                setDoubt(sv.message || 'الصورة محتاجة مراجعة قبل ما تنشر.');
+                setChecked(true);
+                setImage(url);
+                return;
+            }
+            // السيرفر وافق: مفيش شك، والصورة بتنشر على طول.
+            setDoubt('');
+            setChecked(true);
             setImage(url);
         } catch (e) {
             setErr((e as Error).message === 'small' ? 'الصورة صغيرة أوي. ارفع صورة أوضح من كده.' : 'الصورة دي مافتحتش. جرّب صورة تانية.');
@@ -680,13 +609,6 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
                 ? `بنفحص الصورة… بنطابق شعار ${labelOf(team)} ونتأكد إن فيها تيشيرت وشورت ومفيش شخص.`
                 : 'بنفحص الصورة… بنتأكد إن الشكل كروي، ومفيش شخص ولا ألفاظ ولا شعارات.'}</p>
             : null}
-        {!checking && which
-            ? <p className="fz-cr-key-note">{which === 'vision'
-                ? `الفحص اللي اشتغل: موديل رؤية (Gemini${modelUsed ? ` · ${modelUsed}` : ''}).`
-                : needsKey
-                    ? 'الفحص اللي اشتغل: الفحص المحلي — الفحص الكامل (موديل رؤية) محتاج مفتاح Gemini تحت.'
-                    : 'الفحص اللي اشتغل: الفحص المحلي.'}</p>
-            : null}
         {srv && srv.decision === 'approved'
             ? <p className="fz-cr-key-note">{`اتفحصت على سيرفر ابداع ✓${srv.model ? ` · ${srv.model}` : ''}${typeof srv.ms === 'number' ? ` · ${(srv.ms / 1000).toFixed(1)} ث` : ''}`}</p>
             : null}
@@ -717,36 +639,6 @@ function UploadCard({ kind, club, onPublish, onReview, findDupe }: {
         <p className="fz-cr-note">{kind === 'kit'
             ? 'الصورة بتتعرض زي ما هي بالظبط — مفيش أي شعار أو علامة بنضيفها. والفحص على الصورة نفسها: تيشيرت وشورت، وشعار النادي اللي اخترته فوق، ومفيش شخص. اللي مايعديش الفحص بيترفض وبيقولك السبب.'
             : 'بنتأكد إن شكلها كروي، ومفيش شخص ولا ألفاظ. شعار الاتحاد المصري لكرة القدم وشعار راعي الدوري (زي ORA) مسموحين، وشعارات الأندية (المصري والأجنبي) ممنوعة. اللي مايعديش الفحص بيترفض وبيقولك السبب، واللي فيه شك بيروح لقائمة «محتاج مراجعة».'}</p>
-    </div>;
-}
-
-// بانل مفتاح Gemini — بيخص الطقم والكورة، فبيتعرض مرة واحدة في آخر خطوة الرفع.
-function KeyPanel() {
-    const [hasKey, setHasKey] = useState<boolean>(() => Boolean(getVisionKey()));
-    const [keyDraft, setKeyDraft] = useState('');
-    const [keyMsg, setKeyMsg] = useState('');
-    return <div className="fz-cr-key">
-        <p className="fz-cr-key-title">فحص بموديل رؤية (Gemini) — اختياري</p>
-        {hasKey
-            ? <>
-                <p className="fz-cr-key-on">المفتاح متسجل على الجهاز ده ✓ — الفحص بيتم بموديل رؤية حقيقي.</p>
-                <button type="button" className="fz-cr-sec" onClick={() => { clearVisionKey(); setHasKey(false); setKeyDraft(''); setKeyMsg('اتمسح. رجعنا للفحص المحلي.'); }}>امسح المفتاح</button>
-            </>
-            : <>
-                <p className="fz-cr-key-note">من غير مفتاح، الفحص المحلي هو اللي شغال. لو حطيت مفتاح Gemini، الصورة بتتراجع بموديل رؤية بيفهم الصورة نفسها.</p>
-                <label className="fz-cr-field">
-                    <span className="fz-cr-label">مفتاح Gemini</span>
-                    <input className="fz-cr-input" type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)}
-                        placeholder="الصق المفتاح هنا" autoComplete="off" spellCheck={false} />
-                </label>
-                <button type="button" className="fz-cr-sec" onClick={() => {
-                    if (setVisionKey(keyDraft)) { setHasKey(true); setKeyDraft(''); setKeyMsg('اتحفظ على الجهاز ده بس — مش بيتبعت لأي حد.'); }
-                    else setKeyMsg('المفتاح ده شكله مش كامل. الصقه كامل من Google AI Studio.');
-                }}>احفظ المفتاح</button>
-            </>}
-        {keyMsg ? <p className="fz-cr-key-note">{keyMsg}</p> : null}
-        <p className="fz-cr-key-note">المفتاح بيتخزن في المتصفح ده بس، ومابيتكتبش في الكود ولا في أي ملف بننشره.</p>
-        <p className="fz-cr-key-note">{tx('privacy.line')}</p>
     </div>;
 }
 

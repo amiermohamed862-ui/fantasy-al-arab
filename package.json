@@ -9,7 +9,8 @@
     "data:build": "python3 build_live_dec26.py",
     "data": "npm run data:positions && npm run data:build",
     "verify:scores": "node scripts/verify-scores.mjs",
-    "verify:auth": "node scripts/verify-auth.mjs"
+    "verify:auth": "node scripts/verify-auth.mjs",
+    "verify:nokey": "node scripts/verify-nokey.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

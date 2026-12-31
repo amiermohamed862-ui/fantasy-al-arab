@@ -3964,3 +3964,29 @@ img {
 .fz-cmp-row-price { font-size: 10px; font-weight: 800; color: var(--fz-lime); flex: none; }
 .fz-cmp-none { margin: 6px 0; font-size: 11px; color: var(--fz-muted); }
 .fz-cmp-warn { margin: 12px 0 0; font-size: 9.5px; line-height: 1.7; color: #ffcf70; }
+
+/* ===== وحدة التحكم (نسخة المالك v1) ===== */
+.ctl { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; color: #e7eaf0; }
+.ctl-h h1 { font-size: 22px; margin: 6px 0 4px; }
+.ctl-h p { margin: 0 0 14px; color: #9aa3b2; font-size: 13px; }
+.ctl-card { background: #11141a; border: 1px solid #232a35; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.ctl-card h2 { font-size: 16px; margin: 0 0 10px; }
+.ctl-note { color: #9aa3b2; font-size: 12.5px; line-height: 1.6; margin: 8px 0 0; }
+.ctl-good { color: #9be34a; font-weight: 600; margin: 0 0 8px; }
+.ctl-bad { color: #ff7b7b; font-weight: 600; margin: 0 0 8px; }
+.ctl-list { margin: 0; padding: 0; }
+.ctl-list > div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #1c222c; font-size: 13.5px; }
+.ctl-list > div:last-child { border-bottom: 0; }
+.ctl-list dt { color: #9aa3b2; }
+.ctl-list dd { margin: 0; font-weight: 600; }
+.ctl-field { display: block; margin: 10px 0; }
+.ctl-field span { display: block; font-size: 12.5px; color: #9aa3b2; margin-bottom: 6px; }
+.ctl-field input { width: 100%; box-sizing: border-box; background: #0b0e13; color: #e7eaf0; border: 1px solid #2a323f; border-radius: 10px; padding: 11px 12px; font-size: 14px; }
+.ctl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.ctl-btn { display: inline-block; background: #1b212b; color: #e7eaf0; border: 1px solid #2a323f; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.ctl-btn:disabled { opacity: .6; }
+.ctl-primary { background: #9be34a; color: #10130c; border-color: #9be34a; }
+.ctl-reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ctl-rev { margin: 0; background: #0b0e13; border: 1px solid #232a35; border-radius: 10px; overflow: hidden; }
+.ctl-rev img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+.ctl-rev figcaption { font-size: 11px; color: #9aa3b2; padding: 6px; line-height: 1.5; }

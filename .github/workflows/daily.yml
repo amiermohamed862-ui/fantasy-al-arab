@@ -77,6 +77,11 @@ jobs:
       - name: verify scores are not flipped (RTL)
         run: npm run verify:scores
 
+      # حارس باندل الفانز: نسخة الفانز (v2) ممنوع يكون فيها أي مفتاح أو نداء لموديل رؤية
+      # أو مسار تبديل مفتاح. نسخة المالك (control.*.js) هي الوحيدة المسموح لها.
+      - name: verify the fan bundle carries no key
+        run: npm run verify:nokey
+
       # فحص أمان الدخول: قواعد قاعدة البيانات متسابة في وضع الاختبار؟ أو الدخول اتوصّل
       # وuid أمير لسه مش متحط؟ البيلد بيفشل بدل ما ننشر دخول مفتوح.
       - name: verify auth rules are locked down
