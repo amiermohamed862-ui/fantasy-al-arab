@@ -176,11 +176,13 @@ export function CompareScreen({ onBack }: { onBack: () => void }) {
                     const max = Math.max(av ?? 0, bv ?? 0) || 1;
                     const aWin = known && av !== null && bv !== null && (m.lowerBetter ? av < bv : av > bv);
                     const bWin = known && av !== null && bv !== null && (m.lowerBetter ? bv < av : bv > av);
-                    return <div className="fz-cmp-rowm" key={m.id}>
+                    // المقاييس السلبية (كروت، أهداف استقبلها): الأقل أحسن، والتمييز بيتلوّن تحذيري مش ليموني.
+                    const neg = Boolean(m.lowerBetter);
+                    return <div className={`fz-cmp-rowm${neg ? ' is-neg' : ''}`} key={m.id}>
                         <div className="fz-cmp-rowm-top">
-                            <span className={`fz-cmp-v is-a${aWin ? ' is-win' : ''}`}>{av === null ? '—' : `${AR(av)}${m.unit || ''}`}</span>
-                            <span className="fz-cmp-lbl">{m.label}</span>
-                            <span className={`fz-cmp-v is-b${bWin ? ' is-win' : ''}`}>{bv === null ? '—' : `${AR(bv)}${m.unit || ''}`}</span>
+                            <span className={`fz-cmp-v is-a${aWin ? ' is-win' : ''}${aWin && neg ? ' is-neg-win' : ''}`}>{av === null ? '—' : `${AR(av)}${m.unit || ''}`}</span>
+                            <span className="fz-cmp-lbl">{m.label}{neg ? <span className="fz-cmp-neg"> · الأقل أحسن</span> : null}</span>
+                            <span className={`fz-cmp-v is-b${bWin ? ' is-win' : ''}${bWin && neg ? ' is-neg-win' : ''}`}>{bv === null ? '—' : `${AR(bv)}${m.unit || ''}`}</span>
                         </div>
                         {max > 0 ? <div className="fz-cmp-bar" aria-hidden="true">
                             <span className="fz-cmp-bar-a" style={{ width: `${((av ?? 0) / max) * 100}%` }} />
