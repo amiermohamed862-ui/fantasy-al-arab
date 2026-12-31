@@ -181,13 +181,14 @@ def newest_generation(prefix, key):
     return (best[1], best[2]) if best else (None, None)
 
 
-DATA, MERGED = {}, {}
+DATA, MERGED, DATA_TS, MERGED_TS = {}, {}, {}, {}
 for _key in ('egypt', 'saudi', 'morocco'):
     _d = newest_generation('data', _key)
     _m = newest_generation('merged', _key)
     if not _d[0] or not _m[0]:
         raise SystemExit('مفيش ملف توليد للدوري %s' % _key)
     DATA[_key], MERGED[_key] = _d[0], _m[0]
+    DATA_TS[_key], MERGED_TS[_key] = _d[1], _m[1]
     print('توليد %s: بيانات=%s (%s) · مدموج=%s (%s)' % (_key, _d[0], _d[1], _m[0], _m[1]))
 LIVE_PATH = 'fz-g19/src/liveData.json'
 AGES_PATH = 'fz-g19/src/ages.json'
@@ -477,6 +478,64 @@ out = {
     'pidAliases': pid_aliases,
 }
 io.open(LIVE_PATH, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+
+# ===== سجل التوليد (append-only) =====
+# كل نشر بيتكتب فيه سطر لكل دوري: اسم الملف اللي اتقرا فعلاً ووقته والكونت.
+# السطر بيتكتب بس لما المحتوى اللي بيظهر في التطبيق يتغيّر (بصمة على الجدول
+# والنتايج والماتشات والكونت) — عشان السجل يفضل صغير ومفيد مش لوج كل ٥ دقايق.
+LOG_PATH = 'data-generation-log.jsonl'
+LOG_MAX_LINES = 4000
+
+
+def _league_fingerprint(league):
+    import hashlib
+    blob = json.dumps({k: league[k] for k in ('table', 'results', 'upcoming', 'counts')},
+                      ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode('utf-8')).hexdigest()[:12]
+
+
+def log_generation(out):
+    prev = {}
+    lines = []
+    if os.path.exists(LOG_PATH):
+        for line in io.open(LOG_PATH, encoding='utf-8'):
+            line = line.strip()
+            if not line:
+                continue
+            lines.append(line)
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            prev[row.get('league')] = row
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    run = os.environ.get('GITHUB_RUN_ID') or ''
+    sha = (os.environ.get('GITHUB_SHA') or '')[:7]
+    new_rows = []
+    for L in out['leagues']:
+        fp = _league_fingerprint(L)
+        if (prev.get(L['key']) or {}).get('fp') == fp:
+            continue
+        new_rows.append({
+            'at': stamp, 'run': run, 'commit': sha, 'league': L['key'],
+            'data': DATA[L['key']], 'dataAt': DATA_TS.get(L['key'], ''),
+            'merged': MERGED[L['key']], 'mergedAt': MERGED_TS.get(L['key'], ''),
+            'players': L['counts'].get('players'), 'games': L['counts'].get('games'),
+            'finished': L['counts'].get('gamesFinished'), 'tableRows': len(L['table']),
+            'fp': fp,
+        })
+    if not new_rows:
+        print('سجل التوليد: مفيش تغيير حقيقي — مفيش سطر جديد')
+        return
+    for r in new_rows:
+        lines.append(json.dumps(r, ensure_ascii=False, separators=(',', ':')))
+    if len(lines) > LOG_MAX_LINES:
+        lines = lines[-LOG_MAX_LINES:]
+    io.open(LOG_PATH, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    print('سجل التوليد: +%d سطر في %s' % (len(new_rows), LOG_PATH))
+
+
+log_generation(out)
 
 # ages straight from the merged birth dates, so every player the app knows carries a real age
 by_id = {}
