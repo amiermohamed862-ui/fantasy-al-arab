@@ -2376,6 +2376,8 @@ export function App() {
         { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => setMoreView('password') },
         { id: 'alerts', label: 'التنبيهات', icon: ICO.bell, toggle: true, on: pushState === 'on', onClick: toggleAlerts },
         { id: 'sound', label: 'الصوت', icon: ICO.sound, toggle: true, on: alertsSound, onClick: toggleSound },
+        // سجل التنبيهات: كان بيتفتح من الزرار العايم، وبقى من هنا عشان مايتفقدش.
+        { id: 'alertslog', label: 'سجل التنبيهات', icon: ICO.news, onClick: () => setAlertsOpen(true) },
         { id: 'league', label: 'تغيير البطولة', icon: ICO.league, onClick: () => setLeagueOpen(true) },
         { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => setMoreView('prizes') },
         { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => setMoreView('fixtures') },
@@ -2676,33 +2678,6 @@ export function App() {
                     : tab === 'more' ? moreScreen
                     : <NotReady tab={tab} />}
 
-            {/* زرا «الصوت» و«التنبيهات» العايمين: مش بيظهروا في تاب المدربين (طلب أمير ٣١/١٢)،
-                والاتنين بقوا سويتشين في «المزيد». */}
-            {tab === 'coaches' ? null : <div className="fz-alertdock">
-                <button type="button" className={`fz-sound${alertsSound ? '' : ' is-off'}`}
-                    aria-pressed={alertsSound}
-                    aria-label={alertsSound ? 'الصوت شغال — اقفله' : 'الصوت مقفول — شغّله'}
-                    title={alertsSound ? 'الصوت شغال' : 'الصوت مقفول'}
-                    onClick={() => { unlockAudio(); if (alertsSound) stopLeagueIntro(); setAlertsSound(!alertsSound); }}>
-                    {alertsSound
-                        ? <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M4 9.5 H7.5 L12 6 V18 L7.5 14.5 H4 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                            <path d="M15.4 9.2 C16.6 10.4 16.6 13.6 15.4 14.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                            <path d="M17.8 6.8 C20.2 9.2 20.2 14.8 17.8 17.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                        </svg>
-                        : <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M4 9.5 H7.5 L12 6 V18 L7.5 14.5 H4 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                            <path d="M15.6 9.6 L20 14 M20 9.6 L15.6 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                        </svg>}
-                    <span>{alertsSound ? 'الصوت شغال' : 'الصوت مقفول'}</span>
-                </button>
-                <button type="button" className={`fz-bell${alertsOpen ? ' is-on' : ''}`} aria-label="التنبيهات"
-                    aria-pressed={alertsOpen}
-                    onClick={() => { unlockAudio(); setAlertsOpen((v) => !v); }}>
-                    <span className="fz-bell-dot" aria-hidden="true" />
-                    <span>التنبيهات</span>
-                </button>
-            </div>}
             {alertsOpen
                 ? <div className="fz-sheet fz-alerts" ref={alertsRef}>
                     <div className="fz-sheet-head">
