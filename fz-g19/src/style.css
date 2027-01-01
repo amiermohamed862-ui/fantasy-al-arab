@@ -1810,7 +1810,7 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
 .fz-scout-badges {
     position: absolute;
     top: -1px;
-    inset-inline-start: -33px;
+    inset-inline-start: -23px;
     z-index: 3;
     display: flex;
     flex-direction: column;
@@ -1832,7 +1832,7 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
     color: var(--fz-lime); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
 .fz-scout-badge-n { font-size: 10px; font-weight: 900; line-height: 1; color: var(--fz-lime);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.7); }
-.fz-scout-badge-tick { display: block; width: 7px; height: 7px; flex: none; margin-inline-start: 1px; color: var(--fz-lime);
+.fz-scout-badge-tick { display: block; width: 7px; height: 7px; flex: none; margin-inline-start: 0; color: var(--fz-lime);
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9)); }
 .fz-scout-badge-word { font-size: 7px; font-weight: 800; line-height: 1.4; color: var(--fz-lime); padding: 0 2px; }
 .fz-scout-slot-dot {
@@ -4350,11 +4350,14 @@ html[data-lite] .fz-app * {
 .fz-lk-limit { margin: 0; font-size: 10.5px; line-height: 1.7; color: #8b929e; }
 
 /* شارات الترشيح بتطلع يمين الشيرت، فحشوة الملعب بتوسّع المسافة لحد الملعب عند أقصى عمود */
-.fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 46px; }
+/* شارة الترشيح (رسم + ✓) بتطلع يمين الشيرت: الصف بيتوسّع قد ما الشارة تحتاج
+   وبس — أقل توسيع ممكن، والشيرت بمقاسه الأصلي. */
+.fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 6px; }
 @media (max-width: 359px) {
-    .fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 16px; gap: 8px; }
+    .fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 4px; gap: 8px; }
+    .fz-pitch-xv.fz-scout-pitch .fz-kit-wrap { width: 34px; height: 34px; }
     /* على أضيق الشاشات مفيش مساحة يمين آخر عمود: الشارة بتقرب من الشيرت شوية وتصغر */
-    .fz-scout-badges { inset-inline-start: -14px; }
+    .fz-scout-badges { inset-inline-start: -23px; }
     .fz-scout-badge-tick { width: 6px; height: 6px; }
     .fz-scout-badge-plane { width: 16px; height: 16px; }
     .fz-scout-badge-crest { width: 15px; height: 15px; }

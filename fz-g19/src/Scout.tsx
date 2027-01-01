@@ -194,8 +194,7 @@ function NomBadges({ badges }: { badges: NomBadge[] }) {
     const plane = planeVariant();
     return <span className="fz-scout-badges">
         {badges.map((b, i) => <span key={`${b.kind}-${b.clubId || b.label || i}`} className="fz-scout-badge" data-kind={b.kind}>
-            {/* العدد على اليمين، وبعده علامة ✓ (ترشيح أمير نفسه)، والرسم على الشمال (طلب أمير ١/١) */}
-            <b className="fz-scout-badge-n">{b.n}</b>
+            {/* الشارة = الرسم + ✓ بس، من غير عدد (طلب أمير ١/١) */}
             <svg className="fz-scout-badge-tick" viewBox="0 0 12 12" aria-hidden="true">
                 <path d="M2 6.5 4.7 9.2 10 3.4" fill="none" stroke="currentColor" strokeWidth="2.1"
                     strokeLinecap="round" strokeLinejoin="round" />
