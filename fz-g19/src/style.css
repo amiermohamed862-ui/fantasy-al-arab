@@ -1806,45 +1806,6 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
 .fz-scout-pitch .fz-kit-wrap { width: 40px; height: 40px; }
 .fz-scout-pitch .fz-scout-slot-hint { font-size: 7.5px; }
 .fz-scout-pitch .fz-dots { transform: scale(0.9); }
-/* شارات الترشيح مكان النقطة الليمون: شعار النادي أو طيّارة + العدد */
-.fz-scout-badges {
-    position: absolute;
-    top: -1px;
-    inset-inline-start: -23px;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-}
-.fz-scout-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-}
-.fz-scout-badge-crest { display: block; width: 17px; height: 17px; border-radius: 50%; object-fit: contain;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75)); }
-.fz-scout-badge-crest.is-dot { border-radius: 50%; }
-.fz-scout-badge-plane { display: grid; place-items: center; width: 17px; height: 17px;
-    color: var(--fz-lime); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
-.fz-scout-badge-n { font-size: 10px; font-weight: 900; line-height: 1; color: var(--fz-lime);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.7); }
-.fz-scout-badge-tick { display: block; width: 7px; height: 7px; flex: none; margin-inline-start: 0; color: var(--fz-lime);
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9)); }
-.fz-scout-badge-word { font-size: 7px; font-weight: 800; line-height: 1.4; color: var(--fz-lime); padding: 0 2px; }
-.fz-scout-slot-dot {
-    position: absolute;
-    top: -2px;
-    inset-inline-start: -2px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--fz-lime);
-    box-shadow: 0 0 0 2px rgba(8, 10, 12, 0.65);
-}
 .fz-scout-bench { margin-top: 8px; }
 .fz-scout-extras-btn {
     display: flex;
@@ -4349,16 +4310,11 @@ html[data-lite] .fz-app * {
 .fz-lk-step[disabled] { opacity: .4; cursor: default; }
 .fz-lk-limit { margin: 0; font-size: 10.5px; line-height: 1.7; color: #8b929e; }
 
-/* شارات الترشيح بتطلع يمين الشيرت، فحشوة الملعب بتوسّع المسافة لحد الملعب عند أقصى عمود */
-.fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 46px; }
+/* صفوف الملعب بتتوزع على عرض الملعب: حشوة صغيرة واحدة لكل الصفوف، والتوزيع
+   space-evenly على .fz-line، فأي صف (٢ أو ٣ أو ٥) بيقعد على عرض الملعب بمسافات متساوية. */
+.fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 14px; }
 @media (max-width: 359px) {
-    .fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 16px; gap: 8px; }
-    /* على أضيق الشاشات مفيش مساحة يمين آخر عمود: الشارة بتقرب من الشيرت شوية وتصغر */
-    .fz-scout-badges { inset-inline-start: -23px; }
-    .fz-scout-badge-tick { width: 6px; height: 6px; }
-    .fz-scout-badge-plane { width: 16px; height: 16px; }
-    .fz-scout-badge-crest { width: 15px; height: 15px; }
-    .fz-scout-badge-n { font-size: 9px; }
+    .fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 10px; gap: 8px; }
 }
 
 /* ---------- تفصيل ترشيح لاعب من «الأكثر ترشيحًا» ---------- */

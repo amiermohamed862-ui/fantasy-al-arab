@@ -118,21 +118,19 @@ check('R7', 'الإعلانات: الحقول الجديدة ليها قيم ا�
     return 'قيم افتراضية للتكبير والإزاحة';
 });
 
-// ── R8: مؤشر الترشيح على ملعب اسكاوتنج = النقطة الليمون، من غير شارات (قرار أمير ١/١) ──
-check('R8', 'ملعب اسكاوتنج: مؤشر الترشيح نقطة ليمون، من غير شارات', () => {
+// ── R8: ملعب اسكاوتنج من غير أي علامة جانب القميص (قرار أمير ١/١ مساءً) ──
+check('R8', 'ملعب اسكاوتنج: مفيش أي علامة جانب القميص — لا نقطة ولا شارة', () => {
     const sc = srcFile('Scout.tsx');
-    const start = sc.indexOf('function ScoutSlot');
-    const end = sc.indexOf('function ScoutSheet') > 0 ? sc.indexOf('function ScoutSheet') : sc.indexOf('const POS_ORDER');
-    must(start > 0, 'Scout.tsx: مش لاقي ScoutSlot');
-    const block = sc.slice(start, end > start ? end : start + 3000);
-    must(block.includes('fz-scout-slot-dot'), 'ScoutSlot: مفيش النقطة الليمون');
-    must(block.includes('nominated'), 'ScoutSlot: مفيش خاصية nominated');
-    must(!block.includes('NomBadges'), 'ScoutSlot: لسه بيرسم شارات');
-    must(!sc.includes('fz-scout-badge-crest'), 'Scout.tsx: لسه فيه كود شارات');
+    must(!sc.includes('fz-scout-slot-dot'), 'Scout.tsx: لسه فيه النقطة الليمون');
+    must(!sc.includes('NomBadges'), 'Scout.tsx: لسه بيرسم شارات');
+    must(!sc.includes('fz-scout-badge'), 'Scout.tsx: لسه فيه كود شارات');
+    const css = read(path.join(src, 'style.css'));
+    must(!css.includes('fz-scout-slot-dot'), 'style.css: لسه فيه ستايل النقطة');
+    must(!css.includes('fz-scout-badge'), 'style.css: لسه فيه ستايل الشارات');
     const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
-    must(bundles.includes('fz-scout-slot-dot'), 'الباندل: مفيش النقطة الليمون');
-    must(!bundles.includes('fz-scout-badge-crest'), 'الباندل: لسه فيه شارات');
-    return 'مؤشر الترشيح = نقطة ليمون على الشيرت';
+    must(!bundles.includes('fz-scout-slot-dot'), 'الباندل: لسه فيه النقطة');
+    must(!bundles.includes('fz-scout-badge'), 'الباندل: لسه فيه الشارات');
+    return 'مفيش نقطة ولا شارة ولا أي حاجة جانب القميص';
 });
 
 // ── R9: الدكة اتشالت من ملعب اسكاوتنج — ١٥ خانة على الملعب ──
@@ -184,6 +182,26 @@ check('R11', 'الـservice worker بياخد النسخة الجديدة فور
     const dsw = read(path.join(dist, 'sw.js'));
     must(dsw.includes('clients.claim()') && /caches\.delete\(/.test(dsw), 'dist/sw.js: مش محدّث');
     return 'skipWaiting + مسح كل الكاشات + clients.claim + تسجيل بـ?v=<بصمة> + reload واحد';
+});
+
+// ── R12: ملعب اسكاوتنج بنفس تخطيط ملعب انتقالات بالحرف ──
+check('R12', 'ملعب اسكاوتنج بنفس تخطيط انتقالات: نفس الكلاسات ونفس حشوة الصفوف', () => {
+    const sc = srcFile('Scout.tsx');
+    const i = sc.lastIndexOf('fz-scout-pitchwrap');
+    must(i > 0, 'Scout.tsx: مش لاقي ملعب اسكاوتنج');
+    const block = sc.slice(i, sc.indexOf('{slotView}', i));
+    must(block.includes('className="fz-pitch fz-pitch-xv"'), 'ملعب اسكاوتنج مش بنفس كلاسات انتقالات');
+    must(!block.includes('fz-scout-pitch"'), 'ملعب اسكاوتنج عليه كلاس fz-scout-pitch (بيغيّر مقاسات انتقالات)');
+    must(block.includes('paddingInline: PITCH_PAD[row.pos]'), 'صفوف الملعب مش بنفس حشوة انتقالات');
+    const grab = (src, name) => {
+        const m = src.match(new RegExp(name + ": Record<Pos, string> = \\{([^}]+)\\}"));
+        must(m, `${name} مش موجود`);
+        return m[1].replace(/\s/g, '');
+    };
+    must(grab(sc, 'PITCH_PAD') === grab(srcFile('App.tsx'), 'PAD_XV'),
+        'حشوة صفوف اسكاوتنج مختلفة عن حشوة انتقالات');
+    must(srcFile('pitchkit.tsx').includes('paddingInline: pads[pos]'), 'pitchkit: صفوف انتقالات اتغيرت');
+    return 'نفس الكلاسات + نفس حشوة الصفوف (PITCH_PAD = PAD_XV)';
 });
 
 // ── التقرير ──

@@ -186,8 +186,8 @@ function PlaneMark({ v }: { v: number }) {
 }
 
 // One slot on the scouting pitch: a shirt when it is filled, a dashed shirt with the position when it is not.
-function ScoutSlot({ entry, pos, nominated, onOpen }: {
-    entry: PoolEntry | null; pos: Pos; nominated: boolean; onOpen: () => void;
+function ScoutSlot({ entry, pos, onOpen }: {
+    entry: PoolEntry | null; pos: Pos; onOpen: () => void;
 }) {
     if (!entry) {
         return <button type="button" className="fz-slot fz-kit-empty fz-scout-slot" onClick={onOpen}
@@ -206,7 +206,6 @@ function ScoutSlot({ entry, pos, nominated, onOpen }: {
         <span className="fz-kit-wrap">
             <Kit club={entry.clubId} />
             <ShirtMark club={entry.clubId} num={entry.num} />
-            {nominated ? <span className="fz-scout-slot-dot" aria-hidden="true" /> : null}
         </span>
         <span className="fz-name">{shortName(entry.name)}</span>
         <span className="fz-club">{entry.clubName}</span>
@@ -347,9 +346,6 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         return m;
     }, [extras]);
 
-    const nominatedIds = useMemo(() => new Set(noms.map((n) => n.playerId).filter((x): x is string => Boolean(x))), [noms]);
-    const nominatedNames = useMemo(() => new Set(noms.map((n) => n.player)), [noms]);
-    const isNominated = (e: PoolEntry) => nominatedIds.has(e.id) || nominatedNames.has(e.name);
     // ترشيحاته: his own nominations for one player, grouped by target (club or the league),
     // biggest first. Nothing here is derived from anywhere else, and no rows means no section.
     const nomsFor = (e: PoolEntry) => {
@@ -1405,7 +1401,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                 <span className="fz-mark fz-mark-circle" aria-hidden="true" />
                             </>
                             : null}
-                        <div className="fz-line" style={{ paddingInline: PITCH_PAD[row.pos] }}>
+                        <div className="fz-line">
                             {row.idx.map((i) => {
                                 const key = topLayout.xi[i];
                                 const r = key ? ranking.find((x) => x.key === key) || null : null;
@@ -1739,7 +1735,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             if (openSheet) return openSheet;
             return <>
             <div className="fz-scout-pitchwrap">
-                <div className="fz-pitch fz-pitch-xv fz-scout-pitch">
+                <div className="fz-pitch fz-pitch-xv">
                     <PitchChrome />
                     <div className="fz-lines">
                         {PITCH_ROWS.map((row) => <div className={row.pos === 'MF' ? 'fz-line-wrap fz-line-mid' : 'fz-line-wrap'} key={row.pos}
@@ -1754,7 +1750,6 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                 {row.idx.map((i) => {
                                     const entry = byIdAll.get(xi[i] || '') || null;
                                     return <ScoutSlot key={`xi-${i}`} entry={entry} pos={XI_POS[i]}
-                                        nominated={Boolean(entry && isNominated(entry))}
                                         onOpen={() => setSlot({ area: 'xi', index: i })} />;
                                 })}
                                 {(() => {
@@ -1763,7 +1758,6 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                     const bIdx = BENCH_ROW[row.pos];
                                     const bentry = byIdAll.get(benchIds[bIdx] || '') || null;
                                     return <ScoutSlot key={`bench-${bIdx}`} entry={bentry} pos={row.pos}
-                                        nominated={Boolean(bentry && isNominated(bentry))}
                                         onOpen={() => setSlot({ area: 'bench', index: bIdx })} />;
                                 })()}
                             </div>
