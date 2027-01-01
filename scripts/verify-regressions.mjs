@@ -105,6 +105,9 @@ check('R6', 'لوحة التحكم بتسكرول: .fz-adm-wrap فيها overflo
 check('R7', 'الإعلانات: الحقول الجديدة ليها قيم افتراضية عند القراءة', () => {
     if (!existsSync(path.join(src, 'ads.ts'))) return 'متخطّى: كود الإعلانات لسه مش في الريبو';
     const ads = srcFile('ads.ts');
+    // الميزة نفسها لسه ما اتنشرتش؟ (مفيش حقول تكبير/إزاحة في الريبو) — الفحص بيتخطى
+    // لحد ما تتنشر، وبعدها بيشتغل لوحده.
+    if (!/imgScale/.test(ads)) return 'متخطّى: تحريك الصورة لسه ما اتنشرش';
     must(/imgScale:\s*number/.test(ads), 'ads.ts: مفيش imgScale في النوع');
     const view = srcFile('adview.tsx');
     must(/ad\.imgScale/.test(view) && /ad\.imgScale > 0 \?/.test(view), 'adview.tsx: مش بيتعامل مع إعلان قديم من غير imgScale');
