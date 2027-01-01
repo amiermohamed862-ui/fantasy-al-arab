@@ -58,7 +58,10 @@ check('R3', 'نسخة ١ لسه فيها شاشة البصمة ولوحة الت
     const ctl = distFiles().find((f) => /^control\.[A-Za-z0-9]+\.js$/.test(f));
     must(ctl, 'مفيش control.*.js في البيلد');
     const t = read(path.join(dist, ctl));
-    must(t.includes('fz-bio-tap'), 'باندل المالك مفيهوش بصمة الشاشة');
+    must(t.includes('fz-lk-'), 'باندل المالك مفيهوش قفل اللوحة (بصمة + باسورد)');
+    must(t.includes('fz-lk-must'), 'قفل اللوحة بلا السطر اللي بيقول إن الباسورد والبصمة مع بعض');
+    must(t.includes('fz-lk-step'), 'الاسترجاع بلا خطوتين البصمة (بصمة ١ / بصمة ٢)');
+    must(t.includes('fz-lk-fp-txt'), 'البصمة رجعت رسم جوه الخانة بدل الكلمة (طلب أمير ١/١: شيل الرسم)');
     must(t.includes('fz-adm-gate'), 'باندل المالك مفيهوش لوحة التحكم');
     return `${ctl}: البصمة واللوحة موجودين`;
 });

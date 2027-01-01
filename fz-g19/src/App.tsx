@@ -31,6 +31,7 @@ import { alertsEnabled, blockedPlayers, tabsOffList } from './adminstore';
 import { Account, loadAccount, signOutLocal } from './account';
 import { DoorCard, SignInScreen } from './authgate';
 import { BioGate } from './biosheet';
+import { FreeAdSlots, PlaceBar } from './adplace';
 import { clearDoor, closeSession, doorOpen, loadDoor, openSession } from './door';
 import { Profile, loadProfile, saveProfile } from './profile';
 import { ChangePinScreen, DeleteAccountScreen, EditProfileScreen, FeedbackScreen, FixturesScreen, HowPredictScreen,
@@ -1355,6 +1356,8 @@ export function App() {
     // أو على تاب «المزيد» — وفي نسخة المالك الأول بوابة بصمة وبعدها الباسورد.
     const [adminOpen, setAdminOpen] = useState(false);
     const [adminVersion, setAdminVersion] = useState(0);
+    // رسالة قصيرة بعد ما يحدد مكان مساحة إعلانية.
+    const [adPlacedMsg, setAdPlacedMsg] = useState('');
     const [bioOpen, setBioOpen] = useState(false);
     // التابات المقفولة من اللوحة: بتتقرا تاني كل مرة اللوحة تقفل.
     const [tabsOff, setTabsOff] = useState<string[]>(() => tabsOffList());
@@ -2825,6 +2828,9 @@ export function App() {
                     <button type="button" className="fz-posnote-ok" onClick={() => setPosNote(null)}>تم</button>
                 </div>
                 : null}
+            <FreeAdSlots tab={tab} />
+            <PlaceBar tab={tab} onPlaced={(m) => { setAdPlacedMsg(m); window.setTimeout(() => setAdPlacedMsg(''), 2600); window.dispatchEvent(new Event('fz-place-changed')); }} />
+            {adPlacedMsg ? <div className="fz-place-toast">{adPlacedMsg}</div> : null}
             <TabBar tab={tab} off={tabsOff} onChange={(t) => {
                 // الضغطة المطولة فتحت اللوحة — مش معاها بنروح لتاب «المزيد».
                 if (Date.now() - holdAt.current < 900) return;
@@ -2834,7 +2840,7 @@ export function App() {
                 onPass={() => { if (__OWNER__) { setBioOpen(false); setAdminOpen(true); } }}
                 onClose={() => setBioOpen(false)} /> : null}
             {__OWNER__ && adminOpen ? <Suspense fallback={null}>
-                <AdminGate onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
+                <AdminGate unlocked onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
             </Suspense> : null}
         </div>
         {alertNow

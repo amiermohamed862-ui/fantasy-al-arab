@@ -20,6 +20,7 @@ import {
     AD_LOOKS, AD_PLACES, AD_SIZES, adsList, lookLabel, newAd, placeLabel, removeAd, sizeLabel,
     toggleAd, upsertAd, wideImage, type Ad,
 } from './ads';
+import { placingId, setPlacing } from './adplace';
 import { fingerprint } from './dupe';
 import { millions } from './pitchkit';
 import { notificationPermission, askNotificationPermission } from './notify';
@@ -30,8 +31,8 @@ function arNum(n: number) {
     return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 }
 
-export function AdminGate({ onClose }: { onClose: () => void }) {
-    const [unlocked, setUnlocked] = useState(false);
+export function AdminGate({ onClose, unlocked: preUnlocked }: { onClose: () => void; unlocked?: boolean }) {
+    const [unlocked, setUnlocked] = useState(!!preUnlocked);
     const [hasPass, setHasPass] = useState(() => passSet());
     const [p1, setP1] = useState('');
     const [p2, setP2] = useState('');
@@ -118,6 +119,12 @@ const PANEL_TABS: { id: string; label: string }[] = [
 // وتحتهم أدوات اللوحة القديمة زي ما هي (محتاج مراجعة، التصميمات، اللاعبين، النصوص، التنبيهات، السجل).
 function AdminPanel({ onClose }: { onClose: () => void }) {
     const [sec, setSec] = useState<Sec | 'home'>('home');
+    // أول ما وضع «حدّد مكان» يبدأ، اللوحة تقفل عشان يشوف التطبيق.
+    useEffect(() => {
+        const onPlace = () => { if (placingId()) onClose(); };
+        window.addEventListener('fz-place-changed', onPlace);
+        return () => window.removeEventListener('fz-place-changed', onPlace);
+    }, [onClose]);
     const [rev, setRev] = useState<Review[]>(() => reviewsList());
     const [des, setDes] = useState<Design[]>(() => designsList());
     const [msg, setMsg] = useState('');
@@ -787,6 +794,15 @@ function AdsSec({ flash }: { flash: (t: string) => void }) {
                     aria-pressed={draft.place === p.id} onClick={() => set({ place: p.id })}>{p.label}</button>)}
             </div>
             <p className="fz-adm-note">{(AD_PLACES.find((p) => p.id === draft.place) || AD_PLACES[0]).where}</p>
+            <button type="button" className="fz-pa-go" onClick={() => {
+                if (!draft.title.trim() && !draft.image) { flash('اكتب عنوان أو اختار صورة الأول.'); return; }
+                const ad: Ad = { ...draft, on: true, place: 'free', free: { sel: '', tab: '' } };
+                if (!upsertAd(ad)) { flash('التخزين مقفول في المتصفح ده.'); return; }
+                setPlacing(ad.id);
+                window.dispatchEvent(new Event('fz-place-changed'));
+                flash('روح لأي مكان ودوس ضغطة مطولة.');
+            }}>حدّد مكان في التطبيق (ضغطة مطولة في أي مكان)</button>
+            <p className="fz-adm-note">أو اختار مكان ثابت من فوق. لو دوست هنا، اللوحة بتقفل وانت تحدد المكان بنفسك.</p>
 
             <p className="fz-pa-ch" style={{ marginTop: 6 }}>٣) الشكل</p>
             <div className="fz-pa-chips">

@@ -4221,3 +4221,92 @@ html[data-lite] .fz-app * {
 .fz-ad-edit-badge { position: absolute; top: 8px; inset-inline-start: 8px; background: rgba(8, 10, 13, 0.78);
     border: 1px solid rgba(212, 255, 63, 0.30); color: var(--fz-lime); font-size: 10px; border-radius: 7px; padding: 2px 7px; }
 .fz-ad-edit-hint { margin: 0 0 8px; font-size: 10.5px; color: #8b929e; line-height: 1.7; }
+
+/* ===== قفل اللوحة: بصمة + باسورد في شاشة واحدة (نسخة ١) ===== */
+.fz-lk-veil { align-items: center; justify-content: center; }
+.fz-lk { width: 100%; max-width: 340px; display: grid; gap: 10px; padding: 18px 16px; border-radius: 20px;
+    background: linear-gradient(165deg, #161a20 0%, #0e1116 100%); border: 1px solid rgba(212, 255, 63, 0.18);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); text-align: center; }
+.fz-lk-hi { margin: 0; font-size: 11px; color: var(--fz-muted); letter-spacing: .3px; }
+.fz-lk-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--fz-ink); }
+.fz-lk-note { margin: 0; font-size: 11.5px; line-height: 1.7; color: #9aa3b0; min-height: 32px; }
+.fz-lk-err { margin: 0; font-size: 11.5px; color: #ff8b7a; }
+.fz-lk-steps { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.fz-lk-steps span { font-size: 10.5px; color: #7b8494; border: 1px solid #232a35; border-radius: 999px; padding: 3px 9px; }
+.fz-lk-steps span.is-done { color: var(--fz-lime); border-color: rgba(212, 255, 63, 0.4); background: rgba(212, 255, 63, 0.08); }
+.fz-lk .fz-auth-primary { width: 100%; }
+.fz-lk .fz-auth-primary[disabled] { opacity: .45; }
+.fz-lk-fp { position: relative; display: grid; place-items: center; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(212, 255, 63, 0.35); background: rgba(212, 255, 63, 0.06); color: #8b929e; padding: 6px; }
+.fz-lk-fp.is-ok { color: var(--fz-lime); border-color: rgba(212, 255, 63, 0.7); background: rgba(212, 255, 63, 0.12); }
+.fz-lk-fp.is-wait { animation: fz-bio-ring 1.6s ease-in-out infinite; }
+.fz-lk-fp.is-off { opacity: .45; }
+.fz-lk-fptag { font-size: 9px; font-weight: 700; color: var(--fz-lime); }
+/* A: البصمة جوه خانة الباسورد */
+.fz-lk-field { position: relative; display: flex; align-items: center; }
+.fz-lk-in { flex: 1 1 auto; }
+.fz-lk-in input, .fz-lk-in2 input { width: 100%; background: #0e1116; border: 1px solid #2a323f; border-radius: 12px;
+    padding: 11px 12px; color: #eef2f7; font-size: 13px; font-family: inherit; text-align: center; letter-spacing: 2px; }
+.fz-lk-a .fz-lk-field { gap: 0; }
+.fz-lk-a .fz-lk-field .fz-lk-fp { width: 46px; height: 46px; margin-inline-start: -52px; border: none; background: transparent;
+    border-inline-start: 1px solid #2a323f; border-radius: 0 12px 12px 0; padding: 0; }
+.fz-lk-a .fz-lk-field .fz-lk-fp svg { width: 24px; height: 24px; }
+.fz-lk-a .fz-lk-field .fz-lk-fp:not(.fz-lk-fp-txt) .fz-lk-fptag { display: none; }
+.fz-lk-a .fz-lk-in input { padding-inline-start: 70px; }
+/* الرسم اتشال: خانة البصمة بقت كلمة واضحة جوه خانة الباسورد */
+.fz-lk-fp-txt { display: grid; place-items: center; }
+.fz-lk-fp-txt .fz-lk-fptag { display: block; font-size: 10.5px; font-weight: 800; color: #9aa3b0; letter-spacing: 0; }
+.fz-lk-fp-txt.is-ok .fz-lk-fptag { color: var(--fz-lime); }
+.fz-lk-a .fz-lk-field .fz-lk-fp-txt { width: 58px; height: 46px; margin-inline-start: -66px; border: none;
+    border-inline-start: 1px solid #2a323f; border-radius: 0 12px 12px 0; background: transparent; padding: 0; }
+.fz-lk-a .fz-lk-field .fz-lk-fp-txt.is-ok { background: rgba(212, 255, 63, 0.10); }
+.fz-lk-rrow .fz-lk-fp-txt { width: auto; height: 46px; border-radius: 12px; padding: 0 16px; }
+.fz-lk-must { margin: 0; font-size: 11.5px; font-weight: 800; line-height: 1.7; color: var(--fz-lime);
+    background: rgba(212, 255, 63, 0.10); border: 1px solid rgba(212, 255, 63, 0.38); border-radius: 12px; padding: 8px 10px; }
+/* B: نصين — بصمة على جنب وباسورد على جنب */
+.fz-lk-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.fz-lk-half { display: grid; gap: 6px; align-content: center; justify-items: center;
+    border: 1px solid #232a35; border-radius: 14px; padding: 10px 8px; background: rgba(255, 255, 255, 0.02); }
+.fz-lk-half .fz-lk-fp { width: 74px; height: 74px; border-radius: 50%; }
+.fz-lk-half .fz-lk-fp svg { width: 40px; height: 40px; }
+.fz-lk-halftag { font-size: 9.5px; color: #8b929e; }
+.fz-lk-half .fz-lk-in2 { width: 100%; }
+.fz-lk-half .fz-lk-in2 input { letter-spacing: 1px; font-size: 12px; padding: 9px 8px; }
+/* C: الختم — شريط بصمة عريض تحت خانة الباسورد */
+.fz-lk-c .fz-lk-in2 { width: 100%; }
+.fz-lk-bar { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+    overflow: hidden; border-radius: 14px; border: 1px dashed rgba(212, 255, 63, 0.4); background: rgba(212, 255, 63, 0.05);
+    color: #cfd6e0; padding: 12px; cursor: pointer; font-family: inherit; }
+.fz-lk-barfill { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(212, 255, 63, 0.22), rgba(212, 255, 63, 0.06));
+    transform: scaleX(0); transform-origin: right; transition: transform .45s ease; }
+.fz-lk-bar.is-ok .fz-lk-barfill { transform: scaleX(1); }
+.fz-lk-bar svg { width: 30px; height: 30px; position: relative; }
+.fz-lk-bartxt { position: relative; font-size: 11.5px; font-weight: 700; }
+.fz-lk-bar.is-ok { border-style: solid; border-color: rgba(212, 255, 63, 0.7); color: var(--fz-lime); }
+.fz-lk-bar.is-wait { animation: fz-bio-ring 1.6s ease-in-out infinite; }
+
+/* شريط وضع تحديد المكان + رسالته */
+.fz-place-bar { position: fixed; inset-inline: 10px; top: 10px; z-index: 900; display: flex; align-items: center; gap: 10px;
+    justify-content: space-between; background: rgba(212, 255, 63, 0.14); border: 1px solid rgba(212, 255, 63, 0.55);
+    backdrop-filter: blur(8px); border-radius: 14px; padding: 10px 12px; color: var(--fz-ink); font-size: 11.5px; line-height: 1.5; }
+.fz-place-bar button { flex: 0 0 auto; background: #15181e; color: #cfd6e0; border: 1px solid #2a323f; border-radius: 10px;
+    padding: 6px 12px; font-size: 11px; font-family: inherit; }
+.fz-place-toast { position: fixed; inset-inline: 0; bottom: 92px; margin: auto; width: fit-content; z-index: 900;
+    background: rgba(20, 24, 30, 0.96); border: 1px solid rgba(212, 255, 63, 0.4); color: var(--fz-ink);
+    border-radius: 999px; padding: 8px 16px; font-size: 11.5px; }
+
+/* نسيت الباسورد: بصمة بس، وبعدها باسورد جديد */
+.fz-lk-forgot { background: none; border: none; color: #8b929e; font-size: 11px; font-family: inherit;
+    text-decoration: underline; padding: 4px; cursor: pointer; }
+.fz-lk-recover { display: grid; gap: 8px; border-top: 1px dashed #2a323f; padding-top: 10px; margin-top: 2px; }
+.fz-lk-rh { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--fz-ink); }
+.fz-lk-rrow { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.fz-lk-rrow .fz-lk-fp { width: 62px; height: 62px; border-radius: 50%; }
+.fz-lk-rrow .fz-lk-fp svg { width: 34px; height: 34px; }
+.fz-lk-rnote { font-size: 11px; color: #9aa3b0; }
+.fz-lk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fz-lk-step { padding: 12px 8px; border-radius: 12px; border: 1px solid #2a323f; background: #0e1116;
+    color: #cfd6e0; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.fz-lk-step.is-done { color: var(--fz-lime); border-color: rgba(212, 255, 63, 0.6); background: rgba(212, 255, 63, 0.10); }
+.fz-lk-step[disabled] { opacity: .4; cursor: default; }
+.fz-lk-limit { margin: 0; font-size: 10.5px; line-height: 1.7; color: #8b929e; }

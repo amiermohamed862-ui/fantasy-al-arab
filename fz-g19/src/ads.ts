@@ -3,7 +3,7 @@
 // أمير اختاره. مفيش سيرفر: الإعلان بيبان على الجهاز ده بس، لحد ما يبقى فيه سيرفر يوزّعه.
 export const AD_KEY = 'fantasy-arab.admin.ads.v1';
 
-export type AdPlace = 'points' | 'table' | 'more';
+export type AdPlace = 'points' | 'table' | 'more' | 'free';
 export type AdLook = 'card' | 'strip' | 'banner';
 export type AdSize = 's' | 'm' | 'l';
 
@@ -19,6 +19,8 @@ export type Ad = {
     imgX: number;      // إزاحة أفقية كنسبة من عرض المساحة (-١..١)
     imgY: number;      // إزاحة رأسية كنسبة من ارتفاع المساحة
     place: AdPlace;
+    // مساحة حرة: العنصر اللي بعديه بتتحط، والإزاحة جواه (من الضغطة المطولة).
+    free?: { sel: string; tab: string };
     look: AdLook;
     size: AdSize;
     at: number;
@@ -89,6 +91,12 @@ export function removeAd(id: string): boolean {
 
 export function toggleAd(id: string): boolean {
     return saveAds(adsList().map((x) => (x.id === id ? { ...x, on: !x.on } : x)));
+}
+
+// الإعلان اللي بيتعرض في مكان معيّن: أول إعلان شغّال في المكان ده. لو مفيش، مفيش مساحة.
+// كل الإعلانات الحرة اللي في تاب معيّن.
+export function freeAds(tab: string): Ad[] {
+    return adsList().filter((a) => a && a.on && a.place === 'free' && a.free && a.free.tab === tab && a.free.sel);
 }
 
 // الإعلان اللي بيتعرض في مكان معيّن: أول إعلان شغّال في المكان ده. لو مفيش، مفيش مساحة.

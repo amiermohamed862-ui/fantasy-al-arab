@@ -32,6 +32,8 @@ const variant = (which) => ({
         b.onResolve({ filter: /^\.\/panelhealth$/ }, () => ({ path: path.join(root, 'fz-g19/src/panelhealth.' + which + '.tsx') }));
         // المساحة الإعلانية: نسخة المالك بترسم الإعلان، ونسخة الفانز ملف بيرجّع null.
         b.onResolve({ filter: /^\.\/adslot$/ }, () => ({ path: path.join(root, 'fz-g19/src/adslot.' + which + '.tsx') }));
+        // وضع تحديد المساحة الإعلانية: نسخة المالك بترسم، والفانز ملف فاضي.
+        b.onResolve({ filter: /^\.\/adplace$/ }, () => ({ path: path.join(root, 'fz-g19/src/adplace.' + which + '.tsx') }));
     },
 });
 
