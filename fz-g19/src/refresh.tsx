@@ -130,8 +130,32 @@ export function PullRefresh() {
         };
     }, []);
 
+    // بعد أول رسم: فحص هادي في الخلفية. لو مفيش نت بنقول إن اللي على الشاشة نسخة محفوظة،
+    // ولو فيه توليد أحدث بنقول إن فيه تحديث مستني سحبة. مفيش أي مسح أو إعادة تحميل لوحدها.
+    const [stale, setStale] = useState(false);
+    const [pending, setPending] = useState(false);
+    useEffect(() => {
+        let dead = false;
+        const t = window.setTimeout(async () => {
+            const r = await fetchNewerData();
+            if (dead) return;
+            if (!r.ok) { setStale(true); return; }
+            setStale(false);
+            if (r.newer) setPending(true);
+        }, 1500);
+        const online = () => setStale(false);
+        window.addEventListener('online', online);
+        return () => { dead = true; window.clearTimeout(t); window.removeEventListener('online', online); };
+    }, []);
+
     const visible = phase !== 'idle';
     const text = phase === 'pull' ? (dist >= THRESHOLD ? 'سيب عشان تحدّث' : 'اسحب لتحت للتحديث') : msg;
+    if (!visible && (stale || pending)) {
+        return <div className={`fz-refresh is-on is-note${stale ? ' is-stale' : ''}`} role="status" aria-live="polite">
+            <span className="fz-refresh-dot" aria-hidden="true" />
+            <span className="fz-refresh-txt">{stale ? 'نسخة محفوظة — مفيش نت' : 'فيه تحديث — اسحب لتحت'}</span>
+        </div>;
+    }
     return <div className={`fz-refresh${visible ? ' is-on' : ''}${phase === 'pull' ? ' is-pull' : ''}${phase === 'run' ? ' is-run' : ''}`}
         style={phase === 'pull' ? { transform: `translate(-50%, ${Math.min(56, dist)}px)` } : undefined}
         aria-live="polite" role="status">
