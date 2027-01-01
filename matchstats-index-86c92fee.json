@@ -1,0 +1,1131 @@
+{
+ "generatedAt": "2027-01-01T07:28:58.272Z",
+ "source": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=Africa/Cairo&userCountryId=63&gameId=<id>&_cb=<ts>",
+ "matches": [
+  {
+   "gameId": 4804814,
+   "league": "egypt",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804815,
+   "league": "egypt",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804816,
+   "league": "egypt",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804817,
+   "league": "egypt",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804818,
+   "league": "egypt",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804819,
+   "league": "egypt",
+   "round": 12,
+   "players": 46,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 46,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804820,
+   "league": "egypt",
+   "round": 12,
+   "players": 44,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 44,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922871,
+   "league": "morocco",
+   "round": 11,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922872,
+   "league": "morocco",
+   "round": 11,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922873,
+   "league": "morocco",
+   "round": 11,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922874,
+   "league": "morocco",
+   "round": 11,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922875,
+   "league": "morocco",
+   "round": 11,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922876,
+   "league": "morocco",
+   "round": 11,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922877,
+   "league": "morocco",
+   "round": 11,
+   "players": 39,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804823,
+   "league": "egypt",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804822,
+   "league": "egypt",
+   "round": 12,
+   "players": 43,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804821,
+   "league": "egypt",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804805,
+   "league": "egypt",
+   "round": 11,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804799,
+   "league": "egypt",
+   "round": 11,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804806,
+   "league": "egypt",
+   "round": 11,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804789,
+   "league": "egypt",
+   "round": 11,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804787,
+   "league": "egypt",
+   "round": 11,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804785,
+   "league": "egypt",
+   "round": 11,
+   "players": 44,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 44,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804786,
+   "league": "egypt",
+   "round": 11,
+   "players": 45,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 45,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804783,
+   "league": "egypt",
+   "round": 11,
+   "players": 43,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804784,
+   "league": "egypt",
+   "round": 11,
+   "players": 43,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804782,
+   "league": "egypt",
+   "round": 11,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804775,
+   "league": "egypt",
+   "round": 10,
+   "players": 45,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804774,
+   "league": "egypt",
+   "round": 10,
+   "players": 44,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804773,
+   "league": "egypt",
+   "round": 10,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804770,
+   "league": "egypt",
+   "round": 10,
+   "players": 44,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804772,
+   "league": "egypt",
+   "round": 10,
+   "players": 44,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804771,
+   "league": "egypt",
+   "round": 10,
+   "players": 41,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804769,
+   "league": "egypt",
+   "round": 10,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804768,
+   "league": "egypt",
+   "round": 10,
+   "players": 40,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804767,
+   "league": "egypt",
+   "round": 10,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804766,
+   "league": "egypt",
+   "round": 10,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789393,
+   "league": "saudi",
+   "round": 16,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789396,
+   "league": "saudi",
+   "round": 16,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789397,
+   "league": "saudi",
+   "round": 16,
+   "players": 40,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789395,
+   "league": "saudi",
+   "round": 16,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789399,
+   "league": "saudi",
+   "round": 16,
+   "players": 44,
+   "playersWithStats": 28,
+   "playersMatchedToPid": 44,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789394,
+   "league": "saudi",
+   "round": 16,
+   "players": 40,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789400,
+   "league": "saudi",
+   "round": 16,
+   "players": 40,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789401,
+   "league": "saudi",
+   "round": 16,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789398,
+   "league": "saudi",
+   "round": 16,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 14,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789405,
+   "league": "saudi",
+   "round": 15,
+   "players": 44,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789409,
+   "league": "saudi",
+   "round": 15,
+   "players": 42,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 28,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789402,
+   "league": "saudi",
+   "round": 15,
+   "players": 41,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789408,
+   "league": "saudi",
+   "round": 15,
+   "players": 42,
+   "playersWithStats": 28,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789407,
+   "league": "saudi",
+   "round": 15,
+   "players": 40,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 34,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789404,
+   "league": "saudi",
+   "round": 15,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 24,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789403,
+   "league": "saudi",
+   "round": 15,
+   "players": 40,
+   "playersWithStats": 27,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789406,
+   "league": "saudi",
+   "round": 15,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789410,
+   "league": "saudi",
+   "round": 15,
+   "players": 43,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789414,
+   "league": "saudi",
+   "round": 14,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 29,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789417,
+   "league": "saudi",
+   "round": 14,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 37,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789415,
+   "league": "saudi",
+   "round": 14,
+   "players": 42,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 26,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789418,
+   "league": "saudi",
+   "round": 14,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789416,
+   "league": "saudi",
+   "round": 14,
+   "players": 43,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789411,
+   "league": "saudi",
+   "round": 14,
+   "players": 40,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 35,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4881765,
+   "league": "saudi",
+   "round": 10,
+   "players": 41,
+   "playersWithStats": 28,
+   "playersMatchedToPid": 35,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4876160,
+   "league": "saudi",
+   "round": 9,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4876161,
+   "league": "saudi",
+   "round": 9,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922878,
+   "league": "morocco",
+   "round": 11,
+   "players": 44,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 44,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899950,
+   "league": "morocco",
+   "round": 10,
+   "players": 40,
+   "playersWithStats": 28,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899951,
+   "league": "morocco",
+   "round": 10,
+   "players": 46,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 46,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899952,
+   "league": "morocco",
+   "round": 10,
+   "players": 40,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899953,
+   "league": "morocco",
+   "round": 10,
+   "players": 42,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899954,
+   "league": "morocco",
+   "round": 10,
+   "players": 40,
+   "playersWithStats": 25,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899955,
+   "league": "morocco",
+   "round": 10,
+   "players": 39,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899956,
+   "league": "morocco",
+   "round": 10,
+   "players": 39,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899957,
+   "league": "morocco",
+   "round": 10,
+   "players": 39,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899929,
+   "league": "morocco",
+   "round": 9,
+   "players": 40,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4907411,
+   "league": "morocco",
+   "round": 9,
+   "players": 41,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 35,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899931,
+   "league": "morocco",
+   "round": 9,
+   "players": 44,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899932,
+   "league": "morocco",
+   "round": 9,
+   "players": 40,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 35,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4899729,
+   "league": "morocco",
+   "round": 2,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922879,
+   "league": "morocco",
+   "round": 12,
+   "players": 39,
+   "playersWithStats": 29,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922882,
+   "league": "morocco",
+   "round": 12,
+   "players": 44,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 44,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922881,
+   "league": "morocco",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922880,
+   "league": "morocco",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 28,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804928,
+   "league": "egypt",
+   "round": 13,
+   "players": 43,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804932,
+   "league": "egypt",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922887,
+   "league": "morocco",
+   "round": 12,
+   "players": 43,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922886,
+   "league": "morocco",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922884,
+   "league": "morocco",
+   "round": 12,
+   "players": 40,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922883,
+   "league": "morocco",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804926,
+   "league": "egypt",
+   "round": 13,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804924,
+   "league": "egypt",
+   "round": 13,
+   "players": 46,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 46,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804933,
+   "league": "egypt",
+   "round": 13,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804930,
+   "league": "egypt",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 40,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804931,
+   "league": "egypt",
+   "round": 13,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804929,
+   "league": "egypt",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804927,
+   "league": "egypt",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4804925,
+   "league": "egypt",
+   "round": 13,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 42,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789419,
+   "league": "saudi",
+   "round": 14,
+   "players": 40,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789412,
+   "league": "saudi",
+   "round": 14,
+   "players": 43,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789413,
+   "league": "saudi",
+   "round": 14,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 39,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891973,
+   "league": "saudi",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891972,
+   "league": "saudi",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891968,
+   "league": "saudi",
+   "round": 13,
+   "players": 43,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 28,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891969,
+   "league": "saudi",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891967,
+   "league": "saudi",
+   "round": 13,
+   "players": 40,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 24,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891965,
+   "league": "saudi",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891974,
+   "league": "saudi",
+   "round": 13,
+   "players": 40,
+   "playersWithStats": 28,
+   "playersMatchedToPid": 36,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891966,
+   "league": "saudi",
+   "round": 13,
+   "players": 42,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 38,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891970,
+   "league": "saudi",
+   "round": 13,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 33,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789435,
+   "league": "saudi",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 34,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789436,
+   "league": "saudi",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 33,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789430,
+   "league": "saudi",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 33,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789432,
+   "league": "saudi",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 34,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789429,
+   "league": "saudi",
+   "round": 12,
+   "players": 40,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 35,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789437,
+   "league": "saudi",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 34,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789433,
+   "league": "saudi",
+   "round": 12,
+   "players": 40,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 35,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789431,
+   "league": "saudi",
+   "round": 12,
+   "players": 41,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 24,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789434,
+   "league": "saudi",
+   "round": 12,
+   "players": 42,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 25,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4891951,
+   "league": "saudi",
+   "round": 9,
+   "players": 42,
+   "playersWithStats": 26,
+   "playersMatchedToPid": 37,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922891,
+   "league": "morocco",
+   "round": 8,
+   "players": 45,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 45,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922890,
+   "league": "morocco",
+   "round": 8,
+   "players": 44,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 44,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922889,
+   "league": "morocco",
+   "round": 8,
+   "players": 43,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4922888,
+   "league": "morocco",
+   "round": 8,
+   "players": 43,
+   "playersWithStats": 30,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789390,
+   "league": "saudi",
+   "round": 17,
+   "players": 44,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 43,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789389,
+   "league": "saudi",
+   "round": 17,
+   "players": 41,
+   "playersWithStats": 31,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  },
+  {
+   "gameId": 4789391,
+   "league": "saudi",
+   "round": 17,
+   "players": 41,
+   "playersWithStats": 32,
+   "playersMatchedToPid": 41,
+   "playersWithoutName": 0
+  }
+ ]
+}
