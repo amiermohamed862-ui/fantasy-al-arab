@@ -124,6 +124,13 @@ writeFileSync(path.join(dist, 'data/liveData.js'), `window.__LIVE__=JSON.parse($
 // والتحديث اليومي مبيبانش. الرقم بيتغير مع أي تغيير في محتوى liveData.json.
 const liveVer = createHash('sha1').update(liveRaw).digest('hex').slice(0, 10);
 
+// رقم نسخة لرابط الـservice worker (?v=...): بيتغير مع أي نشر (باندل الفانز أو المالك أو الداتا)،
+// فالمتصفح بيعتبر الـworker ملف جديد ويجيب أحدث باندل بدل ما يفضل على نسخة قديمة من الكاش.
+// (مشكلة ١/١: اللينك كان «مبيفتحش» على جهاز فيه worker قديم.)
+const swVer = createHash('sha1')
+    .update(path.basename(entryJs) + ':' + path.basename(ctlJs) + ':' + liveVer)
+    .digest('hex').slice(0, 10);
+
 // مسار النشر: GitHub Pages بيخدم المشروع تحت /<repo>/، فكل مسار مطلق بيتحول للمسار ده.
 // على Netlify BASE_PATH فاضي فكل حاجة زي ما هي.
 const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
@@ -136,7 +143,8 @@ rmSync(entryCss, { force: true });
 let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
     .replace('<link rel="stylesheet" href="/main.css" />', '<style>' + cssText + '</style>')
     .replace('/main.js', '/' + path.basename(entryJs))
-    .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer);
+    .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer)
+    .split('__SWV__').join(swVer);
 writeFileSync(path.join(dist, 'index.html'), html);
 // صفحة وحدة التحكم: نفس الـCSS (الملف اللي طلع من بيلد المالك) والـJS بتاعه.
 {
@@ -145,7 +153,8 @@ writeFileSync(path.join(dist, 'index.html'), html);
     const ctlHtml = readFileSync(path.join(root, 'web/control.html'), 'utf8')
         .replace('<link rel="stylesheet" href="/control.css" />', '<style>' + ctlCssText + '</style>')
         .replace('/control.js', '/' + path.basename(ctlJs))
-        .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer);
+        .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer)
+        .split('__SWV__').join(swVer);
     writeFileSync(path.join(dist, 'control.html'), ctlHtml);
 }
 // الـmanifest بيتولّد بالمسار الصح: start_url وscope وid والأيقونات كلهم تحت مجلد المشروع
@@ -162,7 +171,12 @@ writeFileSync(path.join(dist, 'index.html'), html);
     };
     writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify(man, null, 2));
 }
-cpSync(path.join(root, 'web/sw.js'), path.join(dist, 'sw.js'));
+// نفس رقم نسخة البيلد بيتحط جوه الـworker كمان: الـworker بيسأل الصفحات المفتوحة عن
+// نسختها، والرقم ده هو اللي بيحدد إذا كانت الصفحة قديمة (مفيش رد) ولا من نفس البيلد.
+writeFileSync(
+    path.join(dist, 'sw.js'),
+    readFileSync(path.join(root, 'web/sw.js'), 'utf8').split('__SWV__').join(swVer),
+);
 cpSync(path.join(root, 'web/icons'), path.join(dist, 'icons'), { recursive: true });
 cpSync(path.join(root, 'fz-g19/public'), dist, { recursive: true });
 
@@ -188,5 +202,5 @@ if (BASE) {
     writeFileSync(path.join(dist, 'control.html'), fix(readFileSync(path.join(dist, 'control.html'), 'utf8')));
 }
 
-console.log('owner ->', path.basename(ctlJs));
+console.log('owner ->', path.basename(ctlJs), '| sw v', swVer);
 console.log('built ->', dist, path.basename(entryJs), path.basename(entryCss), 'chunks:', outputs.filter((f) => f.includes('chunk.')).length, 'base:', BASE || '(none)');

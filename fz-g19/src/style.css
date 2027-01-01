@@ -4350,12 +4350,9 @@ html[data-lite] .fz-app * {
 .fz-lk-limit { margin: 0; font-size: 10.5px; line-height: 1.7; color: #8b929e; }
 
 /* شارات الترشيح بتطلع يمين الشيرت، فحشوة الملعب بتوسّع المسافة لحد الملعب عند أقصى عمود */
-/* شارة الترشيح (رسم + ✓) بتطلع يمين الشيرت: الصف بيتوسّع قد ما الشارة تحتاج
-   وبس — أقل توسيع ممكن، والشيرت بمقاسه الأصلي. */
-.fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 6px; }
+.fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 46px; }
 @media (max-width: 359px) {
-    .fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 4px; gap: 8px; }
-    .fz-pitch-xv.fz-scout-pitch .fz-kit-wrap { width: 34px; height: 34px; }
+    .fz-pitch-xv.fz-scout-pitch .fz-lines { padding-inline: 16px; gap: 8px; }
     /* على أضيق الشاشات مفيش مساحة يمين آخر عمود: الشارة بتقرب من الشيرت شوية وتصغر */
     .fz-scout-badges { inset-inline-start: -23px; }
     .fz-scout-badge-tick { width: 6px; height: 6px; }

@@ -31,5 +31,49 @@
     </script>
     <script src="/data/liveData.js"></script>
     <script type="module" src="/control.js"></script>
+    <script>
+      /* نفس تصليح الـservice worker اللي في index.html (مشكلة «اللينك مبيفتحش» ١/١):
+         كاش قديم يتشال، تسجيل برقم نسخة جديد، skipWaiting للنسخة المستنية،
+         و reload واحد أول ما النسخة الجديدة تمسك الصفحة. */
+      if ('serviceWorker' in navigator) {
+        window.__FAA_SW_V = '__SWV__';
+        // الـworker بيسأل الصفحة نسختها؛ الرد معناه الصفحة دي من نفس البيلد.
+        navigator.serviceWorker.addEventListener('message', function (e) {
+          var d = e.data || {};
+          if (d.type === 'faa-sw-version' && e.ports && e.ports[0]) {
+            try { e.ports[0].postMessage({ v: window.__FAA_SW_V }); } catch (err) {}
+          }
+        });
+        var hadController = !!navigator.serviceWorker.controller;
+        var swReloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (swReloaded || !hadController) return;
+          swReloaded = true;
+          try {
+            if (sessionStorage.getItem('faa-sw-reload') === '1') return;
+            sessionStorage.setItem('faa-sw-reload', '1');
+          } catch (e) {}
+          location.reload();
+        });
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) {
+            ks.forEach(function (k) { caches.delete(k); });
+          }).catch(function () {});
+        }
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js?v=__SWV__').then(function (reg) {
+            try {
+              if (reg.waiting) reg.waiting.postMessage({ type: 'faa-skip-waiting' });
+              if (reg.installing) {
+                reg.installing.addEventListener('statechange', function () {
+                  if (reg.waiting) reg.waiting.postMessage({ type: 'faa-skip-waiting' });
+                });
+              }
+              reg.update().catch(function () {});
+            } catch (e) {}
+          }).catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>

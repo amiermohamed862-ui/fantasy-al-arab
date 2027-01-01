@@ -118,18 +118,21 @@ check('R7', 'الإعلانات: الحقول الجديدة ليها قيم ا�
     return 'قيم افتراضية للتكبير والإزاحة';
 });
 
-// ── R8: شارات الترشيح على ملعب اسكاوتنج: الرسم + ✓ بس، من غير عدد (أمير ١/١) ──
-check('R8', 'شارات الملعب: شعار/طيّارة + ✓، من غير عدد', () => {
+// ── R8: مؤشر الترشيح على ملعب اسكاوتنج = النقطة الليمون، من غير شارات (قرار أمير ١/١) ──
+check('R8', 'ملعب اسكاوتنج: مؤشر الترشيح نقطة ليمون، من غير شارات', () => {
     const sc = srcFile('Scout.tsx');
-    const start = sc.indexOf('function NomBadges');
-    const end = sc.indexOf('function ScoutSlot');
-    must(start > 0 && end > start, 'Scout.tsx: مش لاقي NomBadges');
-    const block = sc.slice(start, end);
-    must(block.includes('fz-scout-badge-tick'), 'NomBadges: مفيش علامة ✓');
-    must(!block.includes('fz-scout-badge-n'), 'NomBadges: لسه بيرسم عدد على الملعب');
+    const start = sc.indexOf('function ScoutSlot');
+    const end = sc.indexOf('function ScoutSheet') > 0 ? sc.indexOf('function ScoutSheet') : sc.indexOf('const POS_ORDER');
+    must(start > 0, 'Scout.tsx: مش لاقي ScoutSlot');
+    const block = sc.slice(start, end > start ? end : start + 3000);
+    must(block.includes('fz-scout-slot-dot'), 'ScoutSlot: مفيش النقطة الليمون');
+    must(block.includes('nominated'), 'ScoutSlot: مفيش خاصية nominated');
+    must(!block.includes('NomBadges'), 'ScoutSlot: لسه بيرسم شارات');
+    must(!sc.includes('fz-scout-badge-crest'), 'Scout.tsx: لسه فيه كود شارات');
     const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
-    must(bundles.includes('fz-scout-badge-tick'), 'الباندل: مفيش ✓ في شارات الملعب');
-    return 'شارة = رسم + ✓، من غير عدد';
+    must(bundles.includes('fz-scout-slot-dot'), 'الباندل: مفيش النقطة الليمون');
+    must(!bundles.includes('fz-scout-badge-crest'), 'الباندل: لسه فيه شارات');
+    return 'مؤشر الترشيح = نقطة ليمون على الشيرت';
 });
 
 // ── R9: الدكة اتشالت من ملعب اسكاوتنج — ١٥ خانة على الملعب ──
@@ -155,6 +158,32 @@ check('R10', 'الأكثر ترشيحًا: دوسة على اللاعب بتفت
     must(sc.includes('fz-rank-slot'), 'Scout.tsx: قميص الأكثر ترشيحًا مش قابل للدوس');
     must(distFiles().some((f) => read(path.join(dist, f)).includes('fz-bd-row')), 'الباندل: مفيش شاشة التفصيل');
     return 'قميص ← تفصيل: طيّارة/نادي + ✓ + العدد، تنازلي';
+});
+
+// ── R11: «اللينك مبيفتحش» — الـservice worker القديم بيفضل يخدم نسخة قديمة ──
+check('R11', 'الـservice worker بياخد النسخة الجديدة فورًا ويمسح الكاش القديم', () => {
+    const sw = read(path.join(root, 'web/sw.js'));
+    must(sw.includes('skipWaiting()'), 'sw.js: مفيش skipWaiting في install');
+    must(/caches\.keys\(\)/.test(sw) && /caches\.delete\(/.test(sw), 'sw.js: activate مش بيمسح الكاشات');
+    must(sw.includes('clients.claim()'), 'sw.js: مفيش clients.claim');
+    must(sw.includes('faa-skip-waiting'), 'sw.js: مفيش رسالة skipWaiting للنسخة المستنية');
+    const reg = (f) => {
+        const t = read(path.join(root, f));
+        must(t.includes("/sw.js?v=__SWV__"), `${f}: التسجيل مش برقم نسخة (?v=)`);
+        must(t.includes('faa-skip-waiting'), `${f}: مفيش skipWaiting للنسخة المستنية`);
+        must(t.includes('controllerchange'), `${f}: مفيش reload بعد ما النسخة الجديدة تمسك الصفحة`);
+        must(/caches\.keys\(\)/.test(t), `${f}: مش بيمسح الكاش القديم`);
+    };
+    reg('web/index.html');
+    reg('web/control.html');
+    for (const f of ['index.html', 'control.html']) {
+        const built = read(path.join(dist, f));
+        must(!built.includes('__SWV__'), `dist/${f}: البصمة __SWV__ ما اتبدلتش وقت البيلد`);
+        must(/sw\.js\?v=[0-9a-f]{6,}/.test(built), `dist/${f}: رابط التسجيل مفيهوش رقم نسخة`);
+    }
+    const dsw = read(path.join(dist, 'sw.js'));
+    must(dsw.includes('clients.claim()') && /caches\.delete\(/.test(dsw), 'dist/sw.js: مش محدّث');
+    return 'skipWaiting + مسح كل الكاشات + clients.claim + تسجيل بـ?v=<بصمة> + reload واحد';
 });
 
 // ── التقرير ──

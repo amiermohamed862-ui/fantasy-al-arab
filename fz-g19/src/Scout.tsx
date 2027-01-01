@@ -137,10 +137,6 @@ type Props = {
     onSeedHandled: () => void;
 };
 
-// شارات الترشيح على الملعب: مكان النقطة الليمون القديمة (طلب أمير ١/١).
-// شعار النادي اللي اللاعب اترشح ليه + عدد الترشيحات، والاحتراف الخارجي طيّارة صغيرة.
-type NomBadge = { kind: 'plane' | 'club' | 'word'; n: number; clubId?: string; label?: string };
-
 // أربع رسمات طيّارة سفر صغيرة (طلب أمير ١/١: عايز يختار واحدة).
 // الاختيار بيتقرا من التخزين عشان تتشاف كلها على الملعب قبل ما يتثبت واحد.
 export function planeVariant(): number {
@@ -189,30 +185,9 @@ function PlaneMark({ v }: { v: number }) {
     return <svg viewBox="0 0 576 512" width="16" height="16" aria-hidden="true" fill="#ffffff"><path d={FA} /></svg>;
 }
 
-function NomBadges({ badges }: { badges: NomBadge[] }) {
-    if (!badges.length) return null;
-    const plane = planeVariant();
-    return <span className="fz-scout-badges">
-        {badges.map((b, i) => <span key={`${b.kind}-${b.clubId || b.label || i}`} className="fz-scout-badge" data-kind={b.kind}>
-            {/* الشارة = الرسم + ✓ بس، من غير عدد (طلب أمير ١/١) */}
-            <svg className="fz-scout-badge-tick" viewBox="0 0 12 12" aria-hidden="true">
-                <path d="M2 6.5 4.7 9.2 10 3.4" fill="none" stroke="currentColor" strokeWidth="2.1"
-                    strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {b.kind === 'plane'
-                ? <span className="fz-scout-badge-plane"><PlaneMark v={plane} /></span>
-                : b.kind === 'club' && b.clubId && CLUB_CREST[b.clubId]
-                    ? <img className="fz-scout-badge-crest" src={CLUB_CREST[b.clubId]} alt="" loading="lazy" decoding="async" />
-                    : b.kind === 'club'
-                        ? <span className="fz-scout-badge-crest is-dot" style={{ background: CLUB_COLOR[b.clubId || ''] || '#585254' }} />
-                        : <span className="fz-scout-badge-word">{b.label}</span>}
-        </span>)}
-    </span>;
-}
-
 // One slot on the scouting pitch: a shirt when it is filled, a dashed shirt with the position when it is not.
-function ScoutSlot({ entry, pos, badges, onOpen }: {
-    entry: PoolEntry | null; pos: Pos; badges: NomBadge[]; onOpen: () => void;
+function ScoutSlot({ entry, pos, nominated, onOpen }: {
+    entry: PoolEntry | null; pos: Pos; nominated: boolean; onOpen: () => void;
 }) {
     if (!entry) {
         return <button type="button" className="fz-slot fz-kit-empty fz-scout-slot" onClick={onOpen}
@@ -231,7 +206,7 @@ function ScoutSlot({ entry, pos, badges, onOpen }: {
         <span className="fz-kit-wrap">
             <Kit club={entry.clubId} />
             <ShirtMark club={entry.clubId} num={entry.num} />
-            <NomBadges badges={badges} />
+            {nominated ? <span className="fz-scout-slot-dot" aria-hidden="true" /> : null}
         </span>
         <span className="fz-name">{shortName(entry.name)}</span>
         <span className="fz-club">{entry.clubName}</span>
@@ -375,34 +350,6 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const nominatedIds = useMemo(() => new Set(noms.map((n) => n.playerId).filter((x): x is string => Boolean(x))), [noms]);
     const nominatedNames = useMemo(() => new Set(noms.map((n) => n.player)), [noms]);
     const isNominated = (e: PoolEntry) => nominatedIds.has(e.id) || nominatedNames.has(e.name);
-    // شارات الملعب: لكل لاعب، الطيّارة الأول (لو اترشح للاحتراف الخارجي) وبعدها الأندية
-    // تنازلي بعدد الترشيحات. اللاعب اللي مالوش ترشيح مالوش شارة خالص.
-    const badgesByPlayer = useMemo(() => {
-        const acc = new Map<string, { abroad: number; clubs: Map<string, number> }>();
-        for (const n of noms) {
-            const key = n.playerId || `name:${n.player}`;
-            let row = acc.get(key);
-            if (!row) { row = { abroad: 0, clubs: new Map() }; acc.set(key, row); }
-            if (n.to === ABROAD_TARGET) row.abroad += 1;
-            else row.clubs.set(n.to, (row.clubs.get(n.to) || 0) + 1);
-        }
-        const out = new Map<string, NomBadge[]>();
-        acc.forEach((row, key) => {
-            const list: NomBadge[] = [];
-            if (row.abroad > 0) list.push({ kind: 'plane', n: row.abroad });
-            const clubs = [...row.clubs.entries()].sort((a, b) => b[1] - a[1]);
-            for (const [name, count] of clubs) {
-                const club = CLUBS.find((c) => c.name === name);
-                if (club) list.push({ kind: 'club', n: count, clubId: club.id });
-                else list.push({ kind: 'word', n: count, label: name === LEAGUE_TARGET ? 'الدوري' : name });
-            }
-            out.set(key, list);
-        });
-        return out;
-    }, [noms]);
-    const badgesFor = (e: PoolEntry | null): NomBadge[] =>
-        e ? (badgesByPlayer.get(e.id) || badgesByPlayer.get(`name:${e.name}`) || []) : [];
-
     // ترشيحاته: his own nominations for one player, grouped by target (club or the league),
     // biggest first. Nothing here is derived from anywhere else, and no rows means no section.
     const nomsFor = (e: PoolEntry) => {
@@ -1807,7 +1754,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                 {row.idx.map((i) => {
                                     const entry = byIdAll.get(xi[i] || '') || null;
                                     return <ScoutSlot key={`xi-${i}`} entry={entry} pos={XI_POS[i]}
-                                        badges={badgesFor(entry)}
+                                        nominated={Boolean(entry && isNominated(entry))}
                                         onOpen={() => setSlot({ area: 'xi', index: i })} />;
                                 })}
                                 {(() => {
@@ -1816,7 +1763,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                     const bIdx = BENCH_ROW[row.pos];
                                     const bentry = byIdAll.get(benchIds[bIdx] || '') || null;
                                     return <ScoutSlot key={`bench-${bIdx}`} entry={bentry} pos={row.pos}
-                                        badges={badgesFor(bentry)}
+                                        nominated={Boolean(bentry && isNominated(bentry))}
                                         onOpen={() => setSlot({ area: 'bench', index: bIdx })} />;
                                 })()}
                             </div>

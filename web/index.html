@@ -114,15 +114,65 @@
         }, 1200);
       });
       if ('serviceWorker' in navigator) {
-        // الـworker الجديد للإشعارات بس (مفيش أي كاش للصفحة أو للـJS)،
-        // فأي نسخة قديمة من التطبيق مابتتخزنش تاني.
+        /* الـworker الجديد للإشعارات بس (مفيش أي كاش للصفحة أو للـJS)،
+           فأي نسخة قديمة من التطبيق مابتتخزنش تاني.
+
+           مشكلة ١/١ (اللينك «مبيفتحش» على الموبايل): جهاز فيه worker قديم كان بيفضل
+           يخدم صفحة/JS من الكاش القديم. فالنسخة دي بتصلّح نفسها من جوه:
+             ١. أي كاش قديم بيتشال (هنا وفي الـworker).
+             ٢. التسجيل برقم نسخة جديد (?v=) — المتصفح يعتبره ملف جديد ويجيب أحدث باندل.
+             ٣. لو في نسخة مستنية بنقولها skipWaiting، فأول ما تمسك الصفحة بنعمل reload واحد
+                عشان الشاشة تبقى من الشبكة مش من الكاش.
+             ٤. وكل مرة يرجع للتطبيق من الخلفية بيتأكد من نسخة جديدة. */
+        window.__FAA_SW_V = '__SWV__';
+        // الـworker بيسأل الصفحة نسختها؛ الرد معناه الصفحة دي من نفس البيلد.
+        navigator.serviceWorker.addEventListener('message', function (e) {
+          var d = e.data || {};
+          if (d.type === 'faa-sw-version' && e.ports && e.ports[0]) {
+            try { e.ports[0].postMessage({ v: window.__FAA_SW_V }); } catch (err) {}
+          }
+        });
+        var hadController = !!navigator.serviceWorker.controller;
+        var swReloaded = false;
+        function swHardReload() {
+          if (swReloaded || !hadController) return;
+          swReloaded = true;
+          try {
+            if (sessionStorage.getItem('faa-sw-reload') === '1') return;
+            sessionStorage.setItem('faa-sw-reload', '1');
+          } catch (e) { /* التخزين مقفول: بنعمل reload برضه */ }
+          location.reload();
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', swHardReload);
         if (window.caches && caches.keys) {
           caches.keys().then(function (ks) {
-            ks.forEach(function (k) { if (k.indexOf('faa-') === 0) caches.delete(k); });
+            ks.forEach(function (k) { caches.delete(k); });
           }).catch(function () {});
         }
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {});
+          navigator.serviceWorker.register('/sw.js?v=__SWV__').then(function (reg) {
+            try {
+              if (reg.waiting) reg.waiting.postMessage({ type: 'faa-skip-waiting' });
+              if (reg.installing) {
+                reg.installing.addEventListener('statechange', function () {
+                  if (reg.waiting) reg.waiting.postMessage({ type: 'faa-skip-waiting' });
+                });
+              }
+              reg.update().catch(function () {});
+            } catch (e) {}
+          }).catch(function () {});
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState !== 'visible') return;
+          try {
+            var now = Date.now();
+            var last = +(sessionStorage.getItem('faa-sw-check') || 0);
+            if (now - last < 60000) return;
+            sessionStorage.setItem('faa-sw-check', String(now));
+          } catch (e) { /* من غير throttle */ }
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg) reg.update().catch(function () {});
+          }).catch(function () {});
         });
       }
     </script>
