@@ -1383,26 +1383,32 @@ export function App() {
     // على أول شاشة (نقاطي) مفيش تدخّل، فالرجوع بيقفل التطبيق زي ما هو.
     const [crView, setCrView] = useState<CrView>({ v: 'home' });
     const [crOpen, setCrOpen] = useState<string | null>(null);
-    const navRef = useRef<{ tab: Tab; cr: CrView; open: string | null }>({ tab, cr: { v: 'home' }, open: null });
+    const navRef = useRef<{ tab: Tab; cr: CrView; open: string | null; more: string | null }>({ tab, cr: { v: 'home' }, open: null, more: null });
     const crKey = (v: CrView) => (v.v === 'club' ? `club:${v.club}` : v.v);
     const crFrom = (k: string): CrView => k.indexOf('club:') === 0
         ? { v: 'club', club: k.slice(5) }
         : k === 'balls' ? { v: 'balls' } : k === 'review' ? { v: 'review' } : { v: 'home' };
-    const navState = (n: { tab: Tab; cr: CrView; open: string | null }) => ({ __fz: 1, tab: n.tab, cr: crKey(n.cr), open: n.open || '' });
-    const navApply = (st: { __fz?: number; tab?: string; cr?: string; open?: string } | null) => {
+    const navState = (n: { tab: Tab; cr: CrView; open: string | null; more: string | null }) => ({ __fz: 1, tab: n.tab, cr: crKey(n.cr), open: n.open || '', more: n.more || '' });
+    const navApply = (st: { __fz?: number; tab?: string; cr?: string; open?: string; more?: string } | null) => {
         const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'coaches', 'create', 'mine', 'more'];
         const t = (st && st.tab && ok.indexOf(st.tab as Tab) >= 0 ? st.tab : 'points') as Tab;
-        const next = { tab: t, cr: crFrom(st && st.cr ? st.cr : 'home'), open: st && st.open ? st.open : null };
+        const next = {
+            tab: t,
+            cr: crFrom(st && st.cr ? st.cr : 'home'),
+            open: st && st.open ? st.open : null,
+            more: st && st.more ? st.more : null,
+        };
         navRef.current = next;
         setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
-        setMoreView(null);
+        setMoreView(next.more);
     };
-    const navPush = (patch: { tab?: Tab; cr?: CrView; open?: string | null }) => {
+    const navPush = (patch: { tab?: Tab; cr?: CrView; open?: string | null; more?: string | null }) => {
         const cur = navRef.current;
         const next = {
             tab: patch.tab === undefined ? cur.tab : patch.tab,
             cr: patch.cr === undefined ? cur.cr : patch.cr,
             open: patch.open === undefined ? cur.open : patch.open,
+            more: patch.more === undefined ? cur.more : patch.more,
         };
         navRef.current = next;
         setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
@@ -1412,8 +1418,23 @@ export function App() {
     const goTab = (t: Tab) => {
         const cur = navRef.current;
         setMoreView(null);
-        if (t === cur.tab && cur.cr.v === 'home' && !cur.open) return;
-        navPush({ tab: t, cr: { v: 'home' }, open: null });
+        if (t === cur.tab && cur.cr.v === 'home' && !cur.open && !cur.more) return;
+        // سلم واحد: نقاطي (الأساس) → أي تاب تاني (درجة واحدة) → شاشاته الفرعية (درجة لكل واحدة)
+        // → الرجوع بيرجع خطوة خطوة لحد نقاطي، وبعدها بيخرج من التطبيق. التنقّل بين التابات
+        // نفسها مش بيستّف درجات (ده اللي كان بيخلي الرجوع عشوائي).
+        const next = { tab: t, cr: { v: 'home' as CrView }, open: null, more: null };
+        const atBase = cur.tab === 'points' && cur.cr.v === 'home' && !cur.open && !cur.more;
+        navRef.current = next;
+        setTab(next.tab); setCrView(next.cr); setCrOpen(null);
+        try {
+            if (t !== 'points' && atBase) window.history.pushState(navState(next), '', window.location.href);
+            else window.history.replaceState(navState(next), '', window.location.href);
+        } catch (e) { /* مش مهم */ }
+    };
+    // فتح شاشة فرعية في «المزيد» = درجة في التاريخ، فالرجوع بيرجّع اللي قبلها.
+    const openMore = (v: string | null) => {
+        setMoreView(v);
+        navPush({ more: v });
     };
     // الطبقات اللي بتتفتح فوق الشاشة (شيت، تنبيهات، لوحة التحكم): الرجوع بيقفلها الأول.
     const overlayRef = useRef<() => boolean>(() => false);
@@ -1421,8 +1442,6 @@ export function App() {
         if (sheet) { setSheet(null); return true; }
         if (alertsOpen) { setAlertsOpen(false); return true; }
         if (adminOpen) { setAdminOpen(false); setAdminVersion((v) => v + 1); return true; }
-        // شاشة فرعية في «المزيد»: الرجوع بيرجّع القايمة الأول.
-        if (moreView !== null) { setMoreView(null); return true; }
         return false;
     };
     useEffect(() => {
@@ -1433,8 +1452,17 @@ export function App() {
                 try { window.history.pushState(navState(navRef.current), '', window.location.href); } catch (err) { /* مش مهم */ }
                 return;
             }
-            const st = e.state as { __fz?: number; tab?: string; cr?: string; open?: string } | null;
-            navApply(st && st.__fz ? st : null);
+            const st = e.state as { __fz?: number; tab?: string; cr?: string; open?: string; more?: string } | null;
+            if (st && st.__fz) { navApply(st); return; }
+            // درجة مش بتاعتنا (نادرًا): بنرجّع «نقاطي» ونثبّت الحالة.
+            const back = { tab: 'points' as Tab, cr: { v: 'home' as CrView }, open: null, more: null };
+            navRef.current = back;
+            setTab(back.tab); setCrView(back.cr); setCrOpen(null); setMoreView(null); setSheet(null);
+            try { window.history.replaceState(navState(back), '', window.location.href); } catch (err) { /* مش مهم */ }
+            return;
+            // إحنا في «نقاطي» على الجذر: مفيش درجة تانية جوانا، فالرجوع بيخرج من التطبيق
+            // زي أي صفحة (المتصفح بيتصرف لوحده). بنثبّت الحالة وبس.
+            try { window.history.replaceState(navState(navRef.current), '', window.location.href); } catch (err) { /* مش مهم */ }
         };
         window.addEventListener('popstate', onPop);
         return () => window.removeEventListener('popstate', onPop);
@@ -2418,25 +2446,25 @@ export function App() {
     };
 
     const moreRows: MoreRowDef[] = [
-        { id: 'edit', label: 'تعديل', icon: ICO.edit, onClick: () => setMoreView('edit') },
-        { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => setMoreView('password') },
+        { id: 'edit', label: 'تعديل', icon: ICO.edit, onClick: () => openMore('edit') },
+        { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => openMore('password') },
         { id: 'alerts', label: 'التنبيهات', icon: ICO.bell, toggle: true, on: pushState === 'on', onClick: toggleAlerts },
         { id: 'sound', label: 'الصوت', icon: ICO.sound, toggle: true, on: alertsSound, onClick: toggleSound },
         // سجل التنبيهات: كان بيتفتح من الزرار العايم، وبقى من هنا عشان مايتفقدش.
         { id: 'alertslog', label: 'سجل التنبيهات', icon: ICO.news, onClick: () => setAlertsOpen(true) },
         { id: 'league', label: 'تغيير البطولة', icon: ICO.league, onClick: () => setLeagueOpen(true) },
-        { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => setMoreView('prizes') },
-        { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => setMoreView('fixtures') },
+        { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => openMore('prizes') },
+        { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => openMore('fixtures') },
         { id: 'standings', label: 'المتصدرون', icon: ICO.podium, onClick: () => { setMoreView(null); goTab('table'); } },
-        { id: 'top', label: 'اللاعبون الأعلى نقاطًا', icon: ICO.star, onClick: () => setMoreView('top') },
-        { id: 'news', label: 'آخر الأخبار', icon: ICO.news, onClick: () => setMoreView('news') },
-        { id: 'videos', label: 'آخر الفيديوهات', icon: ICO.video, onClick: () => setMoreView('videos') },
-        { id: 'how', label: 'شرح توصيحي', icon: ICO.compass, onClick: () => setMoreView('how') },
-        { id: 'terms', label: 'الشروط والجوائز', icon: ICO.doc, onClick: () => setMoreView('terms') },
-        { id: 'feedback', label: 'الشكاوى والمقترحات', icon: ICO.chat, onClick: () => setMoreView('feedback') },
-        { id: 'rate', label: 'قيم التطبيق', icon: ICO.thumb, onClick: () => setMoreView('rate') },
-        { id: 'logout', label: 'تسجيل خروج', icon: ICO.out, onClick: () => setMoreView('logout') },
-        { id: 'delete', label: 'حذف الحساب', icon: ICO.trash, danger: true, onClick: () => setMoreView('delete') },
+        { id: 'top', label: 'اللاعبون الأعلى نقاطًا', icon: ICO.star, onClick: () => openMore('top') },
+        { id: 'news', label: 'آخر الأخبار', icon: ICO.news, onClick: () => openMore('news') },
+        { id: 'videos', label: 'آخر الفيديوهات', icon: ICO.video, onClick: () => openMore('videos') },
+        { id: 'how', label: 'شرح توصيحي', icon: ICO.compass, onClick: () => openMore('how') },
+        { id: 'terms', label: 'الشروط والجوائز', icon: ICO.doc, onClick: () => openMore('terms') },
+        { id: 'feedback', label: 'الشكاوى والمقترحات', icon: ICO.chat, onClick: () => openMore('feedback') },
+        { id: 'rate', label: 'قيم التطبيق', icon: ICO.thumb, onClick: () => openMore('rate') },
+        { id: 'logout', label: 'تسجيل خروج', icon: ICO.out, onClick: () => openMore('logout') },
+        { id: 'delete', label: 'حذف الحساب', icon: ICO.trash, danger: true, onClick: () => openMore('delete') },
     ];
 
     const backToMore = () => setMoreView(null);
@@ -2465,7 +2493,7 @@ export function App() {
         </div>
         <MoreHead name={moreName} sub={moreSub} photo={morePhoto}
             hasName={Boolean((account && account.name) || (profile && profile.name))}
-            onEdit={() => setMoreView('edit')} onPassword={() => setMoreView('password')} />
+            onEdit={() => openMore('edit')} onPassword={() => openMore('password')} />
         <MoreList rows={moreRows} />
                         <button type="button" className="fz-more-league" onClick={() => setLeagueOpen(true)}>
                             <span className="fz-more-league-name">{`البطولة: ${(LEAGUES.find((l) => l.id === league) || LEAGUES[0]).name}`}</span>
