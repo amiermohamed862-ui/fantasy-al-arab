@@ -20,6 +20,9 @@ const POS_ORDER: Pos[] = ['GK', 'DF', 'MF', 'FW'];
 const PAGE = 20;
 
 const XI_POS: Pos[] = ['GK', 'DF', 'DF', 'DF', 'DF', 'MF', 'MF', 'MF', 'MF', 'FW', 'FW'];
+// بديل واحد في كل صف (زي «انتقالات»: ٢ حارس / ٥ دفاع / ٥ وسط / ٣ هجوم).
+const BENCH_ROW: Record<Pos, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
+const PITCH_PAD: Record<Pos, string> = { GK: '28%', DF: '6%', MF: '6%', FW: '20%' };
 const PITCH_ROWS: { pos: Pos; idx: number[] }[] = [
     { pos: 'GK', idx: [0] },
     { pos: 'DF', idx: [1, 2, 3, 4] },
@@ -36,27 +39,36 @@ type Ranked = {
 };
 
 // The most-nominated eleven: a read-only shirt, with the nomination count on it.
-function RankSlot({ entry, pos, count }: { entry: PoolEntry | null; pos: Pos; count: number }) {
-    if (!entry) {
-        return <span className="fz-slot fz-kit-empty fz-scout-slot">
+function RankSlot({ entry, pos, count, onOpen }: {
+    entry: PoolEntry | null; pos: Pos; count: number; onOpen?: () => void;
+}) {
+    const body = !entry
+        ? <>
             <span className="fz-spacer" aria-hidden="true" />
             <span className="fz-kit-wrap"><Kit empty /></span>
             <span className="fz-scout-slot-hint">{POS_LABEL[pos]}</span>
-        </span>;
+        </>
+        : <>
+            <span className="fz-price-row">
+                {entry.price ? <span className="fz-price">{millions(entry.price)}</span> : <span className="fz-spacer" aria-hidden="true" />}
+                <span className="fz-dots"><Dots /></span>
+            </span>
+            <span className="fz-kit-wrap">
+                <Kit club={entry.clubId} />
+                <ShirtMark club={entry.clubId} num={entry.num} />
+                <span className="fz-scout-count">{count}</span>
+            </span>
+            <span className="fz-name">{shortName(entry.name)}</span>
+            <span className="fz-club">{entry.clubName}</span>
+        </>;
+    // في «الأكثر ترشيحًا» القميص بيتدوس عليه: بيفتح تفصيل ترشيحات اللاعب (طلب أمير ١/١)
+    if (onOpen && entry) {
+        return <button type="button" className="fz-slot fz-scout-slot fz-rank-slot" onClick={onOpen}
+            data-pid={entry.extra ? undefined : entry.id}
+            aria-label={`${entry.name}، ${entry.clubName}، ${count} ترشيح. اعرض تفصيل الترشيح`}>{body}</button>;
     }
-    return <span className="fz-slot fz-scout-slot" data-pid={entry.extra ? undefined : entry.id}>
-        <span className="fz-price-row">
-            {entry.price ? <span className="fz-price">{millions(entry.price)}</span> : <span className="fz-spacer" aria-hidden="true" />}
-            <span className="fz-dots"><Dots /></span>
-        </span>
-        <span className="fz-kit-wrap">
-            <Kit club={entry.clubId} />
-            <ShirtMark club={entry.clubId} num={entry.num} />
-            <span className="fz-scout-count">{count}</span>
-        </span>
-        <span className="fz-name">{shortName(entry.name)}</span>
-        <span className="fz-club">{entry.clubName}</span>
-    </span>;
+    if (!entry) return <span className="fz-slot fz-kit-empty fz-scout-slot">{body}</span>;
+    return <span className="fz-slot fz-scout-slot" data-pid={entry.extra ? undefined : entry.id}>{body}</span>;
 }
 
 // أندية القمة: the big three first, then the rest of the top of the table.
@@ -125,9 +137,82 @@ type Props = {
     onSeedHandled: () => void;
 };
 
+// شارات الترشيح على الملعب: مكان النقطة الليمون القديمة (طلب أمير ١/١).
+// شعار النادي اللي اللاعب اترشح ليه + عدد الترشيحات، والاحتراف الخارجي طيّارة صغيرة.
+type NomBadge = { kind: 'plane' | 'club' | 'word'; n: number; clubId?: string; label?: string };
+
+// أربع رسمات طيّارة سفر صغيرة (طلب أمير ١/١: عايز يختار واحدة).
+// الاختيار بيتقرا من التخزين عشان تتشاف كلها على الملعب قبل ما يتثبت واحد.
+export function planeVariant(): number {
+    try {
+        const v = Number(window.localStorage.getItem('fantasy-arab.scout.plane.v1'));
+        return v >= 1 && v <= 4 ? v : 1;
+    } catch (e) { return 1; }
+}
+
+// طيّارة سفر صغيرة بأربع أشكال (أمير ١/١): كل واحدة بتظهر في مكانها على الملعب.
+function PlaneMark({ v }: { v: number }) {
+    const FA = 'M482.3 192c34.2 0 93.7 29 93.7 64 0 36-59.5 64-93.7 64l-116.6 0L265.2 495.9c-5.7 10-16.3 16.1-27.8 16.1l-56.2 0c-10.6 0-18.3-10.2-15.4-20.4l49-171.6L112 320 68.8 377.6c-3 4-7.8 6.4-12.8 6.4l-42 0c-7.8 0-14-6.3-14-14 0-1.3 .2-2.6 .5-3.9L32 256 .5 145.9c-.3-1.3-.5-2.6-.5-3.9 0-7.8 6.3-14 14-14l42 0c5 0 9.8 2.4 12.8 6.4L112 192l102.9 0-49-171.6C162.9 10.2 170.6 0 181.2 0l56.2 0c11.5 0 22.1 6.2 27.8 16.1L365.7 192l116.6 0z';
+    const topView = <g fill="currentColor">
+        <rect x="10.4" y="2" width="3.2" height="20" rx="1.6" />
+        <path d="M12 8 2.6 14.6c-.7.5-.3 1.7.5 1.7h2.6L12 12.2z" />
+        <path d="M12 8l9.4 6.6c.7.5.3 1.7-.5 1.7h-2.6L12 12.2z" />
+        <path d="M12 18.4l-4 2.8h8z" />
+    </g>;
+    const sideView = <g>
+        <g fill="currentColor">
+            <rect x="2.4" y="10.8" width="19.2" height="4" rx="2" />
+            <path d="M4.2 11 6.7 5.8h2.7l-1.3 5.2z" />
+            <path d="M9.6 14.6 6.7 19.6h2.8l3.7-5z" />
+            <path d="M15.4 14.6l1.3 4.4h2.5l-1.1-4.4z" opacity="0.9" />
+        </g>
+        <g fill="rgba(8,12,6,0.55)">
+            <circle cx="17.2" cy="12.4" r="0.75" /><circle cx="14.7" cy="12.4" r="0.75" /><circle cx="12.2" cy="12.4" r="0.75" />
+        </g>
+    </g>;
+    if (v === 2) {
+        return <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">{topView}</svg>;
+    }
+    if (v === 3) {
+        return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">{sideView}</svg>;
+    }
+    if (v === 4) {
+        return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M2.4 22c1.4-6.6 5.6-11 12.2-13.2" fill="none" stroke="currentColor" strokeWidth="1.7"
+                strokeLinecap="round" strokeDasharray="0.1 3.4" opacity="0.95" />
+            <g transform="translate(10.6 2.4) rotate(38) scale(0.025) translate(-288 -256)" fill="currentColor">
+                <path d={FA} />
+            </g>
+        </svg>;
+    }
+    // نفس شكل الاختيار الأول بالحرف (نفس الـpath ونفس المقاس)، واللون بس أبيض
+    return <svg viewBox="0 0 576 512" width="16" height="16" aria-hidden="true" fill="#ffffff"><path d={FA} /></svg>;
+}
+
+function NomBadges({ badges }: { badges: NomBadge[] }) {
+    if (!badges.length) return null;
+    const plane = planeVariant();
+    return <span className="fz-scout-badges">
+        {badges.map((b, i) => <span key={`${b.kind}-${b.clubId || b.label || i}`} className="fz-scout-badge" data-kind={b.kind}>
+            {/* على الملعب: الرسم + ✓ بس. العدد بقى في شاشة تفصيل ترشيح اللاعب (طلب أمير ١/١) */}
+            <svg className="fz-scout-badge-tick" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2 6.5 4.7 9.2 10 3.4" fill="none" stroke="currentColor" strokeWidth="2.1"
+                    strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {b.kind === 'plane'
+                ? <span className="fz-scout-badge-plane"><PlaneMark v={plane} /></span>
+                : b.kind === 'club' && b.clubId && CLUB_CREST[b.clubId]
+                    ? <img className="fz-scout-badge-crest" src={CLUB_CREST[b.clubId]} alt="" loading="lazy" decoding="async" />
+                    : b.kind === 'club'
+                        ? <span className="fz-scout-badge-crest is-dot" style={{ background: CLUB_COLOR[b.clubId || ''] || '#585254' }} />
+                        : <span className="fz-scout-badge-word">{b.label}</span>}
+        </span>)}
+    </span>;
+}
+
 // One slot on the scouting pitch: a shirt when it is filled, a dashed shirt with the position when it is not.
-function ScoutSlot({ entry, pos, nominated, onOpen }: {
-    entry: PoolEntry | null; pos: Pos; nominated: boolean; onOpen: () => void;
+function ScoutSlot({ entry, pos, badges, onOpen }: {
+    entry: PoolEntry | null; pos: Pos; badges: NomBadge[]; onOpen: () => void;
 }) {
     if (!entry) {
         return <button type="button" className="fz-slot fz-kit-empty fz-scout-slot" onClick={onOpen}
@@ -146,7 +231,7 @@ function ScoutSlot({ entry, pos, nominated, onOpen }: {
         <span className="fz-kit-wrap">
             <Kit club={entry.clubId} />
             <ShirtMark club={entry.clubId} num={entry.num} />
-            {nominated ? <span className="fz-scout-slot-dot" aria-hidden="true" /> : null}
+            <NomBadges badges={badges} />
         </span>
         <span className="fz-name">{shortName(entry.name)}</span>
         <span className="fz-club">{entry.clubName}</span>
@@ -217,7 +302,10 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const [typed, setTyped] = useState(false);
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(PAGE);
-    const [sheet, setSheet] = useState<'' | 'rank' | 'myclub' | 'noms' | 'player' | 'extras' | 'extraNew' | 'extraMenu' | 'top' | 'topExtras' | 'div2'>('');
+    const [sheet, setSheet] = useState<'' | 'rank' | 'myclub' | 'noms' | 'player' | 'extras' | 'extraNew' | 'extraMenu' | 'top' | 'topExtras' | 'div2' | 'bd'>('');
+    // تفصيل ترشيحات لاعب من «الأكثر ترشيحًا»: مين اترشح ليه وكام مرة (طلب أمير ١/١)
+    const [bdKey, setBdKey] = useState('');
+    const [bdFrom, setBdFrom] = useState<'top' | 'topExtras'>('top');
     const [slot, setSlot] = useState<{ area: 'xi' | 'bench'; index: number } | null>(null);
     const [slotQuery, setSlotQuery] = useState('');
     const [slotLimit, setSlotLimit] = useState(PAGE);
@@ -287,6 +375,33 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const nominatedIds = useMemo(() => new Set(noms.map((n) => n.playerId).filter((x): x is string => Boolean(x))), [noms]);
     const nominatedNames = useMemo(() => new Set(noms.map((n) => n.player)), [noms]);
     const isNominated = (e: PoolEntry) => nominatedIds.has(e.id) || nominatedNames.has(e.name);
+    // شارات الملعب: لكل لاعب، الطيّارة الأول (لو اترشح للاحتراف الخارجي) وبعدها الأندية
+    // تنازلي بعدد الترشيحات. اللاعب اللي مالوش ترشيح مالوش شارة خالص.
+    const badgesByPlayer = useMemo(() => {
+        const acc = new Map<string, { abroad: number; clubs: Map<string, number> }>();
+        for (const n of noms) {
+            const key = n.playerId || `name:${n.player}`;
+            let row = acc.get(key);
+            if (!row) { row = { abroad: 0, clubs: new Map() }; acc.set(key, row); }
+            if (n.to === ABROAD_TARGET) row.abroad += 1;
+            else row.clubs.set(n.to, (row.clubs.get(n.to) || 0) + 1);
+        }
+        const out = new Map<string, NomBadge[]>();
+        acc.forEach((row, key) => {
+            const list: NomBadge[] = [];
+            if (row.abroad > 0) list.push({ kind: 'plane', n: row.abroad });
+            const clubs = [...row.clubs.entries()].sort((a, b) => b[1] - a[1]);
+            for (const [name, count] of clubs) {
+                const club = CLUBS.find((c) => c.name === name);
+                if (club) list.push({ kind: 'club', n: count, clubId: club.id });
+                else list.push({ kind: 'word', n: count, label: name === LEAGUE_TARGET ? 'الدوري' : name });
+            }
+            out.set(key, list);
+        });
+        return out;
+    }, [noms]);
+    const badgesFor = (e: PoolEntry | null): NomBadge[] =>
+        e ? (badgesByPlayer.get(e.id) || badgesByPlayer.get(`name:${e.name}`) || []) : [];
 
     // ترشيحاته: his own nominations for one player, grouped by target (club or the league),
     // biggest first. Nothing here is derived from anywhere else, and no rows means no section.
@@ -1264,6 +1379,58 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         : null;
 
 
+    // تفصيل ترشيح لاعب واحد: الطيّارة (الاحتراف الخارجي) وكل نادي بعدد ترشيحاته، تنازلي.
+    const bdPlayer = bdKey ? rankingAll.find((r) => r.key === bdKey) || null : null;
+    const bdRows = useMemo(() => {
+        const rows: { kind: 'plane' | 'club' | 'word'; clubId?: string; label: string; n: number }[] = [];
+        if (!bdKey) return rows;
+        let abroad = 0;
+        const clubs = new Map<string, number>();
+        noms.forEach((n) => {
+            if ((n.playerId || n.player) !== bdKey) return;
+            if (n.to === ABROAD_TARGET) abroad += 1;
+            else clubs.set(n.to, (clubs.get(n.to) || 0) + 1);
+        });
+        if (abroad > 0) rows.push({ kind: 'plane', label: 'الاحتراف الخارجي', n: abroad });
+        clubs.forEach((count, name) => {
+            const club = CLUBS.find((c) => c.name === name);
+            rows.push(club
+                ? { kind: 'club', clubId: club.id, label: name, n: count }
+                : { kind: 'word', label: name === LEAGUE_TARGET ? 'الدوري' : name, n: count });
+        });
+        // الترتيب بعدد الترشيحات تنازلي — الطيّارة داخلة في الترتيب زي أي نادي (طلب أمير ١/١)
+        return rows.sort((a, b) => b.n - a.n
+            || (a.kind === 'plane' ? -1 : b.kind === 'plane' ? 1 : a.label.localeCompare(b.label, 'ar')));
+    }, [noms, bdKey]);
+
+    // ---------- one player's nomination breakdown ----------
+    const bdSheet = sheet === 'bd' && bdPlayer
+        ? <div className="fz-sheet">
+            <div className="fz-sheet-head">
+                <button type="button" className="fz-x fz-scout-sheet-back" onClick={() => setSheet(bdFrom)} aria-label="رجوع">→</button>
+                <span className="fz-sheet-title">{bdPlayer.name}</span>
+                <span className="fz-scout-rank-tag">{`${bdPlayer.count}`}</span>
+                <button type="button" className="fz-x" onClick={() => setSheet('')} aria-label="إغلاق">✕</button>
+            </div>
+            {bdPlayer.club ? <p className="fz-scout-flow-meta">{bdPlayer.club}{bdPlayer.pos ? ` · ${POS_LABEL[bdPlayer.pos]}` : ''}</p> : null}
+            <ul className="fz-scout-votes fz-bd-list">
+                {bdRows.map((row, i) => <li key={`${row.kind}-${row.clubId || row.label}-${i}`} className="fz-bd-row">
+                    <span className="fz-bd-mark" aria-hidden="true">
+                        {row.kind === 'plane'
+                            ? <PlaneMark v={planeVariant()} />
+                            : row.kind === 'club' && row.clubId && CLUB_CREST[row.clubId]
+                                ? <img loading="lazy" decoding="async" src={CLUB_CREST[row.clubId]} alt="" />
+                                : <span className="fz-bd-dot" style={{ background: CLUB_COLOR[row.clubId || ''] || '#585254' }} />}
+                    </span>
+                    <span className="fz-bd-label">{row.label}</span>
+                    <span className="fz-bd-own" aria-label="ترشيحك">✓</span>
+                    <b className="fz-bd-n">{row.n}</b>
+                </li>)}
+            </ul>
+            <p className="fz-scout-quiet">كل سطر هنا ترشيح منك انت، والعدد هو كام مرة رشّحته للجهة دي.</p>
+        </div>
+        : null;
+
     // ---------- the most-nominated eleven ----------
     const topScreen = sheet === 'top'
         ? <div className="fz-top">
@@ -1280,7 +1447,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     ? 'مفيش ترشيحات للدرجة التانية لسه. رشّح لاعب من الدرجة التانية وهو هيظهر هنا.'
                     : 'لسه مفيش ترشيحات في الدوري الممتاز. رشّح لاعبين والترتيب هيظهر هنا.'}</p>
                 : null}
-            <div className="fz-pitch fz-scout-pitch" role="img" aria-label="تشكيل الأكثر ترشيحًا">
+            <div className="fz-pitch fz-pitch-xv fz-scout-pitch" role="img" aria-label="تشكيل الأكثر ترشيحًا">
                 <PitchChrome />
                 <div className="fz-lines">
                     {PITCH_ROWS.map((row) => <div className={row.pos === 'MF' ? 'fz-line-wrap fz-line-mid' : 'fz-line-wrap'} key={row.pos}
@@ -1291,41 +1458,24 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                 <span className="fz-mark fz-mark-circle" aria-hidden="true" />
                             </>
                             : null}
-                        <div className="fz-line" style={{ paddingInline: ROW_PAD[row.pos] }}>
+                        <div className="fz-line" style={{ paddingInline: PITCH_PAD[row.pos] }}>
                             {row.idx.map((i) => {
                                 const key = topLayout.xi[i];
                                 const r = key ? ranking.find((x) => x.key === key) || null : null;
                                 return <RankSlot key={`top-${i}`} pos={XI_POS[i]}
-                                    entry={r ? rankedEntry(r) : null} count={r ? r.count : 0} />;
+                                    entry={r ? rankedEntry(r) : null} count={r ? r.count : 0}
+                                    onOpen={r ? () => { setBdKey(r.key); setBdFrom('top'); setSheet('bd'); } : undefined} />;
                             })}
+                            {(() => {
+                                const bIdx = BENCH_ROW[row.pos];
+                                const key = topLayout.bench[bIdx];
+                                const r = key ? ranking.find((x) => x.key === key) || null : null;
+                                return <RankSlot key={`top-b-${bIdx}`} pos={row.pos}
+                                    entry={r ? rankedEntry(r) : null} count={r ? r.count : 0}
+                                    onOpen={r ? () => { setBdKey(r.key); setBdFrom('top'); setSheet('bd'); } : undefined} />;
+                            })()}
                         </div>
                     </div>)}
-                </div>
-            </div>
-            <div className="fz-bench fz-scout-bench">
-                <div className="fz-bench-head">
-                    <span className="fz-bench-title">البدلاء</span>
-                    <span className="fz-bench-count">{`${topLayout.bench.filter(Boolean).length}/4`}</span>
-                    <span className="fz-bench-rule" />
-                </div>
-                <div className="fz-bench-row">
-                    {topLayout.bench.map((key, i) => {
-                        const r = key ? ranking.find((x) => x.key === key) || null : null;
-                        const e = r ? rankedEntry(r) : null;
-                        return <div key={`top-b-${i}`} className={e ? 'fz-bench-slot' : 'fz-bench-slot fz-bench-empty'}>
-                            <span className="fz-bench-kit">
-                                <Kit club={e ? e.clubId : undefined} empty={!e} />
-                                {e ? <ShirtMark club={e.clubId} num={e.num} small /> : null}
-                            </span>
-                            {e
-                                ? <>
-                                    <span className="fz-bench-name">{shortName(e.name)}</span>
-                                    <span className="fz-bench-club">{e.clubName}</span>
-                                    <span className="fz-bench-price">{e.price ? millions(e.price) : (r ? r.count : '')}</span>
-                                </>
-                                : null}
-                        </div>;
-                    })}
                 </div>
             </div>
             <button type="button" className="fz-scout-extras-btn" onClick={() => setSheet('topExtras')}>
@@ -1356,7 +1506,9 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     : <div className="fz-extras-grid">
                         {topRest.map((r) => {
                             const e = rankedEntry(r);
-                            return <div key={r.key} className="fz-extras-card">
+                            return <button type="button" key={r.key} className="fz-extras-card fz-extras-card-btn"
+                                onClick={() => { setBdKey(r.key); setBdFrom('topExtras'); setSheet('bd'); }}
+                                aria-label={`${r.name}، ${r.count} ترشيح. اعرض تفصيل الترشيح`}>
                                 <span className="fz-extras-shirt">
                                     <Kit empty />
                                     <span className="fz-extras-in" aria-hidden="true">{r.count}</span>
@@ -1364,7 +1516,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                 <span className="fz-extras-name">{shortName(e.name)}</span>
                                 <span className="fz-extras-meta">{POS_LABEL[e.pos]}</span>
                                 <span className="fz-extras-club">{e.clubName}</span>
-                            </div>;
+                            </button>;
                         })}
                     </div>}
             </div>
@@ -1531,7 +1683,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
             </div>
             <p className="fz-scout-quiet">دوس على أي قميص فاضي في الملعب، ورشّح لاعب من الدرجة التانية في مركزه. كل ترشيح بيتحسب نقطة في «الأكثر ترشيحًا من الدرجة الثانية»، واللاعب بيقعد في خانته على طول.</p>
             <div className="fz-scout-pitchwrap">
-                <div className="fz-pitch fz-scout-pitch">
+                <div className="fz-pitch fz-pitch-xv fz-scout-pitch">
                     <PitchChrome />
                     <div className="fz-lines">
                         {PITCH_ROWS.map((row) => <div className={row.pos === 'MF' ? 'fz-line-wrap fz-line-mid' : 'fz-line-wrap'} key={`d2-${row.pos}`}
@@ -1636,11 +1788,11 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         </div>
 
         {(() => {
-            const openSheet = stepOne || abroadClubStep || stepTwo || stepThree || topScreen || topExtrasBoard || extrasBoard || extraNewSheet || extraMenuSheet || div2Board || rankSheet || playerSheet || nomsSheet || myClubSheet;
+            const openSheet = bdSheet || stepOne || abroadClubStep || stepTwo || stepThree || topScreen || topExtrasBoard || extrasBoard || extraNewSheet || extraMenuSheet || div2Board || rankSheet || playerSheet || nomsSheet || myClubSheet;
             if (openSheet) return openSheet;
             return <>
             <div className="fz-scout-pitchwrap">
-                <div className="fz-pitch fz-scout-pitch">
+                <div className="fz-pitch fz-pitch-xv fz-scout-pitch">
                     <PitchChrome />
                     <div className="fz-lines">
                         {PITCH_ROWS.map((row) => <div className={row.pos === 'MF' ? 'fz-line-wrap fz-line-mid' : 'fz-line-wrap'} key={row.pos}
@@ -1651,44 +1803,24 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                                     <span className="fz-mark fz-mark-circle" aria-hidden="true" />
                                 </>
                                 : null}
-                            <div className="fz-line" style={{ paddingInline: ROW_PAD[row.pos] }}>
+                            <div className="fz-line" style={{ paddingInline: PITCH_PAD[row.pos] }}>
                                 {row.idx.map((i) => {
                                     const entry = byIdAll.get(xi[i] || '') || null;
                                     return <ScoutSlot key={`xi-${i}`} entry={entry} pos={XI_POS[i]}
-                                        nominated={Boolean(entry && isNominated(entry))}
+                                        badges={badgesFor(entry)}
                                         onOpen={() => setSlot({ area: 'xi', index: i })} />;
                                 })}
+                                {(() => {
+                                    // البديل الرابع بيقعد في صف الهجوم، والتالت في الوسط،
+                                    // والتاني في الدفاع، والأول في الحراسة — زي «انتقالات» بالحرف.
+                                    const bIdx = BENCH_ROW[row.pos];
+                                    const bentry = byIdAll.get(benchIds[bIdx] || '') || null;
+                                    return <ScoutSlot key={`bench-${bIdx}`} entry={bentry} pos={row.pos}
+                                        badges={badgesFor(bentry)}
+                                        onOpen={() => setSlot({ area: 'bench', index: bIdx })} />;
+                                })()}
                             </div>
                         </div>)}
-                    </div>
-                </div>
-                <div className="fz-bench fz-scout-bench">
-                    <div className="fz-bench-head">
-                        <span className="fz-bench-title">البدلاء</span>
-                        <span className="fz-bench-count">{`${benchIds.filter(Boolean).length}/4`}</span>
-                        <span className="fz-bench-rule" />
-                    </div>
-                    <div className="fz-bench-row">
-                        {benchIds.map((id, i) => {
-                            const entry = byIdAll.get(id || '') || null;
-                            return <button type="button" key={`b-${i}`}
-                                className={entry ? 'fz-bench-slot' : 'fz-bench-slot fz-bench-empty'}
-                                data-pid={entry ? entry.id : undefined}
-                                onClick={() => setSlot({ area: 'bench', index: i })}
-                                aria-label={entry ? `${entry.name}، ${entry.clubName}، بديل` : 'خانة فاضية في البدلاء'}>
-                                <span className="fz-bench-kit">
-                                    <Kit club={entry ? entry.clubId : undefined} empty={!entry} />
-                                    {entry ? <ShirtMark club={entry.clubId} num={entry.num} small /> : null}
-                                </span>
-                                {entry
-                                    ? <>
-                                        <span className="fz-bench-name">{shortName(entry.name)}</span>
-                                        <span className="fz-bench-club">{entry.clubName}</span>
-                                        <span className="fz-bench-price">{entry.price ? millions(entry.price) : ''}</span>
-                                    </>
-                                    : null}
-                            </button>;
-                        })}
                     </div>
                 </div>
                 {slotView}

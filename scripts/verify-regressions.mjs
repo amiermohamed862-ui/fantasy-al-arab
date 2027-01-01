@@ -118,6 +118,45 @@ check('R7', 'الإعلانات: الحقول الجديدة ليها قيم ا�
     return 'قيم افتراضية للتكبير والإزاحة';
 });
 
+// ── R8: شارات الترشيح على ملعب اسكاوتنج: الرسم + ✓ بس (العدد اتشال) ──
+check('R8', 'شارات الملعب: شعار/طيّارة + ✓، ومفيش عدد على القميص', () => {
+    const sc = srcFile('Scout.tsx');
+    const start = sc.indexOf('function NomBadges');
+    const end = sc.indexOf('function ScoutSlot');
+    must(start > 0 && end > start, 'Scout.tsx: مش لاقي NomBadges');
+    const block = sc.slice(start, end);
+    must(block.includes('fz-scout-badge-tick'), 'NomBadges: مفيش علامة ✓');
+    must(!block.includes('fz-scout-badge-n'), 'NomBadges: لسه بيرسم العدد على الملعب');
+    const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
+    must(bundles.includes('fz-scout-badge-tick'), 'الباندل: مفيش ✓ في شارات الملعب');
+    return 'شارة = رسم + ✓، والعدد في شاشة التفصيل بس';
+});
+
+// ── R9: الدكة اتشالت من ملعب اسكاوتنج — ١٥ خانة على الملعب ──
+check('R9', 'ملعب اسكاوتنج: ١٥ خانة على الملعب ومفيش صف دكة', () => {
+    const sc = srcFile('Scout.tsx');
+    const xi = sc.match(/const XI_POS: Pos\[\] = \[([^\]]+)\]/);
+    must(xi, 'Scout.tsx: مش لاقي XI_POS');
+    const xiCount = (xi[1].match(/'[A-Z]+'/g) || []).length;
+    must(xiCount === 11, `XI_POS فيه ${xiCount} خانة بدل ١١`);
+    const bench = sc.match(/const BENCH_ROW: Record<Pos, number> = \{([^}]+)\}/);
+    must(bench, 'Scout.tsx: مش لاقي BENCH_ROW');
+    const benchCount = (bench[1].match(/[A-Z]+:\s*\d/g) || []).length;
+    must(benchCount === 4, `BENCH_ROW فيه ${benchCount} بديل بدل ٤`);
+    must(sc.includes('BENCH_ROW[row.pos]'), 'Scout.tsx: البديل مش قاعد جوه صف الملعب');
+    return `١١ + ${benchCount} = ١٥ خانة على الملعب`;
+});
+
+// ── R10: تفصيل ترشيح اللاعب من «الأكثر ترشيحًا» ──
+check('R10', 'الأكثر ترشيحًا: دوسة على اللاعب بتفتح تفصيل ترشيحاته', () => {
+    const sc = srcFile('Scout.tsx');
+    must(sc.includes('fz-bd-row'), 'Scout.tsx: مفيش صفوف تفصيل الترشيح');
+    must((sc.match(/setSheet\('bd'\)/g) || []).length >= 2, 'Scout.tsx: التفصيل مش موصول بالملعب وكروت الإضافيين');
+    must(sc.includes('fz-rank-slot'), 'Scout.tsx: قميص الأكثر ترشيحًا مش قابل للدوس');
+    must(distFiles().some((f) => read(path.join(dist, f)).includes('fz-bd-row')), 'الباندل: مفيش شاشة التفصيل');
+    return 'قميص ← تفصيل: طيّارة/نادي + ✓ + العدد، تنازلي';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
