@@ -92,16 +92,25 @@ export function PullRefresh() {
             flash('done', 'البيانات محدّثة ✓', 1400);
         };
 
+        // اللوحة والبوابات والشيتس بتعمل سكرول بنفسها جوه الكارت بتاعها، والسحب فيها
+        // مكانش بيوصلها لأن الصفحة نفسها عند scrollY = 0 (ده اللي كان بيخلي التاتش واقف
+        // في لوحة التحكم — شكوى أمير ١/١). فبنقفل السحب-للتحديث جوه أي طبقة فوق الشاشة.
+        const OVERLAY_SEL = '.fz-adm-wrap,.fz-bio-veil,.fz-auth-veil,.fz-pk,.fz-sheet,[role="dialog"],[role="menu"],[aria-modal="true"]';
+        const inOverlay = (t: EventTarget | null) => {
+            const el = t as HTMLElement | null;
+            return !!(el && typeof el.closest === 'function' && el.closest(OVERLAY_SEL));
+        };
         const onStart = (e: TouchEvent) => {
             if (busy.current) return;
             if (window.scrollY > 0) return;
+            if (inOverlay(e.target)) return;
             if (!e.touches || e.touches.length !== 1) return;
             startY = e.touches[0].clientY;
             active = true; pull = 0;
         };
         const onMove = (e: TouchEvent) => {
             if (!active || busy.current) return;
-            if (window.scrollY > 0) { reset(); return; }
+            if (window.scrollY > 0 || inOverlay(e.target)) { reset(); return; }
             const dy = (e.touches[0]?.clientY ?? 0) - startY;
             if (dy <= 0) { if (pull) reset(); return; }
             pull = Math.min(110, dy * 0.55);
