@@ -440,6 +440,18 @@ def apply_overrides(rows):
         else:
             print('override merge (drop already absent):', drop)
     club_by_app = {c['appId']: c for L in leagues if L['key'] == 'egypt' for c in L['clubs']}
+    # انتقال لاعب من نادي لنادي (بقى في العقد بتاع خط التحديث من ١ يناير).
+    for mv in o.get('moves', []):
+        row = next((r for r in rows if r['pid'] == mv.get('pid')), None)
+        c = club_by_app.get(mv.get('clubApp'))
+        if row is None or c is None:
+            print('override move skipped:', mv.get('pid'), mv.get('clubApp'))
+            continue
+        old_club = row['clubName']
+        row['club'], row['clubName'] = c['appId'], c['name']
+        if 'num' in mv:
+            row['num'] = mv['num']
+        print('override moved', row['name'], old_club, '->', c['name'], 'num', row.get('num'))
     have = {r['pid'] for r in rows}
     for a in o.get('adds', []):
         if a.get('pid') in have:
