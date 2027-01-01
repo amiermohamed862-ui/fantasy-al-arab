@@ -15,6 +15,9 @@ export type Ad = {
     line: string;
     cta: string;     // نص الزرار
     link: string;
+    imgScale: number;  // تكبير الصورة (١ = عادي)
+    imgX: number;      // إزاحة أفقية كنسبة من عرض المساحة (-١..١)
+    imgY: number;      // إزاحة رأسية كنسبة من ارتفاع المساحة
     place: AdPlace;
     look: AdLook;
     size: AdSize;
@@ -67,7 +70,7 @@ export function saveAds(list: Ad[]): boolean {
 export function newAd(): Ad {
     return {
         id: `ad-${Date.now().toString(36)}`, on: true, image: '', title: '', line: '', cta: '',
-        link: '', place: 'table', look: 'card', size: 'm', at: Date.now(),
+        link: '', imgScale: 1, imgX: 0, imgY: 0, place: 'table', look: 'card', size: 'm', at: Date.now(),
     };
 }
 

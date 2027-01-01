@@ -754,8 +754,12 @@ function AdsSec({ flash }: { flash: (t: string) => void }) {
                 <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; void pickImage(f || undefined); }} />
                 <span className="fz-pa-go">{busy ? 'بتقص الصورة…' : (draft.image ? 'تغيير الصورة' : '+ اختار صورة (١٦:٩)')}</span>
             </label>
-            {draft.image ? <div className="fz-ads-imgprev" style={{ backgroundImage: `url(${draft.image})` }} role="img" aria-label="صورة الإعلان" /> : null}
-            {draft.image ? <button type="button" className="fz-adm-del" onClick={() => set({ image: '' })}>شيل الصورة</button> : null}
+            {draft.image ? <AdImageEditor ad={draft} onChange={set} /> : null}
+            {draft.image ? <p className="fz-ad-edit-hint">اسحب الصورة بإصبع عشان تحرّكها، وبصباعين عشان تكبّرها وتصغّرها — والمعاينة تحت بتتغير معاك.</p> : null}
+            {draft.image ? <div className="fz-ads-btns">
+                <button type="button" className="fz-adm-del" onClick={() => set({ imgScale: 1, imgX: 0, imgY: 0 })}>رجّع الصورة لأصلها</button>
+                <button type="button" className="fz-adm-del" onClick={() => set({ image: '', imgScale: 1, imgX: 0, imgY: 0 })}>شيل الصورة</button>
+            </div> : null}
 
             <label className="fz-adm-field">
                 <span>العنوان</span>
@@ -823,4 +827,56 @@ function AdsSec({ flash }: { flash: (t: string) => void }) {
 
         <p className="fz-adm-note">الإعلان بيتحفظ على الجهاز ده وبيظهر في التطبيق على طول. الفانز مش هيشوفوه غير لما يبقى فيه سيرفر يوزّع المحتوى — نفس قاعدة أي تعديل من اللوحة.</p>
     </>;
+}
+
+// ── تحريك الصورة بالإيد: سحب بإصبع، وتكبير بصبعين ────────────────
+// الإزاحة بتتخزن كنسبة من مقاس المساحة، والتكبير رقم من ١ لـ٣، فالشكل نفسه
+// بيطلع زي ما هو في التطبيق مهما اختلف مقاس الشاشة.
+function clampN(v: number, lo: number, hi: number): number {
+    return v < lo ? lo : v > hi ? hi : v;
+}
+
+function AdImageEditor({ ad, onChange }: { ad: Ad; onChange: (p: Partial<Ad>) => void }) {
+    const boxRef = useRef<HTMLDivElement | null>(null);
+    const st = useRef<{ mode: '' | 'drag' | 'pinch'; x: number; y: number; ix: number; iy: number; d: number; s: number }>(
+        { mode: '', x: 0, y: 0, ix: 0, iy: 0, d: 0, s: 1 });
+    const s = ad.imgScale && ad.imgScale > 0 ? ad.imgScale : 1;
+    const x = typeof ad.imgX === 'number' ? ad.imgX : 0;
+    const y = typeof ad.imgY === 'number' ? ad.imgY : 0;
+
+    const dist = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const lim = Math.max(0, (s - 1) / (2 * s));
+
+    const start = (e: React.TouchEvent) => {
+        const t = e.touches;
+        if (t.length >= 2) {
+            st.current = { mode: 'pinch', x: 0, y: 0, ix: x, iy: y, d: Math.max(1, dist(t[0], t[1])), s };
+        } else if (t.length === 1) {
+            st.current = { mode: 'drag', x: t[0].clientX, y: t[0].clientY, ix: x, iy: y, d: 0, s };
+        }
+    };
+    const move = (e: React.TouchEvent) => {
+        e.preventDefault();
+        const box = boxRef.current;
+        const cur = st.current;
+        if (!box || !cur.mode) return;
+        const r = box.getBoundingClientRect();
+        const t = e.touches;
+        if (cur.mode === 'drag' && t.length === 1) {
+            const dx = (t[0].clientX - cur.x) / Math.max(1, r.width);
+            const dy = (t[0].clientY - cur.y) / Math.max(1, r.height);
+            onChange({ imgX: clampN(cur.ix + dx / s, -lim, lim), imgY: clampN(cur.iy + dy / s, -lim, lim) });
+        } else if (cur.mode === 'pinch' && t.length >= 2) {
+            const ns = clampN(cur.s * (dist(t[0], t[1]) / cur.d), 1, 3);
+            const nl = Math.max(0, (ns - 1) / (2 * ns));
+            onChange({ imgScale: ns, imgX: clampN(x, -nl, nl), imgY: clampN(y, -nl, nl) });
+        }
+    };
+    const end = () => { st.current.mode = ''; };
+
+    return <div className="fz-ad-edit" ref={boxRef} role="group" aria-label="تحريك صورة الإعلان"
+        onTouchStart={start} onTouchMove={move} onTouchEnd={end} onTouchCancel={end}>
+        <img src={ad.image} alt="صورة الإعلان" style={{ transform: `translate(${x * 100}%, ${y * 100}%) scale(${s})` }} />
+        <span className="fz-ad-edit-badge">{`تكبير ${arNum(Math.round(s * 100))}٪`}</span>
+    </div>;
 }

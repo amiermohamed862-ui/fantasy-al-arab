@@ -4203,3 +4203,21 @@ html[data-lite] .fz-app * {
 .fz-bio-note { margin: 0; font-size: 12.5px; line-height: 1.7; color: #9aa3b0; min-height: 34px; }
 .fz-bio-screen .fz-auth-primary { width: 100%; }
 .fz-bio-screen .fz-bio-foot { margin-top: 2px; }
+
+/* الصورة بقت <img> جوه صندوق مقصوص: بتتحرك وتتكبّر بـtransform */
+.fz-ad-img, .fz-ad-thumb { position: relative; overflow: hidden; }
+.fz-ad-img img, .fz-ad-thumb img, .fz-ad-bg img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.fz-ad-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.fz-ad-banner::after { z-index: 1; }
+.fz-ad-banner .fz-ad-body { z-index: 2; }
+
+/* محرّر الصورة في اللوحة: سحب بإصبع + تكبير بصبعين */
+.fz-ad-edit { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+    border: 1px solid #232a35; background: #0b0e12; touch-action: none; margin-bottom: 6px; }
+.fz-ad-edit img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    display: block; pointer-events: none; }
+.fz-ad-edit-empty { position: absolute; inset: 0; display: grid; place-items: center; color: #6f7683; font-size: 11.5px; }
+.fz-ad-edit-badge { position: absolute; top: 8px; inset-inline-start: 8px; background: rgba(8, 10, 13, 0.78);
+    border: 1px solid rgba(212, 255, 63, 0.30); color: var(--fz-lime); font-size: 10px; border-radius: 7px; padding: 2px 7px; }
+.fz-ad-edit-hint { margin: 0 0 8px; font-size: 10.5px; color: #8b929e; line-height: 1.7; }
