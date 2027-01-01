@@ -4050,3 +4050,11 @@ html[data-lite] .fz-app * {
 .fz-refresh.is-note { top: auto; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 0);
     font-size: 11.5px; font-weight: 600; padding: 6px 12px; opacity: .92; }
 .fz-refresh.is-note.is-stale .fz-refresh-dot { background: #ffb84d; }
+
+/* شاشة ما نزلتش (ملفات قديمة بعد نشر جديد) + حالة تحميل واضحة بدل شاشة فاضية */
+.fz-chunkfail { padding: 48px 20px; text-align: center; }
+.fz-chunkfail-h { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+.fz-chunkfail-t { font-size: 13px; color: var(--fz-muted); line-height: 1.7; margin: 0 0 16px; }
+.fz-chunkfail .fz-save { min-width: 55%; }
+.fz-loading { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--fz-muted); font-size: 13px; }
+.fz-loading-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--fz-lime); animation: fz-refresh-pulse .9s ease-in-out infinite; }

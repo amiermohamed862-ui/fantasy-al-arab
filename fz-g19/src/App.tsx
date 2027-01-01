@@ -40,14 +40,51 @@ import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
 // قبل كده كانت كلها جو الباندل الرئيسي: أول فتحة كانت بتنزّل وتفكّ ~١٦٠ كيلو مش محتاجها.
-const ScoutScreen = lazy(() => import('./Scout').then((m) => ({ default: m.ScoutScreen })));
-const CreativeScreen = lazy(() => import('./Creative').then((m) => ({ default: m.CreativeScreen })));
-const StatsScreen = lazy(() => import('./Stats').then((m) => ({ default: m.StatsScreen })));
-const LeaguesScreen = lazy(() => import('./Leagues').then((m) => ({ default: m.LeaguesScreen })));
-const StandingsScreen = lazy(() => import('./Leagues').then((m) => ({ default: m.StandingsScreen })));
-const CoachesScreen = lazy(() => import('./Coaches').then((m) => ({ default: m.CoachesScreen })));
+// ===== شاشات بتتحمّل عند الطلب، ومعاها شبكة أمان =====
+// كل نشر بيغيّر أسماء ملفات الشاشات. اللي فاتح التطبيق وقت النشر (أو عنده index.html قديم
+// في الكاش) بيطلب اسم ملف اتشال → الشاشة كانت بتفضل فاضية والزرار ميت (أمير، ١ يناير).
+// الحل: أول فشل في الجلسة = تحديث ذاتي مرة واحدة برقم جديد؛ ولو فشل تاني = كارت فيه السبب
+// وزرار «جرّب تاني»، مش شاشة فاضية أبدًا.
+const HEAL_KEY = 'faa-chunk-heal';
+function healChunkOnce(): boolean {
+    try {
+        if (sessionStorage.getItem(HEAL_KEY) === '1') return false;
+        sessionStorage.setItem(HEAL_KEY, '1');
+    } catch (e) { /* التخزين مقفول: بنحاول برضه */ }
+    try {
+        const u = new URL(location.href);
+        u.searchParams.set('v', String(Date.now()).slice(-6));
+        location.replace(u.toString());
+        return true;
+    } catch (e) { return false; }
+}
+function ChunkFailed() {
+    return <div className="fz-screen fz-chunkfail">
+        <p className="fz-chunkfail-h">الشاشة دي ما نزلتش</p>
+        <p className="fz-chunkfail-t">التطبيق اتحدّث والملفات القديمة اتشالت. دوس «جرّب تاني» وهتنزل النسخة الجديدة.</p>
+        <button type="button" className="fz-save" onClick={() => { try { sessionStorage.removeItem(HEAL_KEY); } catch (e) { /* */ } location.reload(); }}>جرّب تاني</button>
+    </div>;
+}
+function lazyScreen<T>(load: () => Promise<T>, pick: (m: T) => React.ComponentType<any>) {
+    return lazy(() => load()
+        .then((m) => {
+            try { sessionStorage.removeItem(HEAL_KEY); } catch (e) { /* */ }
+            return { default: pick(m) };
+        })
+        .catch(() => {
+            // بنفضل في حالة تحميل لحد ما الصفحة تتحدّث لوحدها، أو بنعرض الكارت لو التحديث مش ممكن.
+            if (healChunkOnce()) return new Promise<{ default: React.ComponentType<any> }>(() => undefined);
+            return { default: ChunkFailed };
+        }));
+}
+const ScoutScreen = lazyScreen(() => import('./Scout'), (m) => m.ScoutScreen);
+const CreativeScreen = lazyScreen(() => import('./Creative'), (m) => m.CreativeScreen);
+const StatsScreen = lazyScreen(() => import('./Stats'), (m) => m.StatsScreen);
+const LeaguesScreen = lazyScreen(() => import('./Leagues'), (m) => m.LeaguesScreen);
+const StandingsScreen = lazyScreen(() => import('./Leagues'), (m) => m.StandingsScreen);
+const CoachesScreen = lazyScreen(() => import('./Coaches'), (m) => m.CoachesScreen);
 // لوحة التحكم: شاشة لوحدها وبتتحمّل أول مرة بس (مش في الباندل الأساسي).
-const AdminGate = lazy(() => import('./Admin').then((m) => ({ default: m.AdminGate })));
+const AdminGate = lazyScreen(() => import('./Admin'), (m) => m.AdminGate);
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
@@ -2566,7 +2603,10 @@ export function App() {
             : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
-            <Suspense key={adminVersion} fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>
+            <Suspense key={adminVersion} fallback={<div className="fz-screen fz-loading" style={{ minHeight: '60vh' }}>
+                <span className="fz-loading-dot" aria-hidden="true" />
+                <span>بنحمّل الشاشة…</span>
+            </div>}>
             {tab === 'team'
                 ? <>
                     <div className="fz-hero">
