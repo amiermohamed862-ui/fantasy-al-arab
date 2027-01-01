@@ -16,6 +16,9 @@ const EGYPT = LIVE.leagues.find((l) => l.key === 'egypt')!;
 
 // تاريخ آخر نسخة بيانات وصلت التطبيق، بيتكتب في الشاشات بدل تاريخ ثابت بيفضل قديم.
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+// تاريخ التوليد الخام زي ما السيرفر بيبعته — الريفريش بيقارن بيه يعرف إذا كان فيه بيانات أحدث.
+export const DATA_GENERATED_AT: string = String((LIVE as { generatedAt?: string }).generatedAt || '');
+
 export const DATA_DATE_AR = (() => {
     const d = new Date((LIVE as { generatedAt?: string }).generatedAt || '');
     if (Number.isNaN(d.getTime())) return '';

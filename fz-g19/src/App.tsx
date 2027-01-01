@@ -21,6 +21,7 @@ import { attachMusicPlayer, playLeagueIntro, preloadLeagueIntro, stopLeagueIntro
 import { askNotificationPermission, notificationPermission, notificationsSupported, notifyMatchAlert } from './notify';
 import { enablePush, disablePush, pushActive, pushSupported, needsInstallFirst, sendTestPush, syncPicks, PushState } from './pushapi';
 import { startLabelFitter } from './fitText';
+import { PullRefresh, refreshTab, takeRefreshScroll } from './refresh';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
@@ -1148,13 +1149,21 @@ export function App() {
     const [scoutExtras, setScoutExtras] = useLocalState<ScoutExtra[]>('fantasy-arab.scoutextras.v1', []);
     const [scoutSeed, setScoutSeed] = useState<Player | null>(null);
     const [tab, setTab] = useState<Tab>(() => {
+        const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more', 'coaches', 'leagues', 'updates'];
         try {
             const q = new URLSearchParams(window.location.search).get('tab');
-            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more'];
             if (q && ok.indexOf(q as Tab) >= 0) return q as Tab;
         } catch (e) { /* مش مهم */ }
+        // الريفريش بيعمل reload: بنرجّع نفس الشاشة اللي كان عليها.
+        const back = refreshTab();
+        if (back && ok.indexOf(back as Tab) >= 0) return back as Tab;
         return 'points';
     });
+    // وبيرجّع مكان الـscroll كمان، مرة واحدة بعد أول رسم.
+    useEffect(() => {
+        const y = takeRefreshScroll();
+        if (y > 0) window.setTimeout(() => window.scrollTo({ top: y, behavior: 'auto' }), 60);
+    }, []);
     const [peek, setPeek] = useState<Peek | null>(null);
     const appRef = useRef<HTMLDivElement | null>(null);
     const pressRef = useRef<{ x: number; y: number; timer: number } | null>(null);
@@ -2532,6 +2541,7 @@ export function App() {
     }, []);
 
     return <div className="fz-app" dir="rtl" lang="ar" ref={appRef}>
+        <PullRefresh />
         {pickLeague
             ? <LeaguePicker current={league}
                 onBrandHold={() => setDoorManual(true)}
