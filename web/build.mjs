@@ -27,6 +27,9 @@ const variant = (which) => ({
     name: 'checkmode-' + which,
     setup(b) {
         b.onResolve({ filter: /^\.\/checkmode$/ }, () => ({ path: path.join(root, 'fz-g19/src/checkmode.' + which + '.tsx') }));
+        // بوابة البصمة: نسخة المالك فيها الشاشة، ونسخة الفانز ملف فاضي (بتترندر null).
+        b.onResolve({ filter: /^\.\/biosheet$/ }, () => ({ path: path.join(root, 'fz-g19/src/biosheet.' + which + '.tsx') }));
+        b.onResolve({ filter: /^\.\/panelhealth$/ }, () => ({ path: path.join(root, 'fz-g19/src/panelhealth.' + which + '.tsx') }));
     },
 });
 

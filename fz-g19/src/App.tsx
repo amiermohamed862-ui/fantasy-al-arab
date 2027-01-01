@@ -27,9 +27,10 @@ import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
-import { alertsEnabled } from './adminstore';
+import { alertsEnabled, blockedPlayers, tabsOffList } from './adminstore';
 import { Account, loadAccount, signOutLocal } from './account';
 import { DoorCard, SignInScreen } from './authgate';
+import { BioGate } from './biosheet';
 import { clearDoor, closeSession, doorOpen, loadDoor, openSession } from './door';
 import { Profile, loadProfile, saveProfile } from './profile';
 import { ChangePinScreen, DeleteAccountScreen, EditProfileScreen, FeedbackScreen, FixturesScreen, HowPredictScreen,
@@ -1049,9 +1050,11 @@ function PredictSheet({ f, now, pick, saved, grade, sheetRef, onClose, onChange,
 }
 
 
-function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
+function TabBar({ tab, onChange, off }: { tab: Tab; onChange: (t: Tab) => void; off?: string[] }) {
+    // التابات المقفولة من اللوحة مش بتظهر في الشريط (لوحة «أقسام» في نسخة المالك).
+    const items = off && off.length ? TAB_ITEMS.filter((t) => off.indexOf(t.id) < 0) : TAB_ITEMS;
     return <nav className="fz-tabs" aria-label="أقسام التطبيق">
-        {TAB_ITEMS.map((item) => <button type="button" key={item.id} className="fz-tab" data-tab={item.id}
+        {items.map((item) => <button type="button" key={item.id} className="fz-tab" data-tab={item.id}
             aria-current={tab === item.id ? 'page' : undefined}
             onClick={() => onChange(item.id)}>
             <TabIcon id={item.id} />
@@ -1345,9 +1348,19 @@ export function App() {
     const [alertsOpen, setAlertsOpen] = useState(false);
     const [alertsSeen, setAlertsSeen, alertsSeenState] = useLocalState<Record<string, boolean>>('fantasy-arab.alertsseen.v1', {});
     const [alertsSound, setAlertsSound] = useLocalState<boolean>('fantasy-arab.alertsound.v1', true);
-    // لوحة التحكم: ضغطة طويلة (٠٫٧ ثانية) على علامة التطبيق في شريط أي شاشة.
+    // لوحة التحكم: ضغطة طويلة (٠٫٧ ثانية) على علامة التطبيق في شريط أي شاشة،
+    // أو على تاب «المزيد» — وفي نسخة المالك الأول بوابة بصمة وبعدها الباسورد.
     const [adminOpen, setAdminOpen] = useState(false);
     const [adminVersion, setAdminVersion] = useState(0);
+    const [bioOpen, setBioOpen] = useState(false);
+    // التابات المقفولة من اللوحة: بتتقرا تاني كل مرة اللوحة تقفل.
+    const [tabsOff, setTabsOff] = useState<string[]>(() => tabsOffList());
+    // اللاعبين المحظورين من اللوحة: بيتشالوا من قايمة الاختيار.
+    const [banned, setBanned] = useState<string[]>(() => blockedPlayers());
+    useEffect(() => { setTabsOff(tabsOffList()); setBanned(blockedPlayers()); }, [adminVersion]);
+    const pickable = useMemo(() => (banned.length ? PLAYERS.filter((p) => banned.indexOf(p.id) < 0) : PLAYERS), [banned]);
+    // وقت ما الضغطة المطولة قامت: بعدها مبنفتحش تاب «المزيد» ورا اللوحة.
+    const holdAt = useRef(0);
     useEffect(() => {
         let timer: number | undefined;
         const clear = () => { if (timer) { window.clearTimeout(timer); timer = undefined; } };
@@ -1357,7 +1370,11 @@ export function App() {
             // علامة التطبيق في شريط الشاشة، أو تاب «المزيد» كمدخل مضمون في أي شاشة.
             if (!t.closest('.fz-screen-icons') && !t.closest('[data-tab="more"]')) return;
             clear();
-            timer = window.setTimeout(() => { setAdminOpen(true); }, 700);
+            timer = window.setTimeout(() => {
+                holdAt.current = Date.now();
+                if (__OWNER__) setBioOpen(true);
+                else setAdminOpen(true);
+            }, 700);
         };
         document.addEventListener('touchstart', start, { passive: true } as EventListenerOptions);
         document.addEventListener('mousedown', start);
@@ -2232,7 +2249,7 @@ export function App() {
         ? <PickerSheet
             pos={sheet.pos}
             target={sheet.target}
-            players={PLAYERS}
+            players={pickable}
             inSquad={(id) => squad.ids.indexOf(id) >= 0 || (Array.isArray(squad.bench) && squad.bench.indexOf(id) >= 0)}
             onAdd={(pl) => add(pl)}
             onScout={(pl) => { setScoutSeed(pl); setSheet(null); goTab('scout'); }}
@@ -2805,7 +2822,14 @@ export function App() {
                     <button type="button" className="fz-posnote-ok" onClick={() => setPosNote(null)}>تم</button>
                 </div>
                 : null}
-            <TabBar tab={tab} onChange={(t) => { setSheet(null); goTab(t); }} />
+            <TabBar tab={tab} off={tabsOff} onChange={(t) => {
+                // الضغطة المطولة فتحت اللوحة — مش معاها بنروح لتاب «المزيد».
+                if (Date.now() - holdAt.current < 900) return;
+                setSheet(null); goTab(t);
+            }} />
+            {bioOpen ? <BioGate
+                onPass={() => { setBioOpen(false); setAdminOpen(true); }}
+                onClose={() => setBioOpen(false)} /> : null}
             {adminOpen ? <Suspense fallback={null}>
                 <AdminGate onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
             </Suspense> : null}

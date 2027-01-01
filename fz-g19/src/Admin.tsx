@@ -9,9 +9,14 @@ import {
     acceptReview, saveAlerts, savePlayerOverrides, saveTexts, setAdminPass, squareImage,
     TEXT_DEFS, textsAll, type Design, type PlayerEdit, type Review,
     addPlayerRow, addedPlayers, blockImage, blockedList, logAdd, logList, removeAddedPlayer, unblockAll,
-    type AddedPlayer, type LogRow,
+    blockedPlayers, blockPlayer, unblockPlayer, tabsOffList, setTabOff,
+    backupDump, backupInfo, markBackup, noticesList, addNotice,
+    recipientsList, addRecipient, removeRecipient,
+    type AddedPlayer, type LogRow, type Notice, type Recipient,
 } from './adminstore';
+import { HealthPill } from './panelhealth';
 import { fingerprint } from './dupe';
+import { millions } from './pitchkit';
 import { notificationPermission, askNotificationPermission } from './notify';
 
 type Sec = 'review' | 'designs' | 'players' | 'texts' | 'alerts' | 'log';
@@ -89,45 +94,284 @@ export function AdminGate({ onClose }: { onClose: () => void }) {
     </div>;
 }
 
+const PANEL_TABS: { id: string; label: string }[] = [
+    { id: 'points', label: 'نقاطي' },
+    { id: 'mine', label: 'فريقي' },
+    { id: 'team', label: 'انتقالات' },
+    { id: 'scout', label: 'اسكاوتنج' },
+    { id: 'absences', label: 'غيابات الجولة' },
+    { id: 'stats', label: 'الإحصائيات' },
+    { id: 'table', label: 'الترتيب' },
+    { id: 'coaches', label: 'المدربين' },
+    { id: 'create', label: 'ابداع' },
+    { id: 'leagues', label: 'الدوريات' },
+    { id: 'updates', label: 'التحديثات' },
+    { id: 'more', label: 'المزيد' },
+];
+
+// لوحة «أقسام»: شبكة ٢×٢ فيها أسرع ٤ حاجات، تحتها شريط التابات، تحتها السجل،
+// وتحتهم أدوات اللوحة القديمة زي ما هي (محتاج مراجعة، التصميمات، اللاعبين، النصوص، التنبيهات، السجل).
 function AdminPanel({ onClose }: { onClose: () => void }) {
-    const [sec, setSec] = useState<Sec>('review');
+    const [sec, setSec] = useState<Sec | 'home'>('home');
     const [rev, setRev] = useState<Review[]>(() => reviewsList());
     const [des, setDes] = useState<Design[]>(() => designsList());
     const [msg, setMsg] = useState('');
     const flash = (t: string) => { setMsg(t); window.setTimeout(() => setMsg(''), 2200); };
 
-    const counts = { review: rev.length, designs: des.length };
+    const [off, setOff] = useState<string[]>(() => tabsOffList());
+    const [banOpen, setBanOpen] = useState(false);
+    const [banQ, setBanQ] = useState('');
+    const [notOpen, setNotOpen] = useState(false);
+    const [notText, setNotText] = useState('');
+    const [people, setPeople] = useState<Recipient[]>(() => recipientsList());
+    const [picked, setPicked] = useState<string[]>([]);
+    const [newName, setNewName] = useState('');
+    const [newHandle, setNewHandle] = useState('');
+    const [backup, setBackup] = useState(() => backupInfo());
+    const [blockedIds, setBlockedIds] = useState<string[]>(() => blockedPlayers());
+    const logs = logList();
+    const notes = noticesList();
+    const added = addedPlayers();
+
+    const toggleTab = (id: string, label: string) => {
+        const next = off.indexOf(id) < 0;
+        if (!setTabOff(id, next)) { flash('التخزين مقفول في المتصفح ده.'); return; }
+        setOff(tabsOffList());
+        logAdd(`${next ? 'قفل' : 'فتح'} تاب «${label}»`);
+        flash(next ? `تاب «${label}» اتقفل.` : `تاب «${label}» رجع.`);
+    };
+
+    const banImage = async () => {
+        const last = des[0];
+        if (!last) { flash('مفيش صورة منشورة تحظرها.'); return; }
+        if (!window.confirm(`تحظر صورة «${last.title}» وتشيلها من الجاليري؟`)) return;
+        const fp = await fingerprint(last.image);
+        blockImage(fp);
+        deleteDesign(last.id);
+        setDes(designsList());
+        logAdd(`حظر صورة: ${last.title}`);
+        flash('الصورة اتحظرت واتشالت.');
+    };
+
+    const banPlayerNow = (id: string, name: string) => {
+        if (!blockPlayer(id)) { flash('التخزين مقفول في المتصفح ده.'); return; }
+        setBlockedIds(blockedPlayers());
+        logAdd(`حظر لاعب: ${name}`);
+        flash(`«${name}» اتشال من الاختيار.`);
+        setBanQ('');
+    };
+
+    const doBackup = () => {
+        const { json, bytes } = backupDump();
+        const blob = new Blob([json], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `fantasy-arab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        markBackup(bytes);
+        setBackup(backupInfo());
+        logAdd(`نسخة احتياطية (${Math.round(bytes / 1024)} كيلو)`);
+        flash('النسخة نزلت على جهازك.');
+    };
+
+    const saveNotice = () => {
+        const t = notText.trim();
+        if (t.length < 3) { flash('اكتب نص الإشعار الأول.'); return; }
+        if (!picked.length) { flash('اختار مستلم واحد على الأقل.'); return; }
+        if (!addNotice(t, picked)) { flash('التخزين مقفول في المتصفح ده.'); return; }
+        const names = people.filter((p) => picked.indexOf(p.id) >= 0).map((p) => p.name);
+        logAdd(`إشعار مخصّص (${arNum(picked.length)} مستلم: ${names.join('، ')})`);
+        setNotText('');
+        setPicked([]);
+        setNotOpen(false);
+        flash('الإشعار اتحفظ في الطابور. مش هيتبعت لحد ما يبقى فيه خدمة إشعارات.');
+    };
+
+    const addPerson = () => {
+        const n = newName.trim();
+        const h = newHandle.trim();
+        if (n.length < 2) { flash('اكتب اسم المستلم.'); return; }
+        if (h.length < 3) { flash('اكتب رقم أو إيميل المستلم.'); return; }
+        if (!addRecipient(n, h)) { flash('التخزين مقفول في المتصفح ده.'); return; }
+        setPeople(recipientsList());
+        setNewName('');
+        setNewHandle('');
+        flash(`«${n}» اتضاف للمستلمين.`);
+    };
+
+    const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
+    const when = (at: number) => {
+        const d = new Date(at);
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
+    const banRows = banQ.trim()
+        ? playersAll().filter((p) => blockedIds.indexOf(p.id) < 0
+            && (p.name.indexOf(banQ.trim()) >= 0 || p.clubName.indexOf(banQ.trim()) >= 0)).slice(0, 8)
+        : [];
+
+    const home = <>
+        <div className="fz-pa-grid">
+            <div className="fz-pa-tile">
+                <span className="fz-pa-h">حظر سريع <small>بضغطة</small></span>
+                <button type="button" className="fz-pa-ban" onClick={() => { void banImage(); }}>احظر صورة</button>
+                <button type="button" className="fz-pa-ban" onClick={() => setBanOpen(!banOpen)}>احظر لاعب</button>
+            </div>
+            <div className="fz-pa-tile">
+                <span className="fz-pa-h">إضافة لاعب</span>
+                <span className="fz-pa-val">{`${arNum(playersAll().length)} لاعب`}</span>
+                <button type="button" className="fz-pa-go" onClick={() => setSec('players')}>+ أضف لاعب جديد</button>
+            </div>
+            <div className="fz-pa-tile">
+                <span className="fz-pa-h">إشعار مخصّص</span>
+                <span className="fz-pa-note">لناس معيّنة مش للكل{notes.length ? ` · ${arNum(notes.length)} في الطابور` : ''}</span>
+                <button type="button" className="fz-pa-go" onClick={() => setNotOpen(!notOpen)}>اكتب الإشعار</button>
+            </div>
+            <div className="fz-pa-tile">
+                <span className="fz-pa-h">نسخة احتياطية</span>
+                <span className="fz-pa-val">{backup ? `آخر نسخة: ${when(backup.at)}` : 'مفيش نسخة بعد'}</span>
+                <button type="button" className="fz-pa-go" onClick={doBackup}>نزّل نسخة</button>
+            </div>
+        </div>
+
+        {banOpen ? <div className="fz-pa-card">
+            <p className="fz-pa-ch">حظر لاعب <small>بيتشال من الاختيار والبحث</small></p>
+            <label className="fz-adm-field">
+                <span>دوّر باسم اللاعب أو النادي</span>
+                <input type="search" value={banQ} onChange={(e) => setBanQ(e.target.value)} placeholder="اسم اللاعب أو النادي" />
+            </label>
+            {banRows.length ? <div className="fz-pa-rows">
+                {banRows.map((p) => <button type="button" key={p.id} className="fz-pa-row" onClick={() => banPlayerNow(p.id, p.name)}>
+                    <span className="fz-pa-rname">{p.name}</span>
+                    <span className="fz-pa-rclub">{p.clubName}</span>
+                    <span className="fz-pa-rban">احظر</span>
+                </button>)}
+            </div> : null}
+            {blockedIds.length ? <div className="fz-pa-blocked">
+                <p className="fz-pa-ch">محظورين ({arNum(blockedIds.length)})</p>
+                {blockedIds.slice(0, 20).map((id) => {
+                    const p = playersAll().find((x) => x.id === id);
+                    return <div className="fz-pa-brow" key={id}>
+                        <span>{p ? p.name : id}</span>
+                        <button type="button" className="fz-adm-del" onClick={() => {
+                            unblockPlayer(id);
+                            setBlockedIds(blockedPlayers());
+                            logAdd(`فك حظر لاعب: ${p ? p.name : id}`);
+                        }}>فك الحظر</button>
+                    </div>;
+                })}
+            </div> : null}
+        </div> : null}
+
+        {notOpen ? <div className="fz-pa-card">
+            <p className="fz-pa-ch">إشعار مخصّص <small>لناس معيّنة مش للكل</small></p>
+            <label className="fz-adm-field fz-adm-field-area">
+                <span>نص الإشعار</span>
+                <textarea rows={3} value={notText} onChange={(e) => setNotText(e.target.value)} placeholder="اكتب اللي عايز توصله" />
+            </label>
+
+            <p className="fz-pa-ch" style={{ marginTop: 4 }}>المستلمين <small>{picked.length ? `${arNum(picked.length)} مختار` : 'اختار من القايمة'}</small></p>
+            {people.length
+                ? <div className="fz-pa-chips">
+                    {people.map((p) => (
+                        <button type="button" key={p.id}
+                            className={picked.indexOf(p.id) >= 0 ? 'fz-pa-chip is-pick' : 'fz-pa-chip'}
+                            aria-pressed={picked.indexOf(p.id) >= 0}
+                            onClick={() => setPicked((cur) => (cur.indexOf(p.id) >= 0 ? cur.filter((x) => x !== p.id) : cur.concat([p.id])))}>
+                            {p.name}
+                        </button>
+                    ))}
+                </div>
+                : <p className="fz-adm-note">مفيش مستلمين متسجلين. ضيف واحد من تحت.</p>}
+
+            <div className="fz-pa-addrow">
+                <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="اسم المستلم" />
+                <input type="text" value={newHandle} onChange={(e) => setNewHandle(e.target.value)} placeholder="رقم أو إيميل" inputMode="text" />
+            </div>
+            <button type="button" className="fz-pa-go" onClick={addPerson}>+ ضيف للمستلمين</button>
+            {people.length ? <div className="fz-pa-rows" style={{ marginTop: 8 }}>
+                {people.map((p) => <div className="fz-pa-brow" key={p.id}>
+                    <span>{`${p.name} · ${p.handle}`}</span>
+                    <button type="button" className="fz-adm-del" onClick={() => {
+                        removeRecipient(p.id);
+                        setPeople(recipientsList());
+                        setPicked((cur) => cur.filter((x) => x !== p.id));
+                    }}>امسح</button>
+                </div>)}
+            </div> : null}
+
+            <button type="button" className="fz-adm-primary" onClick={saveNotice}>حفظ في الطابور</button>
+            <p className="fz-adm-note">الإشعار مش بيتبعت لحد دلوقتي: محتاج حسابات للمستخدمين وخدمة إشعارات. اللي بيتحفظ هنا هو النص والمستلمين، وبينزل فعليًا أول ما الخدمة تتركّب.</p>
+        </div> : null}
+
+        {notes.length ? <div className="fz-pa-card">
+            <p className="fz-pa-ch">طابور الإشعارات <small>مستني خدمة الإشعارات</small></p>
+            {notes.slice(0, 3).map((n) => <div className="fz-pa-notice" key={n.id}>
+                <span className="fz-pa-ntext">{n.text}</span>
+                <span className="fz-pa-nmeta">{`${arNum(n.to.length)} مستلم · ${when(n.at)}`}</span>
+            </div>)}
+        </div> : null}
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">التابات <small>شغّل أو اقفل أي تاب</small></p>
+            <div className="fz-pa-chips">
+                {PANEL_TABS.map((t) => <button type="button" key={t.id}
+                    className={off.indexOf(t.id) < 0 ? 'fz-pa-chip' : 'fz-pa-chip is-off'}
+                    aria-pressed={off.indexOf(t.id) < 0}
+                    onClick={() => toggleTab(t.id, t.label)}>{t.label}</button>)}
+            </div>
+        </div>
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">سجل التغييرات <small>مين، إمتى، عمل إيه</small></p>
+            {logs.length ? <div className="fz-adm-log">
+                {logs.slice(0, 3).map((r, i) => <div className="fz-adm-logrow" key={`${r.at}-${i}`}>
+                    <span className="fz-adm-logtime">{when(r.at)}</span>
+                    <span className="fz-adm-logwhat">{r.what}</span>
+                </div>)}
+            </div> : <p className="fz-empty-note">مفيش عمليات متسجلة لسه.</p>}
+            <button type="button" className="fz-pa-go" onClick={() => setSec('log')}>افتح السجل كامل</button>
+        </div>
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">الموجود دلوقتي <small>هيفضل زي ما هو</small></p>
+            <div className="fz-pa-chips">
+                <button type="button" className="fz-pa-chip" onClick={() => setSec('review')}>{`محتاج مراجعة (${arNum(rev.length)})`}</button>
+                <button type="button" className="fz-pa-chip" onClick={() => setSec('designs')}>{`التصميمات (${arNum(des.length)})`}</button>
+                <button type="button" className="fz-pa-chip" onClick={() => setSec('players')}>اللاعبين</button>
+                <button type="button" className="fz-pa-chip" onClick={() => setSec('texts')}>النصوص</button>
+                <button type="button" className="fz-pa-chip" onClick={() => setSec('alerts')}>التنبيهات</button>
+                <button type="button" className="fz-pa-chip" onClick={() => setSec('log')}>السجل</button>
+            </div>
+        </div>
+    </>;
+
+    const body = sec === 'home' ? home : <>
+        <button type="button" className="fz-pa-back" onClick={() => setSec('home')}>‹ رجوع للأقسام</button>
+        {sec === 'review' ? <ReviewSec list={rev} onChange={(l) => { setRev(l); setDes(designsList()); }} flash={flash} /> : null}
+        {sec === 'designs' ? <DesignsSec list={des} onChange={(l) => { setDes(l); }} flash={flash} /> : null}
+        {sec === 'players' ? <PlayersSec flash={flash} /> : null}
+        {sec === 'texts' ? <TextsSec flash={flash} /> : null}
+        {sec === 'alerts' ? <AlertsSec flash={flash} /> : null}
+        {sec === 'log' ? <LogSec /> : null}
+    </>;
 
     return <div className="fz-adm-wrap" role="dialog" aria-modal="true" aria-label="لوحة التحكم">
         <div className="fz-adm">
             <div className="fz-adm-top">
                 <span className="fz-adm-title">لوحة التحكم</span>
-                <button type="button" className="fz-adm-x" onClick={onClose} aria-label="إغلاق">✕</button>
+                <span className="fz-pa-topright">
+                    <HealthPill />
+                    <button type="button" className="fz-adm-x" onClick={onClose} aria-label="إغلاق">✕</button>
+                </span>
             </div>
-            <div className="fz-adm-nav">
-                <button type="button" className={sec === 'review' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('review')}>
-                    {`محتاج مراجعة (${arNum(counts.review)})`}
-                </button>
-                <button type="button" className={sec === 'designs' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('designs')}>
-                    {`التصميمات (${arNum(counts.designs)})`}
-                </button>
-                <button type="button" className={sec === 'players' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('players')}>اللاعبين</button>
-                <button type="button" className={sec === 'texts' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('texts')}>النصوص</button>
-                <button type="button" className={sec === 'alerts' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('alerts')}>التنبيهات</button>
-                <button type="button" className={sec === 'log' ? 'fz-adm-tab is-on' : 'fz-adm-tab'} onClick={() => setSec('log')}>السجل</button>
-            </div>
-
             {msg ? <p className="fz-adm-flash">{msg}</p> : null}
-
-            {sec === 'review' ? <ReviewSec list={rev} onChange={(l) => { setRev(l); setDes(designsList()); }} flash={flash} /> : null}
-            {sec === 'designs' ? <DesignsSec list={des} onChange={(l) => { setDes(l); }} flash={flash} /> : null}
-            {sec === 'players' ? <PlayersSec flash={flash} /> : null}
-            {sec === 'texts' ? <TextsSec flash={flash} /> : null}
-            {sec === 'alerts' ? <AlertsSec flash={flash} /> : null}
-            {sec === 'log' ? <LogSec /> : null}
-
+            {body}
             <p className="fz-adm-foot">
-                {`التعديلات بتتحفظ على الجهاز ده (${adminSync.mode === 'local' ? 'تخزين محلي' : 'مزامنة'}) وبتظهر في التطبيق على طول. طبقة adminSync جاهزة لو ركّبنا قاعدة بيانات بعدين.`}
+                {`التعديلات بتتحفظ على الجهاز ده (${adminSync.mode === 'local' ? 'تخزين محلي' : 'مزامنة'}) وبتظهر في التطبيق على طول. الفانز مش هيشوفوا التعديلات دي لحد ما يبقى فيه سيرفر.`}
             </p>
         </div>
     </div>;
@@ -272,8 +516,23 @@ function PlayersSec({ flash }: { flash: (t: string) => void }) {
     };
 
     const save = () => {
+        // السجل بيكتب القيمة القديمة والجديدة، مش عدد التعديلات بس.
+        const diffs: string[] = [];
+        Object.keys(edits).forEach((id) => {
+            const o = originalOf(id);
+            const e = edits[id];
+            if (!o) return;
+            const bits: string[] = [];
+            if (e.price !== undefined && e.price !== o.price) bits.push(`السعر من ${millions(o.price)} لـ ${millions(e.price)}`);
+            if (e.pos && e.pos !== o.pos) bits.push(`المركز من ${o.pos} لـ ${e.pos}`);
+            if (e.name && e.name !== o.name) bits.push(`الاسم من ${o.name} لـ ${e.name}`);
+            if (bits.length) diffs.push(`${o.name}: ${bits.join('، ')}`);
+        });
         const ok = savePlayerOverrides(edits);
-        if (ok) logAdd(`تعديل لاعبين (${Object.keys(edits).length})`);
+        if (ok) {
+            if (diffs.length) diffs.slice(0, 6).forEach((t) => logAdd(`تعديل لاعب — ${t}`));
+            else logAdd(`تعديل لاعبين (${Object.keys(edits).length})`);
+        }
         flash(ok ? 'الأسعار والبيانات اتحفظت.' : 'التخزين مقفول في المتصفح ده.');
     };
 

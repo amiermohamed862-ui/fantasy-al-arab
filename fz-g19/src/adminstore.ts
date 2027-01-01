@@ -16,6 +16,11 @@ export const ADMIN = {
     blocked: 'fantasy-arab.admin.blocked.v1',
     added: 'fantasy-arab.admin.added.v1',
     log: 'fantasy-arab.admin.log.v1',
+    blockedPlayers: 'fantasy-arab.admin.blockedplayers.v1',
+    tabsOff: 'fantasy-arab.admin.tabsoff.v1',
+    backup: 'fantasy-arab.admin.backup.v1',
+    notices: 'fantasy-arab.admin.notices.v1',
+    recipients: 'fantasy-arab.admin.recipients.v1',
 } as const;
 
 export type Design = { id: string; kind: 'kit' | 'ball'; club: string; title: string; at: number; likes: number; liked: boolean; image: string };
@@ -361,3 +366,86 @@ export function playersAll(): typeof PLAYERS {
 // التطبيق بيحمّل التعديلات المحفوظة أول ما يفتح.
 applyPlayerOverrides();
 applyAddedPlayers();
+
+// ── إضافات لوحة «أقسام» (نسخة ١) ─────────────────────────────────
+// اللاعبين المحظورين: بيختفوا من الاختيار والبحث في التطبيق على طول.
+export function blockedPlayers(): string[] {
+    const v = read<string[]>(ADMIN.blockedPlayers, []);
+    return Array.isArray(v) ? v : [];
+}
+
+export function blockPlayer(id: string): boolean {
+    const list = blockedPlayers();
+    if (list.indexOf(id) >= 0) return true;
+    return write(ADMIN.blockedPlayers, list.concat([id]));
+}
+
+export function unblockPlayer(id: string): boolean {
+    return write(ADMIN.blockedPlayers, blockedPlayers().filter((x) => x !== id));
+}
+
+// التابات المقفولة: أسماء التابات اللي مش بتظهر في شريط التطبيق.
+export function tabsOffList(): string[] {
+    const v = read<string[]>(ADMIN.tabsOff, []);
+    return Array.isArray(v) ? v : [];
+}
+
+export function setTabOff(id: string, off: boolean): boolean {
+    const cur = tabsOffList().filter((x) => x !== id);
+    return write(ADMIN.tabsOff, off ? cur.concat([id]) : cur);
+}
+
+// النسخة الاحتياطية: كل مفاتيح اللوحة في ملف واحد ينزل على جهازه.
+export function backupInfo(): { at: number; bytes: number } | null {
+    const v = read<{ at: number; bytes: number } | null>(ADMIN.backup, null);
+    return v && typeof v.at === 'number' ? v : null;
+}
+
+export function backupDump(): { json: string; bytes: number } {
+    const out: Record<string, unknown> = {};
+    try {
+        for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (!k || k.indexOf('fantasy-arab.') !== 0) continue;
+            const raw = window.localStorage.getItem(k);
+            if (raw === null) continue;
+            try { out[k] = JSON.parse(raw); } catch (e) { out[k] = raw; }
+        }
+    } catch (e) { /* التخزين مقفول */ }
+    const json = JSON.stringify({ app: 'fantasy-arab', at: Date.now(), data: out }, null, 1);
+    return { json, bytes: json.length };
+}
+
+export function markBackup(bytes: number): boolean {
+    return write(ADMIN.backup, { at: Date.now(), bytes });
+}
+
+// إشعارات مخصّصة: طابور على الجهاز لحد ما يبقى فيه سيرفر يبعت لناس معيّنة.
+export type Notice = { id: string; text: string; to: string[]; at: number };
+
+export function noticesList(): Notice[] {
+    const v = read<Notice[]>(ADMIN.notices, []);
+    return Array.isArray(v) ? v : [];
+}
+
+export function addNotice(text: string, to: string[]): boolean {
+    const row: Notice = { id: `nt-${Date.now().toString(36)}`, text, to, at: Date.now() };
+    return write(ADMIN.notices, [row].concat(noticesList()).slice(0, 50));
+}
+
+// مستلمين الإشعارات المخصّصة: قايمة على الجهاز، بتتختار وقت كتابة الإشعار.
+export type Recipient = { id: string; name: string; handle: string };
+
+export function recipientsList(): Recipient[] {
+    const v = read<Recipient[]>(ADMIN.recipients, []);
+    return Array.isArray(v) ? v : [];
+}
+
+export function addRecipient(name: string, handle: string): boolean {
+    const row: Recipient = { id: `rc-${Date.now().toString(36)}`, name, handle };
+    return write(ADMIN.recipients, recipientsList().concat([row]).slice(0, 200));
+}
+
+export function removeRecipient(id: string): boolean {
+    return write(ADMIN.recipients, recipientsList().filter((r) => r.id !== id));
+}
