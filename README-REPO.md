@@ -93,3 +93,12 @@ Amier's own artwork lives in `web/icons/` (512/192/180/128/96/64/48/32) with
 `icon-maskable-512.png` (the design inside the 80% safe zone). `web/manifest.webmanifest`
 declares name «فانتزي العرب», `lang: ar`, `dir: rtl`, standalone display, theme `#08090B`,
 and `/` for start_url/scope. Installing from Chrome on Android uses the icon as-is.
+
+## نسختين من التطبيق: الفانز (v2) والملك (v1)
+
+البيلد بيطلع نسختين من نفس الكود (`npm run build`):
+
+- **الفانز (v2)** — `dist/index.html` + `main.<hash>.js`. مفيش فيها أي مفتاح، ولا موديل رؤية، ولا أي نداء لجوجل. فحص صور ابداع كله من سيرفر ابداع (`POST /check`)، والفلتر المحلي الوحيد اللي فاضل هو السكرين شوت والتكرار والمحظور. `npm run verify:nokey` بيفشل البيلد لو أي مفتاح أو نداء موديل رؤية دخل باندل الفانز.
+- **الملك (v1)** — `dist/control.html` + `control.<hash>.js`. فيها وحدة التحكم (حالة السيرفر من `GET /health`، وتبديل المفتاح بـ`POST /key`، وقائمة «محتاج مراجعة» اللي على جهازه)، وفيها كمان المفتاح المحلي والفلتر المحلي لرفعاته هو (`control.html?app=1`).
+
+الفرق كله محكوم من ملفين بيتنقلوا وقت البيلد: `fz-g19/src/checkmode.fan.tsx` و`fz-g19/src/checkmode.owner.tsx`، وعلم `__OWNER__` بيشيل بلوكات نسخة المالك من باندل الفانز بالكامل. القرار النهائي للصورة في النسختين من السيرفر.

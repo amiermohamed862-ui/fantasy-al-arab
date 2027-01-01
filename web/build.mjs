@@ -19,6 +19,17 @@ const keepAbsolute = {
     },
 };
 
+// نسختين من نفس الكود: الفانز (v2) والمالك (v1). الفرق بيتحدد وقت البيلد:
+//   checkmode.fan.tsx   — مفيش مفتاح ولا موديل رؤية ولا أي نداء لجوجل، القرار للسيرفر بس.
+//   checkmode.owner.tsx — المفتاح المحلي والفلتر المحلي (لرفعات أمير هو).
+// و__OWNER__ بيشيل بالكامل أي بلوك خاص بالمالك من باندل الفانز.
+const variant = (which) => ({
+    name: 'checkmode-' + which,
+    setup(b) {
+        b.onResolve({ filter: /^\.\/checkmode$/ }, () => ({ path: path.join(root, 'fz-g19/src/checkmode.' + which + '.tsx') }));
+    },
+});
+
 // ESM + splitting: التابات التقيلة (اسكاوتنج، ابداع، الإحصائيات، الدوريات، المدربين)
 // بقت chunks بتتنزّل عند الطلب بدل ما تكون كلها في باندل واحد بيتحمّل مع أول فتحة.
 const result = await build({
@@ -48,11 +59,47 @@ const result = await build({
         'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
         'react': 'preact/compat',
     },
-    define: { 'process.env.NODE_ENV': '"production"' },
-    plugins: [keepAbsolute],
+    define: { 'process.env.NODE_ENV': '"production"', __OWNER__: 'false' },
+    plugins: [keepAbsolute, variant('fan')],
     metafile: true,
     logLevel: 'info',
 });
+
+// ── نسخة المالك (v1): باندل لوحده، من غير splitting، فيه كود المفتاح والموديل.
+// ملف واحد (control.<hash>.js) عشان أي chunk في dist يفضل بتاع الفانز بس،
+// وحارس البيلد (scripts/verify-nokey.mjs) يبقى يقدر يفحص كل الملفات التانية.
+const ownerResult = await build({
+    entryPoints: [{ in: path.join(root, 'web/entry-owner.tsx'), out: 'control' }],
+    bundle: true,
+    minify: true,
+    sourcemap: false,
+    format: 'esm',
+    splitting: false,
+    target: ['es2019'],
+    jsx: 'automatic',
+    jsxImportSource: 'react',
+    outdir: dist,
+    entryNames: '[name].[hash]',
+    chunkNames: 'chunk.[hash]',
+    assetNames: 'asset.[hash]',
+    loader: { '.png': 'file', '.webp': 'file', '.jpg': 'file', '.svg': 'file', '.woff2': 'file' },
+    alias: {
+        '@instinct/files': path.join(root, 'web/instinct-files-shim.tsx'),
+        'react-dom/client': 'preact/compat/client',
+        'react-dom': 'preact/compat',
+        'react/jsx-runtime': 'preact/jsx-runtime',
+        'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
+        'react': 'preact/compat',
+    },
+    define: { 'process.env.NODE_ENV': '"production"', __OWNER__: 'true' },
+    plugins: [keepAbsolute, variant('owner')],
+    metafile: true,
+    logLevel: 'info',
+});
+const ownerOutputs = Object.keys(ownerResult.metafile.outputs);
+const ctlJs = ownerOutputs.find((f) => /control\.[A-Za-z0-9]+\.js$/.test(f));
+const ctlCss = ownerOutputs.find((f) => /control\.[A-Za-z0-9]+\.css$/.test(f));
+if (!ctlJs || !ctlCss) throw new Error('owner bundle (control.js) not found in build output');
 
 // أسماء الملفات فيها بصمة من esbuild نفسه، فالكاش بيبقى سنة كاملة من غير ما التحديث اليومي يكسره
 const outputs = Object.keys(result.metafile.outputs);
@@ -84,6 +131,16 @@ let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
     .replace('/main.js', '/' + path.basename(entryJs))
     .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer);
 writeFileSync(path.join(dist, 'index.html'), html);
+// صفحة وحدة التحكم: نفس الـCSS (الملف اللي طلع من بيلد المالك) والـJS بتاعه.
+{
+    const ctlCssText = readFileSync(ctlCss, 'utf8');
+    rmSync(ctlCss, { force: true });
+    const ctlHtml = readFileSync(path.join(root, 'web/control.html'), 'utf8')
+        .replace('<link rel="stylesheet" href="/control.css" />', '<style>' + ctlCssText + '</style>')
+        .replace('/control.js', '/' + path.basename(ctlJs))
+        .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer);
+    writeFileSync(path.join(dist, 'control.html'), ctlHtml);
+}
 // الـmanifest بيتولّد بالمسار الصح: start_url وscope وid والأيقونات كلهم تحت مجلد المشروع
 // (على Netlify BASE فاضي فيبقوا من الجذر، وعلى GitHub Pages بيبقوا /fantasy-al-arab/).
 {
@@ -104,7 +161,7 @@ cpSync(path.join(root, 'fz-g19/public'), dist, { recursive: true });
 
 // تحويل المسارات المطلقة لمسارات تحت مجلد المشروع (Pages) — في الـHTML والـJS والـCSS
 if (BASE) {
-    const prefixes = ['/main.', '/chunk.', '/data/', '/crests/', '/photos/', '/leagues/', '/fonts/', '/icons/', '/sounds/', '/sw.js', '/manifest.webmanifest'];
+    const prefixes = ['/main.', '/control.', '/chunk.', '/data/', '/crests/', '/photos/', '/leagues/', '/fonts/', '/icons/', '/sounds/', '/sw.js', '/manifest.webmanifest'];
     const fix = (text) => {
         let out = text;
         for (const pre of prefixes) {
@@ -121,6 +178,8 @@ if (BASE) {
         writeFileSync(full, fix(readFileSync(full, 'utf8')));
     }
     writeFileSync(path.join(dist, 'index.html'), fix(readFileSync(path.join(dist, 'index.html'), 'utf8')));
+    writeFileSync(path.join(dist, 'control.html'), fix(readFileSync(path.join(dist, 'control.html'), 'utf8')));
 }
 
+console.log('owner ->', path.basename(ctlJs));
 console.log('built ->', dist, path.basename(entryJs), path.basename(entryCss), 'chunks:', outputs.filter((f) => f.includes('chunk.')).length, 'base:', BASE || '(none)');

@@ -11,9 +11,10 @@
     <link rel="preload" as="font" type="font/woff2" href="/fonts/ReadexPro-400.woff2" crossorigin />
     <link rel="preload" as="script" href="/data/liveData.js" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- أيقونة التاب ٣٢px بس: الـ192px (٨٣ كيلو) كانت بتتنزّل مع كل فتحة من غير داعي.
+         أيقونات التثبيت الكبيرة بتفضل في manifest.webmanifest وبتتنزّل وقت التثبيت بس. -->
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <style>
       /* شعار Netlify المجاني بيتحقن فوق التطبيق (١٩٤×٦٤ في الركن) وبياكل ضغطات على المحتوى،
          فبينشال. لو رجعوه: امسح البلوك ده. */
@@ -77,12 +78,41 @@
         });
       })();
     </script>
+    <script>
+      /* شبكة بطيئة؟ بنخفّف الحمل عن أول شاشة: الخط بيتأجل للخط النظامي، والتأثيرات
+         التقيلة بتتشال، وبعد ما الصفحة تحمّل بنرجّعها في الخلفية. الحالة اللي شغالة
+         بتتكتب في data-lite على <html> عشان الـCSS يشوفها من أول رسم. */
+      (function () {
+        var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        var slow = false;
+        try {
+          if (c) {
+            if (c.saveData) slow = true;
+            var et = c.effectiveType || '';
+            if (et === 'slow-2g' || et === '2g' || et === '3g') slow = true;
+            if (typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 1) slow = true;
+          }
+        } catch (e) {}
+        if (slow) document.documentElement.setAttribute('data-lite', '1');
+        window.__faaLite = slow;
+      })();
+    </script>
     <script src="/data/liveData.js"></script>
     <script type="module" src="/main.js" onload="window.__faaModuleOk=1"></script>
     <script>
       /* الـservice worker اتشال (٢٦ ديسمبر): كان بيسيب نسخة قديمة من الـJS على الأجهزة
          المثبّتة، فالتعديلات ماتوصلش. التطبيق مش محتاج أوفلاين.
          وهنا بنلغي أي worker متسجل عند المستخدم من قبل. */
+      /* بعد أول رسم: لو كنا في وضع التخفيف، بنحمّل الخط وبنشيل التخفيف في الخلفية. */
+      window.addEventListener('load', function () {
+        if (!window.__faaLite) return;
+        setTimeout(function () {
+          try {
+            // بنشيل التخفيف بس: خط Readex بيتحمّل لوحده من الـCSS بعد كده.
+            document.documentElement.removeAttribute('data-lite');
+          } catch (e) {}
+        }, 1200);
+      });
       if ('serviceWorker' in navigator) {
         // الـworker الجديد للإشعارات بس (مفيش أي كاش للصفحة أو للـJS)،
         // فأي نسخة قديمة من التطبيق مابتتخزنش تاني.

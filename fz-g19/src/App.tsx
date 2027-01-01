@@ -21,6 +21,7 @@ import { attachMusicPlayer, playLeagueIntro, preloadLeagueIntro, stopLeagueIntro
 import { askNotificationPermission, notificationPermission, notificationsSupported, notifyMatchAlert } from './notify';
 import { enablePush, disablePush, pushActive, pushSupported, needsInstallFirst, sendTestPush, syncPicks, PushState } from './pushapi';
 import { startLabelFitter } from './fitText';
+import { PullRefresh, refreshTab, takeRefreshScroll } from './refresh';
 import { PPos, RoundResult, RoundResults, storeRoundResult } from './pointcalc';
 import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
@@ -39,14 +40,51 @@ import { DEFAULT_FORMATION, FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL
 
 // الشاشات التقيلة كل واحدة في ملف لوحدها وبتتحمّل أول مرة تفتح تابها (وبعد كده من الكاش).
 // قبل كده كانت كلها جو الباندل الرئيسي: أول فتحة كانت بتنزّل وتفكّ ~١٦٠ كيلو مش محتاجها.
-const ScoutScreen = lazy(() => import('./Scout').then((m) => ({ default: m.ScoutScreen })));
-const CreativeScreen = lazy(() => import('./Creative').then((m) => ({ default: m.CreativeScreen })));
-const StatsScreen = lazy(() => import('./Stats').then((m) => ({ default: m.StatsScreen })));
-const LeaguesScreen = lazy(() => import('./Leagues').then((m) => ({ default: m.LeaguesScreen })));
-const StandingsScreen = lazy(() => import('./Leagues').then((m) => ({ default: m.StandingsScreen })));
-const CoachesScreen = lazy(() => import('./Coaches').then((m) => ({ default: m.CoachesScreen })));
+// ===== شاشات بتتحمّل عند الطلب، ومعاها شبكة أمان =====
+// كل نشر بيغيّر أسماء ملفات الشاشات. اللي فاتح التطبيق وقت النشر (أو عنده index.html قديم
+// في الكاش) بيطلب اسم ملف اتشال → الشاشة كانت بتفضل فاضية والزرار ميت (أمير، ١ يناير).
+// الحل: أول فشل في الجلسة = تحديث ذاتي مرة واحدة برقم جديد؛ ولو فشل تاني = كارت فيه السبب
+// وزرار «جرّب تاني»، مش شاشة فاضية أبدًا.
+const HEAL_KEY = 'faa-chunk-heal';
+function healChunkOnce(): boolean {
+    try {
+        if (sessionStorage.getItem(HEAL_KEY) === '1') return false;
+        sessionStorage.setItem(HEAL_KEY, '1');
+    } catch (e) { /* التخزين مقفول: بنحاول برضه */ }
+    try {
+        const u = new URL(location.href);
+        u.searchParams.set('v', String(Date.now()).slice(-6));
+        location.replace(u.toString());
+        return true;
+    } catch (e) { return false; }
+}
+function ChunkFailed() {
+    return <div className="fz-screen fz-chunkfail">
+        <p className="fz-chunkfail-h">الشاشة دي ما نزلتش</p>
+        <p className="fz-chunkfail-t">التطبيق اتحدّث والملفات القديمة اتشالت. دوس «جرّب تاني» وهتنزل النسخة الجديدة.</p>
+        <button type="button" className="fz-save" onClick={() => { try { sessionStorage.removeItem(HEAL_KEY); } catch (e) { /* */ } location.reload(); }}>جرّب تاني</button>
+    </div>;
+}
+function lazyScreen<T>(load: () => Promise<T>, pick: (m: T) => React.ComponentType<any>) {
+    return lazy(() => load()
+        .then((m) => {
+            try { sessionStorage.removeItem(HEAL_KEY); } catch (e) { /* */ }
+            return { default: pick(m) };
+        })
+        .catch(() => {
+            // بنفضل في حالة تحميل لحد ما الصفحة تتحدّث لوحدها، أو بنعرض الكارت لو التحديث مش ممكن.
+            if (healChunkOnce()) return new Promise<{ default: React.ComponentType<any> }>(() => undefined);
+            return { default: ChunkFailed };
+        }));
+}
+const ScoutScreen = lazyScreen(() => import('./Scout'), (m) => m.ScoutScreen);
+const CreativeScreen = lazyScreen(() => import('./Creative'), (m) => m.CreativeScreen);
+const StatsScreen = lazyScreen(() => import('./Stats'), (m) => m.StatsScreen);
+const LeaguesScreen = lazyScreen(() => import('./Leagues'), (m) => m.LeaguesScreen);
+const StandingsScreen = lazyScreen(() => import('./Leagues'), (m) => m.StandingsScreen);
+const CoachesScreen = lazyScreen(() => import('./Coaches'), (m) => m.CoachesScreen);
 // لوحة التحكم: شاشة لوحدها وبتتحمّل أول مرة بس (مش في الباندل الأساسي).
-const AdminGate = lazy(() => import('./Admin').then((m) => ({ default: m.AdminGate })));
+const AdminGate = lazyScreen(() => import('./Admin'), (m) => m.AdminGate);
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
@@ -1148,13 +1186,21 @@ export function App() {
     const [scoutExtras, setScoutExtras] = useLocalState<ScoutExtra[]>('fantasy-arab.scoutextras.v1', []);
     const [scoutSeed, setScoutSeed] = useState<Player | null>(null);
     const [tab, setTab] = useState<Tab>(() => {
+        const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more', 'coaches', 'leagues', 'updates'];
         try {
             const q = new URLSearchParams(window.location.search).get('tab');
-            const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'create', 'mine', 'more'];
             if (q && ok.indexOf(q as Tab) >= 0) return q as Tab;
         } catch (e) { /* مش مهم */ }
+        // الريفريش بيعمل reload: بنرجّع نفس الشاشة اللي كان عليها.
+        const back = refreshTab();
+        if (back && ok.indexOf(back as Tab) >= 0) return back as Tab;
         return 'points';
     });
+    // وبيرجّع مكان الـscroll كمان، مرة واحدة بعد أول رسم.
+    useEffect(() => {
+        const y = takeRefreshScroll();
+        if (y > 0) window.setTimeout(() => window.scrollTo({ top: y, behavior: 'auto' }), 60);
+    }, []);
     const [peek, setPeek] = useState<Peek | null>(null);
     const appRef = useRef<HTMLDivElement | null>(null);
     const pressRef = useRef<{ x: number; y: number; timer: number } | null>(null);
@@ -1337,26 +1383,32 @@ export function App() {
     // على أول شاشة (نقاطي) مفيش تدخّل، فالرجوع بيقفل التطبيق زي ما هو.
     const [crView, setCrView] = useState<CrView>({ v: 'home' });
     const [crOpen, setCrOpen] = useState<string | null>(null);
-    const navRef = useRef<{ tab: Tab; cr: CrView; open: string | null }>({ tab, cr: { v: 'home' }, open: null });
+    const navRef = useRef<{ tab: Tab; cr: CrView; open: string | null; more: string | null }>({ tab, cr: { v: 'home' }, open: null, more: null });
     const crKey = (v: CrView) => (v.v === 'club' ? `club:${v.club}` : v.v);
     const crFrom = (k: string): CrView => k.indexOf('club:') === 0
         ? { v: 'club', club: k.slice(5) }
         : k === 'balls' ? { v: 'balls' } : k === 'review' ? { v: 'review' } : { v: 'home' };
-    const navState = (n: { tab: Tab; cr: CrView; open: string | null }) => ({ __fz: 1, tab: n.tab, cr: crKey(n.cr), open: n.open || '' });
-    const navApply = (st: { __fz?: number; tab?: string; cr?: string; open?: string } | null) => {
+    const navState = (n: { tab: Tab; cr: CrView; open: string | null; more: string | null }) => ({ __fz: 1, tab: n.tab, cr: crKey(n.cr), open: n.open || '', more: n.more || '' });
+    const navApply = (st: { __fz?: number; tab?: string; cr?: string; open?: string; more?: string } | null) => {
         const ok: Tab[] = ['points', 'team', 'stats', 'scout', 'absences', 'table', 'coaches', 'create', 'mine', 'more'];
         const t = (st && st.tab && ok.indexOf(st.tab as Tab) >= 0 ? st.tab : 'points') as Tab;
-        const next = { tab: t, cr: crFrom(st && st.cr ? st.cr : 'home'), open: st && st.open ? st.open : null };
+        const next = {
+            tab: t,
+            cr: crFrom(st && st.cr ? st.cr : 'home'),
+            open: st && st.open ? st.open : null,
+            more: st && st.more ? st.more : null,
+        };
         navRef.current = next;
         setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
-        setMoreView(null);
+        setMoreView(next.more);
     };
-    const navPush = (patch: { tab?: Tab; cr?: CrView; open?: string | null }) => {
+    const navPush = (patch: { tab?: Tab; cr?: CrView; open?: string | null; more?: string | null }) => {
         const cur = navRef.current;
         const next = {
             tab: patch.tab === undefined ? cur.tab : patch.tab,
             cr: patch.cr === undefined ? cur.cr : patch.cr,
             open: patch.open === undefined ? cur.open : patch.open,
+            more: patch.more === undefined ? cur.more : patch.more,
         };
         navRef.current = next;
         setTab(next.tab); setCrView(next.cr); setCrOpen(next.open);
@@ -1366,8 +1418,23 @@ export function App() {
     const goTab = (t: Tab) => {
         const cur = navRef.current;
         setMoreView(null);
-        if (t === cur.tab && cur.cr.v === 'home' && !cur.open) return;
-        navPush({ tab: t, cr: { v: 'home' }, open: null });
+        if (t === cur.tab && cur.cr.v === 'home' && !cur.open && !cur.more) return;
+        // سلم واحد: نقاطي (الأساس) → أي تاب تاني (درجة واحدة) → شاشاته الفرعية (درجة لكل واحدة)
+        // → الرجوع بيرجع خطوة خطوة لحد نقاطي، وبعدها بيخرج من التطبيق. التنقّل بين التابات
+        // نفسها مش بيستّف درجات (ده اللي كان بيخلي الرجوع عشوائي).
+        const next = { tab: t, cr: { v: 'home' as CrView }, open: null, more: null };
+        const atBase = cur.tab === 'points' && cur.cr.v === 'home' && !cur.open && !cur.more;
+        navRef.current = next;
+        setTab(next.tab); setCrView(next.cr); setCrOpen(null);
+        try {
+            if (t !== 'points' && atBase) window.history.pushState(navState(next), '', window.location.href);
+            else window.history.replaceState(navState(next), '', window.location.href);
+        } catch (e) { /* مش مهم */ }
+    };
+    // فتح شاشة فرعية في «المزيد» = درجة في التاريخ، فالرجوع بيرجّع اللي قبلها.
+    const openMore = (v: string | null) => {
+        setMoreView(v);
+        navPush({ more: v });
     };
     // الطبقات اللي بتتفتح فوق الشاشة (شيت، تنبيهات، لوحة التحكم): الرجوع بيقفلها الأول.
     const overlayRef = useRef<() => boolean>(() => false);
@@ -1375,8 +1442,6 @@ export function App() {
         if (sheet) { setSheet(null); return true; }
         if (alertsOpen) { setAlertsOpen(false); return true; }
         if (adminOpen) { setAdminOpen(false); setAdminVersion((v) => v + 1); return true; }
-        // شاشة فرعية في «المزيد»: الرجوع بيرجّع القايمة الأول.
-        if (moreView !== null) { setMoreView(null); return true; }
         return false;
     };
     useEffect(() => {
@@ -1387,8 +1452,17 @@ export function App() {
                 try { window.history.pushState(navState(navRef.current), '', window.location.href); } catch (err) { /* مش مهم */ }
                 return;
             }
-            const st = e.state as { __fz?: number; tab?: string; cr?: string; open?: string } | null;
-            navApply(st && st.__fz ? st : null);
+            const st = e.state as { __fz?: number; tab?: string; cr?: string; open?: string; more?: string } | null;
+            if (st && st.__fz) { navApply(st); return; }
+            // درجة مش بتاعتنا (نادرًا): بنرجّع «نقاطي» ونثبّت الحالة.
+            const back = { tab: 'points' as Tab, cr: { v: 'home' as CrView }, open: null, more: null };
+            navRef.current = back;
+            setTab(back.tab); setCrView(back.cr); setCrOpen(null); setMoreView(null); setSheet(null);
+            try { window.history.replaceState(navState(back), '', window.location.href); } catch (err) { /* مش مهم */ }
+            return;
+            // إحنا في «نقاطي» على الجذر: مفيش درجة تانية جوانا، فالرجوع بيخرج من التطبيق
+            // زي أي صفحة (المتصفح بيتصرف لوحده). بنثبّت الحالة وبس.
+            try { window.history.replaceState(navState(navRef.current), '', window.location.href); } catch (err) { /* مش مهم */ }
         };
         window.addEventListener('popstate', onPop);
         return () => window.removeEventListener('popstate', onPop);
@@ -2372,25 +2446,25 @@ export function App() {
     };
 
     const moreRows: MoreRowDef[] = [
-        { id: 'edit', label: 'تعديل', icon: ICO.edit, onClick: () => setMoreView('edit') },
-        { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => setMoreView('password') },
+        { id: 'edit', label: 'تعديل', icon: ICO.edit, onClick: () => openMore('edit') },
+        { id: 'password', label: 'تغيير كلمة المرور', icon: ICO.key, onClick: () => openMore('password') },
         { id: 'alerts', label: 'التنبيهات', icon: ICO.bell, toggle: true, on: pushState === 'on', onClick: toggleAlerts },
         { id: 'sound', label: 'الصوت', icon: ICO.sound, toggle: true, on: alertsSound, onClick: toggleSound },
         // سجل التنبيهات: كان بيتفتح من الزرار العايم، وبقى من هنا عشان مايتفقدش.
         { id: 'alertslog', label: 'سجل التنبيهات', icon: ICO.news, onClick: () => setAlertsOpen(true) },
         { id: 'league', label: 'تغيير البطولة', icon: ICO.league, onClick: () => setLeagueOpen(true) },
-        { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => setMoreView('prizes') },
-        { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => setMoreView('fixtures') },
+        { id: 'prizes', label: 'الجوائز', icon: ICO.trophy, onClick: () => openMore('prizes') },
+        { id: 'fixtures', label: 'مواعيد المباريات', icon: ICO.calendar, onClick: () => openMore('fixtures') },
         { id: 'standings', label: 'المتصدرون', icon: ICO.podium, onClick: () => { setMoreView(null); goTab('table'); } },
-        { id: 'top', label: 'اللاعبون الأعلى نقاطًا', icon: ICO.star, onClick: () => setMoreView('top') },
-        { id: 'news', label: 'آخر الأخبار', icon: ICO.news, onClick: () => setMoreView('news') },
-        { id: 'videos', label: 'آخر الفيديوهات', icon: ICO.video, onClick: () => setMoreView('videos') },
-        { id: 'how', label: 'شرح توصيحي', icon: ICO.compass, onClick: () => setMoreView('how') },
-        { id: 'terms', label: 'الشروط والجوائز', icon: ICO.doc, onClick: () => setMoreView('terms') },
-        { id: 'feedback', label: 'الشكاوى والمقترحات', icon: ICO.chat, onClick: () => setMoreView('feedback') },
-        { id: 'rate', label: 'قيم التطبيق', icon: ICO.thumb, onClick: () => setMoreView('rate') },
-        { id: 'logout', label: 'تسجيل خروج', icon: ICO.out, onClick: () => setMoreView('logout') },
-        { id: 'delete', label: 'حذف الحساب', icon: ICO.trash, danger: true, onClick: () => setMoreView('delete') },
+        { id: 'top', label: 'اللاعبون الأعلى نقاطًا', icon: ICO.star, onClick: () => openMore('top') },
+        { id: 'news', label: 'آخر الأخبار', icon: ICO.news, onClick: () => openMore('news') },
+        { id: 'videos', label: 'آخر الفيديوهات', icon: ICO.video, onClick: () => openMore('videos') },
+        { id: 'how', label: 'شرح توصيحي', icon: ICO.compass, onClick: () => openMore('how') },
+        { id: 'terms', label: 'الشروط والجوائز', icon: ICO.doc, onClick: () => openMore('terms') },
+        { id: 'feedback', label: 'الشكاوى والمقترحات', icon: ICO.chat, onClick: () => openMore('feedback') },
+        { id: 'rate', label: 'قيم التطبيق', icon: ICO.thumb, onClick: () => openMore('rate') },
+        { id: 'logout', label: 'تسجيل خروج', icon: ICO.out, onClick: () => openMore('logout') },
+        { id: 'delete', label: 'حذف الحساب', icon: ICO.trash, danger: true, onClick: () => openMore('delete') },
     ];
 
     const backToMore = () => setMoreView(null);
@@ -2419,7 +2493,7 @@ export function App() {
         </div>
         <MoreHead name={moreName} sub={moreSub} photo={morePhoto}
             hasName={Boolean((account && account.name) || (profile && profile.name))}
-            onEdit={() => setMoreView('edit')} onPassword={() => setMoreView('password')} />
+            onEdit={() => openMore('edit')} onPassword={() => openMore('password')} />
         <MoreList rows={moreRows} />
                         <button type="button" className="fz-more-league" onClick={() => setLeagueOpen(true)}>
                             <span className="fz-more-league-name">{`البطولة: ${(LEAGUES.find((l) => l.id === league) || LEAGUES[0]).name}`}</span>
@@ -2532,6 +2606,7 @@ export function App() {
     }, []);
 
     return <div className="fz-app" dir="rtl" lang="ar" ref={appRef}>
+        <PullRefresh />
         {pickLeague
             ? <LeaguePicker current={league}
                 onBrandHold={() => setDoorManual(true)}
@@ -2556,7 +2631,10 @@ export function App() {
             : null}
         <audio ref={musicRef} preload="auto" data-fz-music="1" className="fz-music" aria-hidden="true" />
         <div className="fz-shell" style={pickLeague ? { display: 'none' } : undefined}>
-            <Suspense key={adminVersion} fallback={<div className="fz-screen" style={{ minHeight: '60vh' }} />}>
+            <Suspense key={adminVersion} fallback={<div className="fz-screen fz-loading" style={{ minHeight: '60vh' }}>
+                <span className="fz-loading-dot" aria-hidden="true" />
+                <span>بنحمّل الشاشة…</span>
+            </div>}>
             {tab === 'team'
                 ? <>
                     <div className="fz-hero">

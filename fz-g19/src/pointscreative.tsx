@@ -13,7 +13,7 @@ const arRound = (n: number) => `الجولة ${n}`;
 
 function PitchBlock({ ctx, points }: { ctx: PointsViewCtx; points?: Record<string, number | null> }) {
     return <Pitch picked={ctx.xi} need={ctx.need} captain={ctx.captain} vice={ctx.vice}
-        points={points || ctx.points} onOpenPlayer={ctx.onOpenPlayer} onOpenSlot={ctx.onOpenSlot} />;
+        points={points || ctx.points} showClub onOpenPlayer={ctx.onOpenPlayer} onOpenSlot={ctx.onOpenSlot} />;
 }
 
 function Arrows({ ctx, cls }: { ctx: PointsViewCtx; cls: string }) {

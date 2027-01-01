@@ -307,17 +307,26 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
     padding: 1px 5px;
     box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
 }
+/* اسم النادي تحت كل لاعب: شريحة صغيرة داكنة بخط أبيض في النص، على سطر واحد
+   (نفس شكل شاشة أمير الرسمية — ١ يناير). بتتحط تحت الاسم على طول، مش على العشب. */
 .fz-club {
-    width: 100%;
-    text-align: center;      /* اسم النادي في نص البار — نفس شكل كل الملاعب */
-    padding-inline: 2px;
+    width: auto;
+    max-width: calc(100% + 8px);
+    align-self: center;
+    margin-top: 2px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(7, 10, 13, 0.9);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    text-align: center;
     font-size: 9.5px;
+    font-weight: 700;
     line-height: 1.25;
-    color: rgba(248, 252, 255, 0.94);
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: clip;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    text-shadow: none;
 }
 
 /* bench */
@@ -350,22 +359,24 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
 .fz-bench-price { font-size: 9px; font-weight: 700; color: var(--fz-lime); }
 /* فريقي: اسم النادي تحت كل لاعب أساسي — نفس سطر الدكة بالحرف (نفس المقاس واللون، من غير بار).
    الخط بيصغر لوحده لو الاسم طويل (fitText)، والسطر مش بيزق التيشيرتات. */
+/* فريقي: نفس الشريحة بالحرف زي انتقالات ونقاطي (أمير، ١ يناير) — مش نص عادي على العشب. */
 .fz-mine .fz-pitch .fz-club {
-    width: 100%;
-    max-width: calc(100% - 8px);
-    margin-top: 1px;
-    background: none;
-    box-shadow: none;
-    padding: 0;
-    border-radius: 0;
-    font-size: 8px;
-    line-height: 1.15;
-    color: #9aa3b0;
+    width: auto;
+    max-width: calc(100% + 8px);
+    margin-top: 2px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(7, 10, 13, 0.9);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ffffff;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: clip;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    text-shadow: none;
 }
 
 /* save */
@@ -3143,7 +3154,7 @@ img {
 .fz-pitch-xv .fz-price { font-size: 9.5px; padding: 1px 5px; }
 .fz-pitch-xv .fz-name { font-size: 9px; display: block; }
 /* اسم اللاعب في ملعب الانتقالات سطر واحد بيصغر لوحده، زي أسماء الأندية (أمير، ٢٧ ديسمبر). */
-.fz-pitch-xv .fz-club { font-size: 8.5px; line-height: 1.15; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.fz-pitch-xv .fz-club { font-size: 9px; line-height: 1.2; padding: 2.5px 7px; border-radius: 9px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .fz-pill-fixed { cursor: default; white-space: normal; text-align: center; max-width: calc(100% - 24px); }
 @media (max-width: 380px) {
     .fz-pitch-xv .fz-lines { gap: 13px; }
@@ -3151,7 +3162,7 @@ img {
     .fz-pitch-xv .fz-kit-wrap { width: 42px; height: 42px; }
     .fz-pitch-xv .fz-price { font-size: 9px; padding: 1px 4px; }
     .fz-pitch-xv .fz-name { font-size: 8.5px; }
-    .fz-pitch-xv .fz-club { font-size: 8px; }
+    .fz-pitch-xv .fz-club { font-size: 8.5px; padding: 2px 6px; }
 }
 .fz-pt-pend {
     display: inline-block; margin-inline-start: 4px; padding: 0 5px;
@@ -3964,3 +3975,86 @@ img {
 .fz-cmp-row-price { font-size: 10px; font-weight: 800; color: var(--fz-lime); flex: none; }
 .fz-cmp-none { margin: 6px 0; font-size: 11px; color: var(--fz-muted); }
 .fz-cmp-warn { margin: 12px 0 0; font-size: 9.5px; line-height: 1.7; color: #ffcf70; }
+
+/* ===== وحدة التحكم (نسخة المالك v1) ===== */
+.ctl { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; color: #e7eaf0; }
+.ctl-h h1 { font-size: 22px; margin: 6px 0 4px; }
+.ctl-h p { margin: 0 0 14px; color: #9aa3b2; font-size: 13px; }
+.ctl-card { background: #11141a; border: 1px solid #232a35; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.ctl-card h2 { font-size: 16px; margin: 0 0 10px; }
+.ctl-note { color: #9aa3b2; font-size: 12.5px; line-height: 1.6; margin: 8px 0 0; }
+.ctl-good { color: #9be34a; font-weight: 600; margin: 0 0 8px; }
+.ctl-bad { color: #ff7b7b; font-weight: 600; margin: 0 0 8px; }
+.ctl-list { margin: 0; padding: 0; }
+.ctl-list > div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #1c222c; font-size: 13.5px; }
+.ctl-list > div:last-child { border-bottom: 0; }
+.ctl-list dt { color: #9aa3b2; }
+.ctl-list dd { margin: 0; font-weight: 600; }
+.ctl-field { display: block; margin: 10px 0; }
+.ctl-field span { display: block; font-size: 12.5px; color: #9aa3b2; margin-bottom: 6px; }
+.ctl-field input { width: 100%; box-sizing: border-box; background: #0b0e13; color: #e7eaf0; border: 1px solid #2a323f; border-radius: 10px; padding: 11px 12px; font-size: 14px; }
+.ctl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.ctl-btn { display: inline-block; background: #1b212b; color: #e7eaf0; border: 1px solid #2a323f; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.ctl-btn:disabled { opacity: .6; }
+.ctl-primary { background: #9be34a; color: #10130c; border-color: #9be34a; }
+.ctl-reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ctl-rev { margin: 0; background: #0b0e13; border: 1px solid #232a35; border-radius: 10px; overflow: hidden; }
+.ctl-rev img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+.ctl-rev figcaption { font-size: 11px; color: #9aa3b2; padding: 6px; line-height: 1.5; }
+
+/* على الشاشات الضيقة (٣٢٠) بنسمح للشريحة تخرج شوية عن خانتها (٨px) وبقلّل الحشو،
+   عشان أطول اسم نادي (المصري البورسعيدي) يبان كامل من غير أي قص. */
+@media (max-width: 360px) {
+    .fz-club, .fz-mine .fz-pitch .fz-club { max-width: calc(100% + 8px); padding: 3px 5px; }
+    .fz-pitch-xv .fz-club { max-width: calc(100% + 8px); padding: 2px 4px; }
+}
+
+/* ===== الريفريش بالسحب (١ يناير) ===== */
+.fz-refresh {
+    position: fixed; top: 6px; left: 50%; transform: translate(-50%, -80px);
+    z-index: 60; display: inline-flex; align-items: center; gap: 7px;
+    max-width: calc(100% - 24px);
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(12, 15, 19, 0.96); color: #f5f7fa;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    pointer-events: none; opacity: 0;
+    transition: transform .18s ease, opacity .18s ease;
+}
+.fz-refresh.is-on { transform: translate(-50%, 0); opacity: 1; }
+.fz-refresh.is-pull { transition: none; }
+.fz-refresh-dot {
+    width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto;
+    background: var(--fz-lime, #d4ff3f);
+}
+.fz-refresh.is-run .fz-refresh-dot { animation: fz-refresh-pulse .9s ease-in-out infinite; }
+.fz-refresh-txt { overflow: hidden; text-overflow: ellipsis; }
+@keyframes fz-refresh-pulse { 0%,100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* ===== وضع الشبكة البطيئة (data-lite) =====
+   بيتفعّل من غير انتظار أي JS تقيل: الخط النظامي بدل Readex، والتأثيرات الغالية
+   (الظلال والحركات والتدرجات) بتتشال، وبعد ما الصفحة تحمّل بيرجع كله في الخلفية. */
+html[data-lite] .fz-app,
+html[data-lite] .fz-app * {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* شارة صغيرة تحت: نسخة محفوظة / فيه تحديث مستني — مش بتاخد دوسات ومش بتغطي حاجة */
+.fz-refresh.is-note { top: auto; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 0);
+    font-size: 11.5px; font-weight: 600; padding: 6px 12px; opacity: .92; }
+.fz-refresh.is-note.is-stale .fz-refresh-dot { background: #ffb84d; }
+
+/* شاشة ما نزلتش (ملفات قديمة بعد نشر جديد) + حالة تحميل واضحة بدل شاشة فاضية */
+.fz-chunkfail { padding: 48px 20px; text-align: center; }
+.fz-chunkfail-h { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+.fz-chunkfail-t { font-size: 13px; color: var(--fz-muted); line-height: 1.7; margin: 0 0 16px; }
+.fz-chunkfail .fz-save { min-width: 55%; }
+.fz-loading { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--fz-muted); font-size: 13px; }
+.fz-loading-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--fz-lime); animation: fz-refresh-pulse .9s ease-in-out infinite; }
