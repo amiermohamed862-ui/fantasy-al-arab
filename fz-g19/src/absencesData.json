@@ -1,5 +1,5 @@
 {
- "generatedAt": "2027-01-01T08:25:00+02:00",
+ "generatedAt": "2027-01-01T08:35:00+02:00",
  "season": "2026/27",
  "round": 14,
  "roundLabel": "الجولة 14",
@@ -93,20 +93,26 @@
    "club": "مودرن سبورت",
    "reason": "إيقاف",
    "cause": "طرد",
-   "note": "طرد في الدقيقة 81 أمام المصري (الجولة 13) — إيقاف مباراة",
+   "note": "طرد لمنع فرصة محققة أمام المصري (الجولة 13) — إيقاف مباراة",
    "rounds": [
     14
    ],
    "confidence": "confirmed",
-   "source": "الجمهورية + egy2day",
-   "sourceUrl": "https://www.gomhuriaonline.com/5079180",
-   "asOf": "2026-12-29",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
+   "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "smouha",
     "opponent": "سموحة",
     "home": false,
     "kickoff": "2027-01-04T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "140227",
@@ -286,20 +292,26 @@
    "club": "بيراميدز",
    "reason": "إيقاف",
    "cause": "قرار الرابطة",
-   "note": "الإنذار الثالث في الجولة 13 — إيقاف مباراة",
+   "note": "الإنذار الثالث أمام الزمالك — إيقاف مباراة",
    "rounds": [
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (يلا كورة)",
-   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/580439/%D8%B9%D9%82%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A5%D9%8A%D9%82%D8%A7%D9%81-%D8%A7%D9%84%D8%B4%D9%8A%D8%A8%D9%8A-%D9%88%D9%83%D9%87%D8%B1%D8%A8%D8%A7-%D9%88%D8%AB%D9%86%D8%A7%D8%A6%D9%8A-%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%84%D9%83-%D9%88%D8%AA%D8%BA%D8%B1%D9%8A%D9%85-%D8%B9%D8%AF%D9%8A-%D8%A7%D9%84%D8%AF%D8%A8%D8%A7%D8%BA",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "mokawloon",
     "opponent": "المقاولون العرب",
     "home": true,
     "kickoff": "2027-01-04T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "44057",
@@ -310,20 +322,26 @@
    "club": "الزمالك",
    "reason": "إيقاف",
    "cause": "قرار الرابطة",
-   "note": "الإنذار الثالث في الجولة 13 — إيقاف مباراة",
+   "note": "الإنذار الثالث أمام بيراميدز — إيقاف مباراة",
    "rounds": [
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (دار الهلال)",
-   "sourceUrl": "https://darelhilal.com/News/3375543.aspx",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
     "kickoff": "2027-01-04T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "72937",
@@ -334,20 +352,26 @@
    "club": "الزمالك",
    "reason": "إيقاف",
    "cause": "قرار الرابطة",
-   "note": "الإنذار الثالث في الجولة 13 — إيقاف مباراة",
+   "note": "الإنذار الثالث أمام بيراميدز — إيقاف مباراة",
    "rounds": [
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (دار الهلال)",
-   "sourceUrl": "https://darelhilal.com/News/3375543.aspx",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
     "kickoff": "2027-01-04T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "10066",
@@ -365,15 +389,21 @@
     16
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (يلا كورة)",
-   "sourceUrl": "https://www.yallakora.com/egyptian-league/3031/news/580439/%D8%B9%D9%82%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A5%D9%8A%D9%82%D8%A7%D9%81-%D8%A7%D9%84%D8%B4%D9%8A%D8%A8%D9%8A-%D9%88%D9%83%D9%87%D8%B1%D8%A8%D8%A7-%D9%88%D8%AB%D9%86%D8%A7%D8%A6%D9%8A-%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%84%D9%83-%D9%88%D8%AA%D8%BA%D8%B1%D9%8A%D9%85-%D8%B9%D8%AF%D9%8A-%D8%A7%D9%84%D8%AF%D8%A8%D8%A7%D8%BA",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "petrojet",
     "opponent": "بتروجت",
     "home": false,
     "kickoff": "2027-01-05T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "217824",
@@ -389,15 +419,21 @@
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (دار الهلال)",
-   "sourceUrl": "https://darelhilal.com/News/3375543.aspx",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "qanah",
     "opponent": "القناة",
     "home": true,
     "kickoff": "2027-01-06T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "192775",
@@ -413,15 +449,21 @@
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (دار الهلال)",
-   "sourceUrl": "https://darelhilal.com/News/3375543.aspx",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "zamalek",
     "opponent": "الزمالك",
     "home": false,
     "kickoff": "2027-01-04T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "39847",
@@ -437,15 +479,21 @@
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (دار الهلال)",
-   "sourceUrl": "https://darelhilal.com/News/3375543.aspx",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "asyut",
     "opponent": "بترول أسيوط",
     "home": false,
     "kickoff": "2027-01-06T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
   },
   {
    "pid": "193777",
@@ -461,16 +509,95 @@
     14
    ],
    "confidence": "confirmed",
-   "source": "رابطة الأندية (دار الهلال)",
-   "sourceUrl": "https://darelhilal.com/News/3375543.aspx",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
    "asOf": "2026-12-31",
    "fixture": {
     "opponentApp": "smouha",
     "opponent": "سموحة",
     "home": false,
     "kickoff": "2027-01-04T15:00:00+00:00"
-   }
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
+  },
+  {
+   "pid": "103981",
+   "name": "مصطفى الخواجة",
+   "pos": "MF",
+   "num": 22,
+   "clubApp": "gaish",
+   "club": "طلائع الجيش",
+   "reason": "إيقاف",
+   "cause": "قرار الرابطة",
+   "note": "الإنذار الثالث أمام سيراميكا (الجولة 13) — إيقاف مباراة. اسمه في القرار: مصطفى جابر محمد محمد",
+   "rounds": [
+    14
+   ],
+   "confidence": "confirmed",
+   "source": "رابطة الأندية (القرار الرسمي)",
+   "sourceUrl": "https://www.egyptianproleague.com/news/details/351",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "asyut",
+    "opponent": "بترول أسيوط",
+    "home": false,
+    "kickoff": "2027-01-06T15:00:00+00:00"
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    }
+   ]
+  },
+  {
+   "pid": "188374",
+   "name": "محمد أشرف بنشرقي",
+   "pos": "MF",
+   "num": 25,
+   "clubApp": "nbe",
+   "club": "البنك الأهلي",
+   "reason": "إيقاف",
+   "cause": "قرار الرابطة",
+   "note": "إنذار ثالث أمام إنبي (مباراة) + تلفظ تجاه المنافس (3 مباريات). القرار الرسمي ذكر العقوبتين في بند واحد من غير ما يحدد إذا كانوا ورا بعض ولا متداخلين — محسوبين 4 مباريات ورا بعض (الجولات 14–17)",
+   "rounds": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "confidence": "confirmed",
+   "source": "رابطة الأندية (مصري تايمز)",
+   "sourceUrl": "https://www.masrtimes.com/796591",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "ittihad",
+    "opponent": "الاتحاد السكندري",
+    "home": true,
+    "kickoff": "2027-01-06T18:00:00+00:00"
+   },
+   "sources": [
+    {
+     "name": "رابطة الأندية — عقوبات الجولة 13",
+     "url": "https://www.egyptianproleague.com/news/details/351"
+    },
+    {
+     "name": "رابطة الأندية (مصري تايمز)",
+     "url": "https://www.masrtimes.com/796591"
+    }
+   ]
   }
  ],
- "revision": "8 — 1/1: عقوبات الجولة 13 نزلت؛ اتضاف 8 إيقافات واتعدّل بادجي لمباراتين"
+ "revision": "10 — 1/1: الغيابات مطابقة نص القرار الرسمي للجولة 13 (details/351)؛ بنشرقي 4 مباريات (14–17)",
+ "officialDecision": {
+  "round": 13,
+  "title": "عقوبات الجولة (13) من المرحلة الأولى لدوري ORA",
+  "publishedAt": "2026-12-31T16:30:00+02:00",
+  "url": "https://www.egyptianproleague.com/news/details/351"
+ }
 }
