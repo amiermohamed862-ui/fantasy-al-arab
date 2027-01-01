@@ -175,7 +175,7 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
                 <div className="fz-cv12-sub">نقطة في جولة واحدة</div>
                 <div className="fz-cv12-win">
                     <Pitch picked={xi} need={pitchNeed} captain={squadForRound.captain} vice={squadForRound.vice}
-                        points={pointMap} plain
+                        points={pointMap} plain showClub
                         drag onOpenPlayer={(id) => pickStarter(id)} onOpenSlot={() => {}} />
                     {benchPlayers.length > 0
                         ? <Bench drag plain bench={benchPlayers} points={pointMap} captain={squadForRound.captain} vice={squadForRound.vice} onOpenPlayer={(id) => pickBench(id)} onOpenSlot={() => {}} />

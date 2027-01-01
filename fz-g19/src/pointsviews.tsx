@@ -56,7 +56,7 @@ function roundNav(ctx: PointsViewCtx, cls: string) {
 
 function pointsOnPitch(ctx: PointsViewCtx) {
     return <Pitch picked={ctx.xi} need={ctx.need} captain={ctx.captain} vice={ctx.vice}
-        points={ctx.points} onOpenPlayer={ctx.onOpenPlayer} onOpenSlot={ctx.onOpenSlot} />;
+        points={ctx.points} showClub onOpenPlayer={ctx.onOpenPlayer} onOpenSlot={ctx.onOpenSlot} />;
 }
 
 function BenchRow({ ctx }: { ctx: PointsViewCtx }) {

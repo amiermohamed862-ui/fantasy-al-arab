@@ -16,7 +16,7 @@ type History = { round: number; total: number | null }[];
 
 function PitchBlock({ ctx, points }: { ctx: PointsViewCtx; points?: Record<string, number | null> }) {
     return <Pitch picked={ctx.xi} need={ctx.need} captain={ctx.captain} vice={ctx.vice}
-        points={points || ctx.points} onOpenPlayer={ctx.onOpenPlayer} onOpenSlot={ctx.onOpenSlot} />;
+        points={points || ctx.points} showClub onOpenPlayer={ctx.onOpenPlayer} onOpenSlot={ctx.onOpenSlot} />;
 }
 
 function Tail({ ctx, extra }: { ctx: PointsViewCtx; extra?: React.ReactNode }) {
