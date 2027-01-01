@@ -87,6 +87,12 @@ jobs:
       - name: verify auth rules are locked down
         run: npm run verify:auth
 
+      # حارس الارتجاع: كل مشكلة حصلت واتصلحت ليها فحص في scripts/verify-regressions.mjs
+      # (القايمة والسبب في REGRESSIONS.md). لو واحد فشل، الـjob بيفشل ومفيش نشر —
+      # لا Netlify ولا GitHub Pages.
+      - name: verify no fixed bug came back (regressions)
+        run: npm run verify:regressions
+
       # 5) سجّل الداتا الجديدة في الريبو — بس لو فيه تغيير حقيقي في البيانات.
       # سطر الوقت (generatedAt/fetchedAt) بيتغير مع كل تشغيل، فمش تغيير:
       # بنقارن الملفات من غيره، ولو مفيش فرق حقيقي بنرجّع الملفات زي ما كانت وما بنعملش كوميت.

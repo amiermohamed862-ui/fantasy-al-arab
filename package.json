@@ -10,7 +10,8 @@
     "data": "npm run data:positions && npm run data:build",
     "verify:scores": "node scripts/verify-scores.mjs",
     "verify:auth": "node scripts/verify-auth.mjs",
-    "verify:nokey": "node scripts/verify-nokey.mjs"
+    "verify:nokey": "node scripts/verify-nokey.mjs",
+    "verify:regressions": "node scripts/verify-regressions.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

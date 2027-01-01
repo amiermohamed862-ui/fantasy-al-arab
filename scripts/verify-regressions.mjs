@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+// ===== حارس الارتجاع (regressions) =====
+// كل مشكلة حصلت في التطبيق واتصلحت ليها مدخل في REGRESSIONS.md وفحص هنا.
+// الفحص بيشتغل بعد البيلد وقبل أي نشر (خطوة في daily.yml)، ولو واحد فشل
+// الـworkflow بيفشل ومفيش نشر بيحصل. مفيش شبكة ومفيش متصفح: قراءة ملفات بس.
+//
+// تشغيل: npm run verify:regressions   (أو: node scripts/verify-regressions.mjs)
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const dist = path.join(root, 'dist');
+const src = path.join(root, 'fz-g19/src');
+const read = (p) => readFileSync(p, 'utf8');
+const srcFile = (n) => read(path.join(src, n));
+const distFiles = () => readdirSync(dist).filter((f) => f.endsWith('.js'));
+
+const results = [];
+function check(id, title, fn) {
+    try {
+        const note = fn();
+        results.push({ id, title, ok: true, note: note || '' });
+    } catch (e) {
+        results.push({ id, title, ok: false, note: e.message });
+    }
+}
+function must(cond, msg) { if (!cond) throw new Error(msg); }
+
+// ── R1: السحب-للتحديث كان بياكل السحب جوه اللوحة (شكوى أمير ١/١) ──
+check('R1', 'السحب-للتحديث مبيلمسش السحب جوه أي طبقة فوق الشاشة', () => {
+    const r = srcFile('refresh.tsx');
+    must(/OVERLAY_SEL/.test(r), 'refresh.tsx: مفيش OVERLAY_SEL');
+    must(/inOverlay\(e\.target\)/.test(r), 'refresh.tsx: onStart/onMove مش بيتأكدوا من الطبقات');
+    must(r.includes('.fz-adm-wrap'), 'refresh.tsx: قايمة الطبقات مفيهاش لوحة التحكم');
+    const startBlock = r.slice(r.indexOf('const onStart'), r.indexOf('const onMove'));
+    must(startBlock.includes('inOverlay'), 'refresh.tsx: onStart مش بيمنع نفسه جوه الطبقات');
+    return 'onStart + onMove بيقفلوا على .fz-adm-wrap/.fz-bio-veil/[role=dialog]';
+});
+
+// ── R2: الضغطة المطولة في نسخة ٢ كانت بتفتح شاشة باسورد اللوحة ──
+check('R2', 'نسخة ٢: الضغطة المطولة متفتحش أي حاجة ومفيش كود لوحة في باندلها', () => {
+    const app = srcFile('App.tsx');
+    must(!/else\s+setAdminOpen\(true\)/.test(app), 'App.tsx: لسه فيه else setAdminOpen(true) في الضغطة المطولة');
+    must(/__OWNER__\s*\n?\s*\?\s*lazyScreen\(\(\) => import\('\.\/Admin'\)/.test(app) || app.includes('const AdminGate = __OWNER__'),
+        'App.tsx: import لوحة التحكم مش محروس بـ__OWNER__');
+    const banned = ['fz-adm-gate', 'fz-bio-tap', 'لوحة التحكم', 'fantasy-arab.admin.ads.v1', 'isUserVerifyingPlatformAuthenticatorAvailable'];
+    // ملفات الفانز بس — control.*.js هو باندل نسخة ١ ومسموح له.
+    const fanFiles = distFiles().filter((f) => !/^control\.[A-Za-z0-9]+\.js$/.test(f));
+    for (const f of fanFiles) {
+        const t = read(path.join(dist, f));
+        for (const b of banned) must(!t.includes(b), `باندل الفانز ${f} فيه «${b}»`);
+    }
+    return 'مفيش أي كود لوحة/بصمة/إعلانات في ملفات الفانز';
+});
+
+// ── R3: نسخة ١ لازم تفضل شايلة مدخلها (البصمة واللوحة) ──
+check('R3', 'نسخة ١ لسه فيها شاشة البصمة ولوحة التحكم', () => {
+    const ctl = distFiles().find((f) => /^control\.[A-Za-z0-9]+\.js$/.test(f));
+    must(ctl, 'مفيش control.*.js في البيلد');
+    const t = read(path.join(dist, ctl));
+    must(t.includes('fz-bio-tap'), 'باندل المالك مفيهوش بصمة الشاشة');
+    must(t.includes('fz-adm-gate'), 'باندل المالك مفيهوش لوحة التحكم');
+    return `${ctl}: البصمة واللوحة موجودين`;
+});
+
+// ── R4: الشاشة البيضاء (esbuild كان بيولّد React.createElement والملفات مش مستوردة React) ──
+check('R4', 'الشاشة مش بتقع: jsx automatic + باندل حقيقي + داتا محمّلة', () => {
+    const b = read(path.join(root, 'web/build.mjs'));
+    must((b.match(/jsx: 'automatic'/g) || []).length >= 2, "build.mjs: jsx مش 'automatic' في البيلدين");
+    const html = read(path.join(dist, 'index.html'));
+    const m = html.match(/src="[^"]*?(main\.[A-Za-z0-9]+\.js)"/) || html.match(/(main\.[A-Za-z0-9]+\.js)/);
+    must(m, 'index.html مش بيشاور على main.<hash>.js');
+    const mainFile = m[1];
+    must(existsSync(path.join(dist, mainFile)), `index.html بيشاور على ${mainFile} وهو مش موجود`);
+    must(statSync(path.join(dist, mainFile)).size > 100000, `${mainFile} صغير أوي — يمكن البيلد ناقص`);
+    const entry = read(path.join(dist, mainFile));
+    must(!/\bReact\.createElement\(/.test(entry), `${mainFile} فيه React.createElement — الشاشة هتقع`);
+    const data = path.join(dist, 'data/liveData.js');
+    must(existsSync(data), 'مفيش data/liveData.js');
+    must(read(data).startsWith('window.__LIVE__'), 'data/liveData.js مش بيحمّل الداتا');
+    must(/<style>/.test(html), 'index.html مفيهوش الـCSS المدمج');
+    return `${mainFile} (${Math.round(statSync(path.join(dist, mainFile)).size / 1024)} كيلو) + liveData`;
+});
+
+// ── R5: سلم الرجوع في أندرويد (زر الرجوع بيرجع خطوة واحدة) ──
+check('R5', 'سلم الرجوع موجود (history.pushState + popstate)', () => {
+    const app = srcFile('App.tsx');
+    must(app.includes('history.pushState'), 'App.tsx: مفيش history.pushState — سلم الرجوع اتشال');
+    must(app.includes("addEventListener('popstate'"), 'App.tsx: مفيش مستمع popstate');
+    must(/removeEventListener\('popstate'/.test(app), 'App.tsx: مستمع popstate مش بيتشال (تسريب)');
+    return 'pushState + popstate + تنظيف';
+});
+
+// ── R6: لوحة التحكم لازم تسكرول (كارت اللوحة أطول من الشاشة) ──
+check('R6', 'لوحة التحكم بتسكرول: .fz-adm-wrap فيها overflow-y', () => {
+    const css = srcFile('style.css');
+    const m = css.match(/\.fz-adm-wrap\s*\{[^}]*\}/);
+    must(m, 'مفيش قاعدة .fz-adm-wrap');
+    must(/overflow-y:\s*auto/.test(m[0]), '.fz-adm-wrap مفيهاش overflow-y: auto');
+    must(/-webkit-overflow-scrolling:\s*touch/.test(m[0]), '.fz-adm-wrap مفيهاش سكرول لمس سلس');
+    return 'overflow-y:auto + -webkit-overflow-scrolling:touch';
+});
+
+// ── R7: حقول الإعلان متخزنة بشكل متوافق (لو غابت، الإعلان القديم يتكسر) ──
+check('R7', 'الإعلانات: الحقول الجديدة ليها قيم افتراضية عند القراءة', () => {
+    if (!existsSync(path.join(src, 'ads.ts'))) return 'متخطّى: كود الإعلانات لسه مش في الريبو';
+    const ads = srcFile('ads.ts');
+    must(/imgScale:\s*number/.test(ads), 'ads.ts: مفيش imgScale في النوع');
+    const view = srcFile('adview.tsx');
+    must(/ad\.imgScale/.test(view) && /ad\.imgScale > 0 \?/.test(view), 'adview.tsx: مش بيتعامل مع إعلان قديم من غير imgScale');
+    must(/typeof ad\.imgX === 'number'/.test(view), 'adview.tsx: مش بيتعامل مع إعلان قديم من غير imgX');
+    return 'قيم افتراضية للتكبير والإزاحة';
+});
+
+// ── التقرير ──
+let failed = 0;
+console.log('── حارس الارتجاع ─────────────────────────────');
+for (const r of results) {
+    if (!r.ok) failed++;
+    console.log(`${r.ok ? '✓' : '✗'} ${r.id} ${r.title}${r.note ? `\n    ${r.note}` : ''}`);
+}
+console.log('─────────────────────────────────────────────');
+if (failed) {
+    console.error(`\n${failed} فحص فشل — النشر بيتوقف هنا. شوف REGRESSIONS.md.`);
+    process.exit(1);
+}
+console.log(`كل الفحوصات نجحت (${results.length}).`);
