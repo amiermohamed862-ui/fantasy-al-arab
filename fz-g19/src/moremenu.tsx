@@ -6,6 +6,7 @@
 // بدل ما نخترع أرقام أو محتوى.
 import React, { useMemo, useRef, useState } from 'react';
 import { CLUBS, DATA_DATE_AR, GAMEWEEKS, Player } from './data';
+import { AdSlot } from './adslot';
 import { CLUB_CREST } from './crests';
 import { POS_LABEL } from './pitchkit';
 import { PPos } from './pointcalc';
@@ -91,7 +92,8 @@ function Switch({ on }: { on: boolean }) {
 }
 
 export function MoreList({ rows }: { rows: MoreRowDef[] }) {
-    return <div className="fz-mm-list">
+    return <>
+        <div className="fz-mm-list">
         {rows.map((r) => <button type="button" key={r.id}
             className={`fz-mm-row${r.danger ? ' is-danger' : ''}${r.toggle ? ' is-toggle' : ''}${r.disabled ? ' is-off' : ''}`}
             aria-pressed={r.toggle ? !!r.on : undefined}
@@ -101,7 +103,9 @@ export function MoreList({ rows }: { rows: MoreRowDef[] }) {
             <span className="fz-mm-label">{r.label}</span>
             {r.toggle ? <Switch on={!!r.on} /> : <span className="fz-mm-chev" aria-hidden="true">‹</span>}
         </button>)}
-    </div>;
+        </div>
+        <AdSlot place="more" />
+    </>;
 }
 
 // ── شريط الشاشات الفرعية: عنوان وزرار رجوع ──

@@ -30,6 +30,8 @@ const variant = (which) => ({
         // بوابة البصمة: نسخة المالك فيها الشاشة، ونسخة الفانز ملف فاضي (بتترندر null).
         b.onResolve({ filter: /^\.\/biosheet$/ }, () => ({ path: path.join(root, 'fz-g19/src/biosheet.' + which + '.tsx') }));
         b.onResolve({ filter: /^\.\/panelhealth$/ }, () => ({ path: path.join(root, 'fz-g19/src/panelhealth.' + which + '.tsx') }));
+        // المساحة الإعلانية: نسخة المالك بترسم الإعلان، ونسخة الفانز ملف بيرجّع null.
+        b.onResolve({ filter: /^\.\/adslot$/ }, () => ({ path: path.join(root, 'fz-g19/src/adslot.' + which + '.tsx') }));
     },
 });
 

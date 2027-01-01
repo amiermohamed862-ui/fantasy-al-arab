@@ -4115,3 +4115,91 @@ html[data-lite] .fz-app * {
 .fz-pa-notice:last-child { border-bottom: none; }
 .fz-pa-ntext { font-size: 11.5px; color: #e8edf4; }
 .fz-pa-nmeta { font-size: 10px; color: #8b929e; }
+
+/* ===== المساحة الإعلانية (نسخة ١) ===== */
+.fz-ad-slot { margin: 10px 12px 0; }
+.fz-ad { position: relative; display: block; overflow: hidden; text-decoration: none; color: var(--fz-ink);
+    background: linear-gradient(155deg, #151a22 0%, #0d1015 100%);
+    border: 1px solid rgba(212, 255, 63, 0.20); border-radius: 16px; }
+.fz-ad:active { transform: scale(0.996); }
+.fz-ad-body { display: grid; gap: 5px; justify-items: start; }
+.fz-ad-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.3px; color: var(--fz-lime);
+    background: rgba(212, 255, 63, 0.12); border: 1px solid rgba(212, 255, 63, 0.28);
+    border-radius: 6px; padding: 1px 6px; line-height: 1.5; }
+.fz-ad-title { font-size: 13px; font-weight: 800; color: var(--fz-ink); line-height: 1.35; }
+.fz-ad-line { font-size: 11.5px; color: var(--fz-muted); line-height: 1.4; }
+.fz-ad-cta { margin-top: 3px; display: inline-flex; align-items: center; background: var(--fz-lime);
+    color: #0a0c10; font-weight: 800; font-size: 11.5px; border-radius: 999px; padding: 7px 14px; }
+.fz-ad-img { display: block; width: 100%; background-size: cover; background-position: center; background-color: #0b0e12; }
+
+/* شكل ١: كارت أنيق — صورة فوق، نص وزرار تحت */
+.fz-ad-card .fz-ad-img { height: 108px; }
+.fz-ad-card .fz-ad-body { padding: 10px 12px 12px; }
+.fz-ad-card:not(.has-img) .fz-ad-body { padding: 13px 12px; }
+.fz-ad-card.fz-ad-s .fz-ad-img { height: 74px; }
+.fz-ad-card.fz-ad-s .fz-ad-body { padding: 9px 11px 10px; }
+.fz-ad-card.fz-ad-s .fz-ad-title { font-size: 12.5px; }
+.fz-ad-card.fz-ad-l .fz-ad-img { height: 148px; }
+.fz-ad-card.fz-ad-l .fz-ad-body { padding: 12px 13px 14px; }
+.fz-ad-card.fz-ad-l .fz-ad-title { font-size: 14.5px; }
+
+/* شكل ٢: سطر مميز — سطر رفيع فيه صورة صغيرة */
+.fz-ad-strip { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; }
+.fz-ad-strip .fz-ad-thumb { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px;
+    background-size: cover; background-position: center; background-color: #12161d;
+    border: 1px solid rgba(255, 255, 255, 0.08); display: grid; place-items: center;
+    color: var(--fz-lime); font-size: 16px; }
+.fz-ad-strip .fz-ad-body { flex: 1 1 auto; min-width: 0; gap: 2px; }
+.fz-ad-strip .fz-ad-title { font-size: 12.5px; }
+.fz-ad-strip .fz-ad-line { font-size: 11px; }
+.fz-ad-strip .fz-ad-chev { flex: 0 0 auto; color: var(--fz-muted); font-size: 17px; line-height: 1; }
+.fz-ad-strip.fz-ad-s .fz-ad-thumb { width: 34px; height: 34px; border-radius: 9px; font-size: 13px; }
+.fz-ad-strip.fz-ad-s { padding: 7px 10px; }
+.fz-ad-strip.fz-ad-s .fz-ad-title { font-size: 12px; }
+.fz-ad-strip.fz-ad-l .fz-ad-thumb { width: 54px; height: 54px; border-radius: 13px; }
+.fz-ad-strip.fz-ad-l { padding: 11px 13px; }
+.fz-ad-strip.fz-ad-l .fz-ad-title { font-size: 13.5px; }
+.fz-ad-strip .fz-ad-tag { justify-self: start; }
+
+/* شكل ٣: بانر بصورة — الصورة خلفية والنص فوقها */
+.fz-ad-banner { display: flex; align-items: flex-end; min-height: 145px;
+    background-size: cover; background-position: center; background-color: #0b0e12; }
+.fz-ad-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(6, 8, 11, 0.94) 10%, rgba(6, 8, 11, 0.42) 58%, rgba(6, 8, 11, 0.10) 100%); }
+.fz-ad-banner:not(.has-img)::after { background: linear-gradient(140deg, rgba(212, 255, 63, 0.14) 0%, rgba(6, 8, 11, 0.2) 60%); }
+.fz-ad-banner .fz-ad-body { position: relative; z-index: 2; width: 100%; padding: 10px 12px 12px; }
+.fz-ad-banner.fz-ad-s { min-height: 112px; }
+.fz-ad-banner.fz-ad-s .fz-ad-body { padding: 8px 11px 10px; }
+.fz-ad-banner.fz-ad-l { min-height: 184px; }
+.fz-ad-banner.fz-ad-l .fz-ad-body { padding: 12px 13px 14px; }
+.fz-ad-banner.fz-ad-l .fz-ad-title { font-size: 14.5px; }
+
+/* اللوحة: اختيار الصورة والمعاينة */
+.fz-ads-pick { display: block; margin-bottom: 8px; cursor: pointer; }
+.fz-ads-pick .fz-pa-go { display: inline-flex; }
+.fz-ads-imgprev { height: 96px; border-radius: 12px; background-size: cover; background-position: center;
+    border: 1px solid #232a35; margin-bottom: 6px; }
+.fz-ads-preview { padding: 2px 0 8px; }
+.fz-ads-preview .fz-ad { pointer-events: none; }
+.fz-ads-btns { display: inline-flex; gap: 6px; flex: 0 0 auto; }
+
+/* بوابة البصمة بقت على الشاشة: بصمة كبيرة في النص بدوس عليها بالتاتش */
+.fz-bio-full { align-items: center; justify-content: center; }
+.fz-bio-screen { display: grid; justify-items: center; gap: 10px; text-align: center;
+    padding: 24px 20px; width: 100%; max-width: 340px; }
+.fz-bio-tap { width: 148px; height: 148px; border-radius: 50%; border: 2px solid rgba(212, 255, 63, 0.55);
+    background: radial-gradient(circle at 50% 40%, rgba(212, 255, 63, 0.16), rgba(212, 255, 63, 0.03) 62%, transparent 74%);
+    color: var(--fz-lime); display: grid; place-items: center; cursor: pointer;
+    box-shadow: 0 0 0 10px rgba(212, 255, 63, 0.05), 0 0 40px rgba(212, 255, 63, 0.12); }
+.fz-bio-tap:active { transform: scale(0.97); }
+.fz-bio-tap .fz-bio-mark { width: 86px; height: 86px; }
+.fz-bio-tap.is-wait { animation: fz-bio-ring 1.6s ease-in-out infinite; }
+@keyframes fz-bio-ring {
+    0%, 100% { box-shadow: 0 0 0 10px rgba(212, 255, 63, 0.05), 0 0 30px rgba(212, 255, 63, 0.10); }
+    50% { box-shadow: 0 0 0 18px rgba(212, 255, 63, 0.07), 0 0 56px rgba(212, 255, 63, 0.22); }
+}
+.fz-bio-hi { margin: 0; font-size: 11.5px; color: var(--fz-muted); letter-spacing: 0.3px; }
+.fz-bio-title { margin: 2px 0 0; font-size: 17px; font-weight: 800; color: var(--fz-ink); }
+.fz-bio-note { margin: 0; font-size: 12.5px; line-height: 1.7; color: #9aa3b0; min-height: 34px; }
+.fz-bio-screen .fz-auth-primary { width: 100%; }
+.fz-bio-screen .fz-bio-foot { margin-top: 2px; }

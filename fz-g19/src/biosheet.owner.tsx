@@ -101,7 +101,7 @@ async function bioVerify(id: string): Promise<boolean> {
     } catch (e) { return false; }
 }
 
-type Phase = 'check' | 'wait' | 'ok' | 'none' | 'failed';
+type Phase = 'idle' | 'check' | 'wait' | 'ok' | 'none' | 'failed';
 
 function FingerMark({ on, waiting }: { on: boolean; waiting?: boolean }) {
     return <svg className={`fz-bio-mark${on ? ' is-on' : ''}${waiting ? ' is-wait' : ''}`} viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"
@@ -119,8 +119,8 @@ function FingerMark({ on, waiting }: { on: boolean; waiting?: boolean }) {
 }
 
 export function BioGate({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
-    const [phase, setPhase] = useState<Phase>('check');
-    const [note, setNote] = useState('بنشوف حسّاس البصمة في الجهاز…');
+    const [phase, setPhase] = useState<Phase>('idle');
+    const [note, setNote] = useState('دوس على البصمة اللي في النص عشان تدخل.');
     const alive = useRef(true);
     const ran = useRef(false);
 
@@ -152,29 +152,25 @@ export function BioGate({ onPass, onClose }: { onPass: () => void; onClose: () =
         setNote('البصمة ما تمّتش. جرّب تاني، أو ادخل بالباسورد.');
     };
 
-    useEffect(() => {
-        if (ran.current) return;
-        ran.current = true;
-        run();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const title = phase === 'ok' ? 'البصمة تمام' : phase === 'none' ? 'مفيش بصمة هنا' : 'بصمة الإصبع';
 
-    const title = phase === 'ok' ? 'البصمة تمام' : 'بصمة الإصبع';
-
-    return <div className="fz-auth-veil fz-bio-veil" dir="rtl" lang="ar" role="dialog" aria-modal="true" aria-label="بوابة البصمة">
-        <div className="fz-auth-card fz-bio-card">
-            <button type="button" className="fz-bio-x" onClick={onClose} aria-label="إلغاء">✕</button>
-            <div className="fz-bio-art"><FingerMark on={phase === 'ok'} waiting={phase === 'wait'} /></div>
-            <h1 className="fz-auth-h">{title}</h1>
-            <p className="fz-auth-p">{note}</p>
+    // البصمة بقت حاجة على الشاشة بيدوس عليها بالتاتش (طلب أمير ١/١) — مش شاشة بتفتح لوحدها.
+    const tappable = phase === 'idle' || phase === 'failed' || phase === 'none';
+    return <div className="fz-auth-veil fz-bio-veil fz-bio-full" dir="rtl" lang="ar" role="dialog" aria-modal="true" aria-label="بوابة البصمة">
+        <button type="button" className="fz-bio-x" onClick={onClose} aria-label="إلغاء">✕</button>
+        <div className="fz-bio-screen">
+            <p className="fz-bio-hi">فانتزي العرب — لوحة المالك</p>
+            <button type="button"
+                className={`fz-bio-tap${phase === 'ok' ? ' is-ok' : ''}${phase === 'wait' ? ' is-wait' : ''}`}
+                aria-label="دوس على البصمة"
+                onClick={() => { if (tappable) { setPhase('check'); run(); } }}>
+                <FingerMark on={phase === 'ok' || phase === 'wait'} waiting={phase === 'wait'} />
+            </button>
+            <h1 className="fz-bio-title">{title}</h1>
+            <p className="fz-bio-note">{note}</p>
             {phase === 'wait' ? <p className="fz-bio-wait" aria-hidden="true"><span /><span /><span /></p> : null}
-            {phase === 'failed' || phase === 'none'
+            {phase === 'ok' || phase === 'none' || phase === 'failed' || phase === 'idle'
                 ? <button type="button" className="fz-auth-primary" onClick={onPass}>دخول بالباسورد</button>
-                : phase === 'ok'
-                    ? <button type="button" className="fz-auth-primary" onClick={onPass}>كمّل للباسورد</button>
-                    : null}
-            {phase === 'failed'
-                ? <button type="button" className="fz-bio-retry" onClick={() => { setPhase('check'); run(); }}>جرّب البصمة تاني</button>
                 : null}
             {phase === 'wait'
                 ? <button type="button" className="fz-bio-retry" onClick={onPass}>مش عارف أستخدم البصمة — الباسورد</button>

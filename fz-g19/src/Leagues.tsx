@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 const LIVE: any = (window as any).__LIVE__ || { leagues: [], egyptPlayers: [], generatedAt: '' };
 import { CLUB_CREST } from './crests';
 import { DATA_DATE_AR } from './data';
+import { AdSlot } from './adslot';
 
 // Standings and results for the three leagues, straight from the real dataset.
 type ClubRow = { id: string; name: string; color: string; appId: string | null };
@@ -62,6 +63,8 @@ export function StandingsScreen() {
         <div className="fz-screen-bar"><span className="fz-screen-title">جدول ترتيب الدوري</span></div>
         <LeagueTabs current={key} onPick={setKey} />
         <TableCard league={league} />
+
+        <AdSlot place="table" />
         <p className="fz-lt-note">
             {`${league.nameAr}: ${league.counts.clubs} نادي و${league.counts.gamesFinished} ماتش خلص. الجدول بيتحدث مع كل نسخة جديدة بعد كل جولة، والأرقام هنا من مصدر حقيقي بتاريخ ${DATA_DATE_AR}.`}
         </p>
@@ -82,6 +85,8 @@ export function LeaguesScreen() {
         <LeagueTabs current={key} onPick={setKey} />
 
         <TableCard league={league} />
+
+        <AdSlot place="table" />
 
         <h3 className="fz-lt-title">آخر النتايج</h3>
         <div className="fz-lt-card">

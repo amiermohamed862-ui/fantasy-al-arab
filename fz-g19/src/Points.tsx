@@ -5,6 +5,7 @@ import { FORMATIONS, FREE_TRANSFERS_PER_ROUND, GW_STATE_LABEL, RoundFix, arClock
 import { PPos, RoundResult, RoundResults, roundPoints, roundResultFor, seasonPoints } from './pointcalc';
 import { FEED_EVENTS_COMPLETE, STAT_SOURCES, hasRoundFeed, roundFeed } from './statsfeed';
 import { Bench, Pitch, attachTeamDrag } from './pitchkit';
+import { AdSlot } from './adslot';
 
 // تاريخ غلاف العدد بأرقام عربية، وشكل الغلاف المعدني (mix-v12) اللي أمير اختاره.
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -206,6 +207,8 @@ export function Points({ ids, captain, vice, bench, formation, players, byId, po
             </div>
             <p className="fz-cv12-line">{lockLine}</p>
         </div>
+
+        <AdSlot place="points" />
 
         <div className="fz-pt-rounds" role="group" aria-label="الجولات">
             {rounds.map((g) => <button type="button" key={g.round} className="fz-pt-round"

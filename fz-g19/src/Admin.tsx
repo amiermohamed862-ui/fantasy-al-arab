@@ -15,11 +15,16 @@ import {
     type AddedPlayer, type LogRow, type Notice, type Recipient,
 } from './adminstore';
 import { HealthPill } from './panelhealth';
+import { AdView } from './adview';
+import {
+    AD_LOOKS, AD_PLACES, AD_SIZES, adsList, lookLabel, newAd, placeLabel, removeAd, sizeLabel,
+    toggleAd, upsertAd, wideImage, type Ad,
+} from './ads';
 import { fingerprint } from './dupe';
 import { millions } from './pitchkit';
 import { notificationPermission, askNotificationPermission } from './notify';
 
-type Sec = 'review' | 'designs' | 'players' | 'texts' | 'alerts' | 'log';
+type Sec = 'review' | 'designs' | 'players' | 'texts' | 'alerts' | 'log' | 'ads';
 
 function arNum(n: number) {
     return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
@@ -337,6 +342,14 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="fz-pa-card">
+            <p className="fz-pa-ch">التحكم في المساحة الإعلانية <small>إعلانك بمكانه وحجمه</small></p>
+            <p className="fz-adm-note">{adsList().length
+                ? `${arNum(adsList().filter((a) => a.on).length)} إعلان شغّال من ${arNum(adsList().length)}.`
+                : 'مفيش إعلان لسه. تضيف صورة أو نص، وتختار مكانه وحجمه.'}</p>
+            <button type="button" className="fz-pa-go" onClick={() => setSec('ads')}>افتح المساحة الإعلانية</button>
+        </div>
+
+        <div className="fz-pa-card">
             <p className="fz-pa-ch">الموجود دلوقتي <small>هيفضل زي ما هو</small></p>
             <div className="fz-pa-chips">
                 <button type="button" className="fz-pa-chip" onClick={() => setSec('review')}>{`محتاج مراجعة (${arNum(rev.length)})`}</button>
@@ -357,6 +370,7 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
         {sec === 'texts' ? <TextsSec flash={flash} /> : null}
         {sec === 'alerts' ? <AlertsSec flash={flash} /> : null}
         {sec === 'log' ? <LogSec /> : null}
+        {sec === 'ads' ? <AdsSec flash={flash} /> : null}
     </>;
 
     return <div className="fz-adm-wrap" role="dialog" aria-modal="true" aria-label="لوحة التحكم">
@@ -696,5 +710,117 @@ function LogSec() {
                 <span className="fz-adm-logwhat">{r.what}</span>
             </div>)}
         </div> : <p className="fz-empty-note">مفيش عمليات متسجلة لسه.</p>}
+    </>;
+}
+
+// ── التحكم في المساحة الإعلانية ─────────────────────────────────
+// أمير بيعمل الإعلان بنفسه: صورة أو نص أو لينك، ويختار مكانه في التطبيق وشكله وحجمه.
+// الإعلان بيتحفظ على الجهاز وبيظهر في التطبيق على طول، على الجهاز ده بس لحد ما يبقى فيه سيرفر.
+function AdsSec({ flash }: { flash: (t: string) => void }) {
+    const [list, setList] = useState<Ad[]>(() => adsList());
+    const [draft, setDraft] = useState<Ad>(() => newAd());
+    const [busy, setBusy] = useState(false);
+
+    const set = (patch: Partial<Ad>) => setDraft((d) => ({ ...d, ...patch }));
+
+    const pickImage = async (file: File | undefined) => {
+        if (!file) return;
+        setBusy(true);
+        try {
+            const image = await wideImage(file);
+            set({ image });
+            flash('الصورة اتقصّت على ١٦:٩.');
+        } catch (e) {
+            flash('الصورة مش مقروءة. جرّب JPG أو PNG.');
+        }
+        setBusy(false);
+    };
+
+    const save = () => {
+        const t = draft.title.trim();
+        if (!t && !draft.image) { flash('اكتب عنوان أو اختار صورة الأول.'); return; }
+        if (!upsertAd(draft)) { flash('التخزين مقفول في المتصفح ده.'); return; }
+        setList(adsList());
+        logAdd(`إعلان (${placeLabel(draft.place)} · ${lookLabel(draft.look)} · ${sizeLabel(draft.size)})${t ? `: ${t}` : ''}`);
+        flash('الإعلان اتحفظ وظهر في التطبيق.');
+    };
+
+    return <>
+        <p className="fz-adm-lead">الإعلان هنا هو مساحة انت بتحطها بنفسك: صورة أو سطر أو لينك. تختار مكانه في التطبيق وشكله وحجمه، وتشوف المعاينة تحت زي ما هي بالظبط.</p>
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">١) الإعلان نفسه</p>
+            <label className="fz-ads-pick">
+                <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; void pickImage(f || undefined); }} />
+                <span className="fz-pa-go">{busy ? 'بتقص الصورة…' : (draft.image ? 'تغيير الصورة' : '+ اختار صورة (١٦:٩)')}</span>
+            </label>
+            {draft.image ? <div className="fz-ads-imgprev" style={{ backgroundImage: `url(${draft.image})` }} role="img" aria-label="صورة الإعلان" /> : null}
+            {draft.image ? <button type="button" className="fz-adm-del" onClick={() => set({ image: '' })}>شيل الصورة</button> : null}
+
+            <label className="fz-adm-field">
+                <span>العنوان</span>
+                <input type="text" value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="مثال: خصم على قمصان النادي" />
+            </label>
+            <label className="fz-adm-field">
+                <span>سطر تحت العنوان (اختياري)</span>
+                <input type="text" value={draft.line} onChange={(e) => set({ line: e.target.value })} placeholder="مثال: العرض لحد آخر الشهر" />
+            </label>
+            <label className="fz-adm-field">
+                <span>نص الزرار (اختياري)</span>
+                <input type="text" value={draft.cta} onChange={(e) => set({ cta: e.target.value })} placeholder="مثال: اعرف أكتر" />
+            </label>
+            <label className="fz-adm-field">
+                <span>اللينك (اختياري)</span>
+                <input type="url" value={draft.link} onChange={(e) => set({ link: e.target.value })} placeholder="https://" inputMode="url" />
+            </label>
+        </div>
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">٢) مكان الإعلان</p>
+            <div className="fz-pa-chips">
+                {AD_PLACES.map((p) => <button type="button" key={p.id}
+                    className={draft.place === p.id ? 'fz-pa-chip is-pick' : 'fz-pa-chip'}
+                    aria-pressed={draft.place === p.id} onClick={() => set({ place: p.id })}>{p.label}</button>)}
+            </div>
+            <p className="fz-adm-note">{(AD_PLACES.find((p) => p.id === draft.place) || AD_PLACES[0]).where}</p>
+
+            <p className="fz-pa-ch" style={{ marginTop: 6 }}>٣) الشكل</p>
+            <div className="fz-pa-chips">
+                {AD_LOOKS.map((l) => <button type="button" key={l.id}
+                    className={draft.look === l.id ? 'fz-pa-chip is-pick' : 'fz-pa-chip'}
+                    aria-pressed={draft.look === l.id} onClick={() => set({ look: l.id })}>{l.label}</button>)}
+            </div>
+            <p className="fz-adm-note">{(AD_LOOKS.find((l) => l.id === draft.look) || AD_LOOKS[0]).note}</p>
+
+            <p className="fz-pa-ch" style={{ marginTop: 6 }}>٤) الحجم</p>
+            <div className="fz-pa-chips">
+                {AD_SIZES.map((z) => <button type="button" key={z.id}
+                    className={draft.size === z.id ? 'fz-pa-chip is-pick' : 'fz-pa-chip'}
+                    aria-pressed={draft.size === z.id} onClick={() => set({ size: z.id })}>{z.label}</button>)}
+            </div>
+            <p className="fz-adm-note">{(AD_SIZES.find((z) => z.id === draft.size) || AD_SIZES[1]).note}</p>
+        </div>
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">المعاينة <small>زي ما هي في التطبيق بالظبط</small></p>
+            <div className="fz-ads-preview">
+                <AdView ad={draft} />
+            </div>
+            <button type="button" className="fz-adm-primary" onClick={save}>{draft.id && list.some((x) => x.id === draft.id) ? 'حفظ التعديل' : 'حفظ الإعلان'}</button>
+        </div>
+
+        <div className="fz-pa-card">
+            <p className="fz-pa-ch">إعلاناتك <small>{list.length ? `${arNum(list.length)} محفوظ` : 'مفيش حاجة محفوظة'}</small></p>
+            {list.length ? list.map((a) => <div className="fz-pa-brow" key={a.id}>
+                <span>{`${(a.title || 'إعلان').slice(0, 22)} · ${placeLabel(a.place)} · ${lookLabel(a.look)} · ${sizeLabel(a.size)}${a.on ? '' : ' · مقفول'}`}</span>
+                <span className="fz-ads-btns">
+                    <button type="button" className="fz-adm-del" onClick={() => { setDraft(a); flash('الإعلان اتفتح للتعديل.'); }}>تعديل</button>
+                    <button type="button" className="fz-adm-del" onClick={() => { toggleAd(a.id); setList(adsList()); logAdd(`${a.on ? 'قفل' : 'تشغيل'} إعلان: ${a.title || a.id}`); }}>{a.on ? 'اقفل' : 'شغّل'}</button>
+                    <button type="button" className="fz-adm-del" onClick={() => { removeAd(a.id); setList(adsList()); logAdd(`حذف إعلان: ${a.title || a.id}`); }}>امسح</button>
+                </span>
+            </div>) : <p className="fz-adm-note">لسه مفيش إعلان محفوظ.</p>}
+        </div>
+
+        <p className="fz-adm-note">الإعلان بيتحفظ على الجهاز ده وبيظهر في التطبيق على طول. الفانز مش هيشوفوه غير لما يبقى فيه سيرفر يوزّع المحتوى — نفس قاعدة أي تعديل من اللوحة.</p>
     </>;
 }
