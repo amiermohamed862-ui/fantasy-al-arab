@@ -85,7 +85,10 @@ const LeaguesScreen = lazyScreen(() => import('./Leagues'), (m) => m.LeaguesScre
 const StandingsScreen = lazyScreen(() => import('./Leagues'), (m) => m.StandingsScreen);
 const CoachesScreen = lazyScreen(() => import('./Coaches'), (m) => m.CoachesScreen);
 // لوحة التحكم: شاشة لوحدها وبتتحمّل أول مرة بس (مش في الباندل الأساسي).
-const AdminGate = lazyScreen(() => import('./Admin'), (m) => m.AdminGate);
+// لوحة التحكم مالهاش أي وجود في باندل الفانز: الـimport نفسه بيتشال وقت البيلد (__OWNER__=false).
+const AdminGate = __OWNER__
+    ? lazyScreen(() => import('./Admin'), (m) => m.AdminGate)
+    : (() => null);
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
@@ -1372,8 +1375,8 @@ export function App() {
             clear();
             timer = window.setTimeout(() => {
                 holdAt.current = Date.now();
+                // نسخة ٢: الضغطة المطولة مبتعملش أي حاجة خالص (طلب أمير ١/١).
                 if (__OWNER__) setBioOpen(true);
-                else setAdminOpen(true);
             }, 700);
         };
         document.addEventListener('touchstart', start, { passive: true } as EventListenerOptions);
@@ -2828,9 +2831,9 @@ export function App() {
                 setSheet(null); goTab(t);
             }} />
             {bioOpen ? <BioGate
-                onPass={() => { setBioOpen(false); setAdminOpen(true); }}
+                onPass={() => { if (__OWNER__) { setBioOpen(false); setAdminOpen(true); } }}
                 onClose={() => setBioOpen(false)} /> : null}
-            {adminOpen ? <Suspense fallback={null}>
+            {__OWNER__ && adminOpen ? <Suspense fallback={null}>
                 <AdminGate onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
             </Suspense> : null}
         </div>
