@@ -11,6 +11,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
   </head>
   <body>
+    <script>
+      /* الجهاز ده بقى جهاز مالك: من هنا ورايح اللينك العادي (index.html) بيحوّله
+         لنسخة المالك دي على طول. الرجوع: افتح اللينك بـ?fan=1 مرة واحدة. */
+      try { localStorage.setItem('fantasy-arab.owner.v1', '1'); } catch (e) {}
+    </script>
     <div id="root"></div>
     <script>
       (function () {

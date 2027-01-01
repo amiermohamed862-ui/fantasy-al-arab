@@ -1369,33 +1369,57 @@ export function App() {
     const holdAt = useRef(0);
     useEffect(() => {
         let timer: number | undefined;
-        const clear = () => { if (timer) { window.clearTimeout(timer); timer = undefined; } };
+        let sx = 0, sy = 0, tracking = false;
+        const clear = () => {
+            if (timer) { window.clearTimeout(timer); timer = undefined; }
+            tracking = false;
+        };
         const start = (e: Event) => {
             const t = e.target as HTMLElement | null;
             if (!t || typeof t.closest !== 'function') return;
             // علامة التطبيق في شريط الشاشة، أو تاب «المزيد» كمدخل مضمون في أي شاشة.
             if (!t.closest('.fz-screen-icons') && !t.closest('[data-tab="more"]')) return;
             clear();
+            const p = (e as TouchEvent).touches && (e as TouchEvent).touches[0];
+            sx = p ? p.clientX : 0;
+            sy = p ? p.clientY : 0;
+            tracking = true;
             timer = window.setTimeout(() => {
                 holdAt.current = Date.now();
                 // نسخة ٢: الضغطة المطولة مبتعملش أي حاجة خالص (طلب أمير ١/١).
                 if (__OWNER__) setBioOpen(true);
             }, 700);
         };
+        // الصبع بيرتعش شوية وهو مثبّت على الزرار: قبل كده أي `touchmove` (حتى ١px)
+        // كان بيلغي الضغطة، فالضغطة كانت بتفشل على الموبايل. دلوقتي السحب الحقيقي بس
+        // (أكتر من ١٢px) هو اللي بيلغيها.
+        const move = (e: Event) => {
+            if (!tracking) return;
+            const p = (e as TouchEvent).touches && (e as TouchEvent).touches[0];
+            if (!p) return;
+            if (Math.abs(p.clientX - sx) > 12 || Math.abs(p.clientY - sy) > 12) clear();
+        };
+        // قائمة السياق/اختيار النص على أندرويد كانت بتقدر تلغي الضغطة كمان.
+        const noMenu = (e: Event) => {
+            const t = e.target as HTMLElement | null;
+            if (t && typeof t.closest === 'function' && (t.closest('.fz-tabs') || t.closest('.fz-screen-icons'))) e.preventDefault();
+        };
         document.addEventListener('touchstart', start, { passive: true } as EventListenerOptions);
         document.addEventListener('mousedown', start);
+        document.addEventListener('touchmove', move, { passive: true } as EventListenerOptions);
         document.addEventListener('touchend', clear);
-        document.addEventListener('touchmove', clear);
         document.addEventListener('touchcancel', clear);
         document.addEventListener('mouseup', clear);
+        document.addEventListener('contextmenu', noMenu);
         return () => {
             clear();
             document.removeEventListener('touchstart', start);
             document.removeEventListener('mousedown', start);
+            document.removeEventListener('touchmove', move);
             document.removeEventListener('touchend', clear);
-            document.removeEventListener('touchmove', clear);
             document.removeEventListener('touchcancel', clear);
             document.removeEventListener('mouseup', clear);
+            document.removeEventListener('contextmenu', noMenu);
         };
     }, []);
     const [alertsLog, setAlertsLog] = useLocalState<MatchAlert[]>('fantasy-arab.alertslog.v1', []);

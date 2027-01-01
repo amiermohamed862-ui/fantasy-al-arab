@@ -119,18 +119,21 @@ check('R7', 'الإعلانات: الحقول الجديدة ليها قيم ا�
 });
 
 // ── R8: ملعب اسكاوتنج من غير أي علامة جانب القميص (قرار أمير ١/١ مساءً) ──
-check('R8', 'ملعب اسكاوتنج: مفيش أي علامة جانب القميص — لا نقطة ولا شارة', () => {
+check('R8', 'ملاعب اسكاوتنج والأكثر ترشيحًا: مفيش أي علامة جانب القميص', () => {
     const sc = srcFile('Scout.tsx');
     must(!sc.includes('fz-scout-slot-dot'), 'Scout.tsx: لسه فيه النقطة الليمون');
     must(!sc.includes('NomBadges'), 'Scout.tsx: لسه بيرسم شارات');
     must(!sc.includes('fz-scout-badge'), 'Scout.tsx: لسه فيه كود شارات');
+    must(!sc.includes('fz-scout-count'), 'Scout.tsx: لسه فيه شارة العدد جانب القميص في «الأكثر ترشيحًا»');
     const css = read(path.join(src, 'style.css'));
     must(!css.includes('fz-scout-slot-dot'), 'style.css: لسه فيه ستايل النقطة');
     must(!css.includes('fz-scout-badge'), 'style.css: لسه فيه ستايل الشارات');
+    must(!css.includes('fz-scout-count'), 'style.css: لسه فيه ستايل شارة العدد');
     const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
     must(!bundles.includes('fz-scout-slot-dot'), 'الباندل: لسه فيه النقطة');
     must(!bundles.includes('fz-scout-badge'), 'الباندل: لسه فيه الشارات');
-    return 'مفيش نقطة ولا شارة ولا أي حاجة جانب القميص';
+    must(!bundles.includes('fz-scout-count'), 'الباندل: لسه فيه شارة العدد');
+    return 'مفيش نقطة ولا شارة ولا شارة عدد جانب القميص';
 });
 
 // ── R9: الدكة اتشالت من ملعب اسكاوتنج — ١٥ خانة على الملعب ──
@@ -202,6 +205,36 @@ check('R12', 'ملعب اسكاوتنج بنفس تخطيط انتقالات: ن
         'حشوة صفوف اسكاوتنج مختلفة عن حشوة انتقالات');
     must(srcFile('pitchkit.tsx').includes('paddingInline: pads[pos]'), 'pitchkit: صفوف انتقالات اتغيرت');
     return 'نفس الكلاسات + نفس حشوة الصفوف (PITCH_PAD = PAD_XV)';
+});
+
+// ── R13: الضغطة المطولة على «المزيد» لازم تفتح لوحة المالك ──
+check('R13', 'الضغطة المطولة على «المزيد» بتفتح بوابة المالك وباندل المالك فيه المدخل', () => {
+    const app = srcFile('App.tsx');
+    must(/if \(__OWNER__\) setBioOpen\(true\)/.test(app), 'App.tsx: الضغطة المطولة مش بتفتح بوابة المالك');
+    must(app.includes("closest('[data-tab=\"more\"]')"), 'App.tsx: تاب «المزيد» مش من مداخل الضغطة');
+    must(/addEventListener\('touchmove', move/.test(app), 'App.tsx: أي حركة إيد بتلغي الضغطة (touchmove مش متسامح)');
+    must(/\? p\.clientX : 0/.test(app) || /clientX - sx/.test(app), 'App.tsx: مفيش قياس لحركة الصبع');
+    must(/> 12/.test(app), 'App.tsx: مفيش حد للحركة المسموحة');
+    const ctl = distFiles().find((f) => /^control\.[A-Za-z0-9]+\.js$/.test(f));
+    must(ctl, 'مفيش control.*.js في البيلد');
+    const t = read(path.join(dist, ctl));
+    for (const mark of ['fz-lk-fp-txt', 'fz-lk-step', 'fz-adm-gate']) {
+        must(t.includes(mark), `باندل المالك ${ctl} فاقد «${mark}» — الضغطة مش هتوصل للوحة`);
+    }
+    return 'المدخل موجود في باندل المالك + تسامح ١٢px لحركة الصبع';
+});
+
+// ── R14: جهاز المالك بيفضل على نسخة المالك ──
+check('R14', 'جهاز فتح نسخة المالك مرة بيفضل عليها واللينك العادي بيوديه لها', () => {
+    const idx = read(path.join(root, 'web/index.html'));
+    must(idx.includes('fantasy-arab.owner.v1'), 'index.html: مفيش علامة جهاز المالك');
+    must(idx.includes("location.replace('/control.html?app=1')"), 'index.html: مفيش تحويل لنسخة المالك');
+    must(idx.includes('fan=1'), 'index.html: مفيش طريق رجوع لنسخة الفانز (?fan=1)');
+    const ctl = read(path.join(root, 'web/control.html'));
+    must(/localStorage\.setItem\('fantasy-arab\.owner\.v1', '1'\)/.test(ctl), 'control.html: مش بيسجّل إن الجهاز جهاز مالك');
+    const built = read(path.join(dist, 'index.html'));
+    must(/control\.html\?app=1/.test(built), 'dist/index.html: التحويل مش موجود بعد البيلد');
+    return 'علامة الجهاز + تحويل اللينك العادي لنسخة المالك (والرجوع بـ?fan=1)';
 });
 
 // ── التقرير ──

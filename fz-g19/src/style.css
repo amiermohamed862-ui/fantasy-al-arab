@@ -502,7 +502,8 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
     background: #0c0e11;
 }
 .fz-screen-title { font-size: 15px; font-weight: 700; }
-.fz-screen-icons { display: inline-flex; gap: 10px; color: var(--fz-lime); }
+.fz-screen-icons { display: inline-flex; gap: 10px; color: var(--fz-lime);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .fz-screen-icons svg { display: block; width: 20px; height: 20px; }
 .fz-notready { margin: 14px 12px 0; padding: 26px 16px; border: 1px solid var(--fz-line); border-radius: 18px; background: var(--fz-surface); text-align: center; }
 .fz-notready-title { margin: 0 0 5px; font-size: 14px; font-weight: 700; }
@@ -711,6 +712,11 @@ html, body, #root, .fz-app, .fz-app * { -webkit-tap-highlight-color: transparent
 .fz-tab {
     flex: 1 1 0;
     min-width: 0;
+    /* الضغطة المطولة على التاب/العلامة: اختيار النص أو قائمة السياق على أندرويد
+       كان ممكن يلغي الضغطة، فبنمنعهم هنا. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1217,7 +1223,6 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
     font-size: 12px;
     font-weight: 800;
 }
-.fz-scout-count { font-size: 10px; font-weight: 600; color: var(--fz-muted); }
 .fz-scout-empty {
     margin: 12px 0 0;
     padding: 18px 14px;
@@ -1943,23 +1948,7 @@ button.fz-cr-art { width: 100%; border: 0; padding: 8px; cursor: zoom-in; color:
 .fz-extras-ways { display: grid; gap: 8px; margin-top: 4px; }
 .fz-save:disabled { background: #2a2f36; color: #7d858f; cursor: default; }
 
-/* ---------- the most-nominated eleven ---------- */
-.fz-scout-count {
-    position: absolute;
-    top: -3px;
-    inset-inline-end: -4px;
-    display: grid;
-    place-items: center;
-    min-width: 14px;
-    height: 14px;
-    padding: 0 3px;
-    border-radius: 999px;
-    background: var(--fz-lime);
-    color: #0a0b0d;
-    font-size: 8.5px;
-    font-weight: 900;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-}
+
 .fz-scout-top { margin-top: 8px; }
 .fz-top .fz-scout-pitch { margin: 4px 0 0; }
 .fz-extras-empty { margin: 2px 0; color: #4a545f; font-size: 10.5px; font-weight: 700; text-align: center; }

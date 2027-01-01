@@ -56,7 +56,6 @@ function RankSlot({ entry, pos, count, onOpen }: {
             <span className="fz-kit-wrap">
                 <Kit club={entry.clubId} />
                 <ShirtMark club={entry.clubId} num={entry.num} />
-                <span className="fz-scout-count">{count}</span>
             </span>
             <span className="fz-name">{shortName(entry.name)}</span>
             <span className="fz-club">{entry.clubName}</span>

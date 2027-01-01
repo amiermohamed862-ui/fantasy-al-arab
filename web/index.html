@@ -24,6 +24,20 @@
     </style>
   </head>
   <body>
+    <script>
+      /* باب أمير: أول ما نسخة المالك (control.html) تتفتح على جهاز، الجهاز ده بيتعلّم
+         (fantasy-arab.owner.v1). من بعدها اللينك العادي — حتى لو من أيقونة الشاشة
+         الرئيسية — بيوديه لنسخة المالك على طول، ومحدش تاني بياخد غير نسخة الفانز.
+         سبب ده: الضغطة المطولة على «المزيد» متعمّد إنها متعملش حاجة في نسخة الفانز،
+         وكان بيروح للنسخة الغلط ويحسب إن اللوحة اتكسرت.
+         للرجوع لنسخة الفانز على نفس الجهاز: افتح اللينك بـ?fan=1 مرة واحدة. */
+      (function () {
+        try {
+          if (/[?&]fan=1(&|$)/.test(location.search)) { localStorage.removeItem('fantasy-arab.owner.v1'); return; }
+          if (localStorage.getItem('fantasy-arab.owner.v1') === '1') location.replace('/control.html?app=1');
+        } catch (e) { /* التخزين مقفول: بنسيب نسخة الفانز */ }
+      })();
+    </script>
     <div id="root"></div>
     <script>
       /* بعض الاستضافات (زي معاينة الملف في sandbox) بتمنع localStorage،
