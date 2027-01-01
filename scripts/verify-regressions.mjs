@@ -118,18 +118,21 @@ check('R7', 'الإعلانات: الحقول الجديدة ليها قيم ا�
     return 'قيم افتراضية للتكبير والإزاحة';
 });
 
-// ── R8: شارات الترشيح على ملعب اسكاوتنج: الرسم + ✓ بس (العدد اتشال) ──
-check('R8', 'شارات الملعب: شعار/طيّارة + ✓، ومفيش عدد على القميص', () => {
+// ── R8: شارات الترشيح على ملعب اسكاوتنج: الرسم + ✓ + العدد (أمير رجّع العدد ١/١) ──
+check('R8', 'شارات الملعب: شعار/طيّارة + ✓ + العدد', () => {
     const sc = srcFile('Scout.tsx');
     const start = sc.indexOf('function NomBadges');
     const end = sc.indexOf('function ScoutSlot');
     must(start > 0 && end > start, 'Scout.tsx: مش لاقي NomBadges');
     const block = sc.slice(start, end);
     must(block.includes('fz-scout-badge-tick'), 'NomBadges: مفيش علامة ✓');
-    must(!block.includes('fz-scout-badge-n'), 'NomBadges: لسه بيرسم العدد على الملعب');
+    const atN = block.indexOf('fz-scout-badge-n');
+    must(atN > 0, 'NomBadges: مفيش العدد على الملعب');
+    must(atN < block.indexOf('fz-scout-badge-tick'), 'NomBadges: العدد لازم يبقى قبل ✓ (على اليمين)');
     const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
     must(bundles.includes('fz-scout-badge-tick'), 'الباندل: مفيش ✓ في شارات الملعب');
-    return 'شارة = رسم + ✓، والعدد في شاشة التفصيل بس';
+    must(bundles.includes('fz-scout-badge-n'), 'الباندل: مفيش العدد في شارات الملعب');
+    return 'شارة = رسم + ✓ + العدد';
 });
 
 // ── R9: الدكة اتشالت من ملعب اسكاوتنج — ١٥ خانة على الملعب ──
