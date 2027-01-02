@@ -4375,10 +4375,22 @@ html[data-lite] .fz-app * {
 .fz-bd-n { flex: none; min-width: 20px; text-align: end; font-size: 13px; font-weight: 900; color: var(--fz-lime); }
 .fz-extras-card-btn { font: inherit; text-align: center; cursor: pointer; }
 
-/* ===== منع اختيار النص في كل التطبيق (طلب أمير ٢/١) =====
-   الضغط المطول كان بيعلّم كلمة ويطلع مقابض تحديد وقائمة نسخ في أي مكان.
-   الحقول (باسورد/بحث/أي كتابة) لسه قابلة للتحديد والكتابة عادي — القاعدة اللي تحتها. */
+/* ===== النسخ واللصق شغال في التطبيق (طلب أمير ٢/١ — النسخة الأخيرة) =====
+   قبل كده كان مقفول على مستوى الصفحة كلها عشان الضغطة المطوّلة ماكانتش تعلّم كلام.
+   دلوقتي: نص التطبيق كله (أسماء لاعبين ومدربين وجداول وأخبار) بيتحدد ويتنسخ،
+   والحقول (كتابة/بحث/باسورد) بتاخد لصق وتحديد عادي.
+   اللي لسه مش بيتحدد: الشرايط والتابات والأيقونات وطبقة «تحديد مساحة» ومقابض السحب
+   — دي أزرار مش نص، والتحديد فيها كان بيبوّظ اللمس. */
 html, body, body * {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+.fz-tabs, .fz-tabs *, .fz-screen-icons, .fz-screen-icons *,
+.fz-clip-layer, .fz-clip-layer *,
+.fz-kit-wrap, .fz-bench-kit, [data-nosel], [data-nosel] * {
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;

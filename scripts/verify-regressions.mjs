@@ -498,6 +498,16 @@ check('R31', 'محرّر التحديد: تعتيم خفيف على الصفحة
     return 'تعتيم + شريط معتم';
 });
 
+// ── R32: النسخ واللصق شغال في التطبيق (وممنوع على الشرايط والتابات) ──
+check('R32', 'النسخ واللصق: نص التطبيق بيتحدد ويتنسخ، والشرايط والتابات وطبقة التحديد مش بتتحدد', () => {
+    const css = read(path.join(root, 'fz-g19/src/style.css'));
+    must(/html, body, body \* \{[^}]*user-select: text/.test(css), 'style: التحديد لسه مقفول على مستوى الصفحة');
+    must(/\.fz-tabs, \.fz-tabs \*[\s\S]{0,400}user-select: none/.test(css), 'style: التابات لسه قابلة للتحديد (هتبوّظ اللمس)');
+    must(/\.fz-clip-layer[\s\S]{0,200}user-select: none/.test(css), 'style: طبقة التحديد لسه قابلة للتحديد');
+    must(/input, textarea, select, \[contenteditable/.test(css), 'style: الحقول مش مضمونة للتحديد');
+    return 'نص قابل للنسخ + شرايط محمية';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
