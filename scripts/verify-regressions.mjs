@@ -520,6 +520,19 @@ check('R33', 'الملاعب: نقاطي وفريقي وانتقالات واس�
     return 'ملعب واحد في كل التابات';
 });
 
+// ── R34: إعادة هيكلة «تحديد مساحة» — دوس بيختار، أوامر سياقية، شريط وضع تعديل، ستاك تراجع ──
+check('R34', 'وضع التعديل: الدوس بيختار العنصر، الأوامر سياقية، شريط «وضع التعديل/خلصت»، وتراجع بستاك', () => {
+    const ce = read(path.join(root, 'fz-g19/src/clipedit.tsx'));
+    const css = read(path.join(root, 'fz-g19/src/style.css'));
+    must(ce.includes('دوسة واحدة = اختيار العنصر'), 'clipedit: الدوس لسه مش بيختار عنصر');
+    must(ce.includes('fz-clip-top') && ce.includes('خلصت'), 'clipedit: مفيش شريط وضع تعديل/خلصت');
+    must(ce.includes('hasText') && ce.includes('كل الأوامر'), 'clipedit: الأوامر لسه مش سياقية');
+    must(ce.includes('readHist') && ce.includes('undoSteps'), 'clipedit: مفيش ستاك تراجع');
+    must(/snapshot\(\);/.test(ce), 'clipedit: مفيش حفظ حالة قبل التعديل');
+    must(/\.fz-clip-toprow \{/.test(css), 'style: صف أزرار الشريط العلوي مش متعرّف');
+    return 'دوس + سياقي + ستاك';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');

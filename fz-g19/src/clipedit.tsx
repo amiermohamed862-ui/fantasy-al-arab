@@ -76,6 +76,7 @@ function newId(): string {
 }
 
 export function addClip(c: Omit<Clip, 'id' | 'at'>): boolean {
+    snapshot();
     const list = read();
     // نفس العنصر + نفس النوع: بنحدّثه بدل ما نكرّره (النقل والحجم بيتجمعوا).
     const i = list.findIndex((x) => x.sel === c.sel && x.kind === c.kind);
@@ -93,14 +94,37 @@ export function addClip(c: Omit<Clip, 'id' | 'at'>): boolean {
     return write(list);
 }
 
-export function undoClip(): Clip | null {
-    const list = read();
-    const last = list.pop() || null;
-    write(list);
-    return last;
+// ستاك تراجع حقيقي: كل تعديل بيحفظ صورة كاملة للحالة اللي قبله،
+// فـ«تراجع» بيرجّع خطوة ورا خطوة (لحد ٣٠ خطوة) مش خطوة واحدة بس.
+const HKEY = 'fantasy-arab.clips.hist.v1';
+function readHist(): string[] {
+    try {
+        const raw = window.localStorage.getItem(HKEY);
+        const list = raw ? JSON.parse(raw) : null;
+        return Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
+    } catch (e) { return []; }
+}
+function writeHist(h: string[]): void {
+    try { window.localStorage.setItem(HKEY, JSON.stringify(h.slice(-30))); } catch (e) { /* مقفول */ }
+}
+function snapshot(): void {
+    const h = readHist();
+    h.push(JSON.stringify(read()));
+    writeHist(h);
 }
 
-export function resetClips(): void { write([]); }
+export function undoSteps(): number { return readHist().length; }
+
+export function undoClip(): boolean {
+    const h = readHist();
+    const prev = h.pop();
+    if (prev === undefined) return false;
+    writeHist(h);
+    try { write(JSON.parse(prev) as Clip[]); } catch (e) { return false; }
+    return true;
+}
+
+export function resetClips(): void { snapshot(); write([]); }
 
 // ── مسار العنصر ────────────────────────────────────────────────
 function pathOf(el: Element): string {
@@ -443,6 +467,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const [pending, setPending] = useState<'ad' | 'blank' | null>(null);
     const [spot, setSpot] = useState<{ sel: string; text: string; label: string; x: number; y: number; w: number; h: number } | null>(null);
     const [sizeId, setSizeId] = useState<string>('banner');
+    const [showAll, setShowAll] = useState(false);
     // الهايلايت: كل اللي جوّه الإطار، وكلمة مختارة، ونص جديد
     const [inside, setInside] = useState<Box[]>([]);
     const [words, setWords] = useState<Box[]>([]);
@@ -677,7 +702,17 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         const s = startRef.current;
         startRef.current = null;
         if (!s || !rect) return;
-        if (rect.w < 24 || rect.h < 24) { setRect(null); return; }
+        // دوسة واحدة = اختيار العنصر اللي تحت الصباع (الأساس في الوضع الجديد)
+        if (rect.w < 24 || rect.h < 24) {
+            const hit = pickAt({ x: rect.x + 1, y: rect.y + 1, w: 2, h: 2 });
+            const tt = hit ? asTarget(hit) : null;
+            if (!tt) { setRect(null); return; }
+            const b = tt.el.getBoundingClientRect();
+            const r = { x: b.left, y: b.top, w: b.width, h: b.height };
+            setRect(r); setTarget(tt); setInside(pickAll(r)); setPhase('actions');
+            setMsg(`اتحدد: ${tt.label}`);
+            return;
+        }
         const t = pickTarget({ x: rect.x, y: rect.y, w: rect.w, h: rect.h });
         if (!t) { setMsg('مفيش حاجة تحت الإطار — جرّب تحيط الجزء نفسه'); setRect(null); return; }
         setTarget(t); setPhase('actions');
@@ -763,10 +798,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     };
 
     const undo = () => {
-        const c = undoClip();
+        const ok = undoClip();
         ping(); applyClips();
         setN(clipCount());
-        setMsg(c ? 'رجّعنا آخر تعديل' : 'مفيش تعديلات');
+        setMsg(ok ? 'رجّعنا خطوة' : 'مفيش تعديلات');
     };
 
     const resetAll = () => {
@@ -778,6 +813,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     };
 
     const tb = target ? target.el.getBoundingClientRect() : null;
+    // الأوامر اللي تخص العنصر المحدد بس
+    const hasText = !!(target && (target.el.innerText || '').trim().length > 1);
+    const hasKids = !!(target && target.el.querySelectorAll('*').length >= 3);
+    const undoLeft = undoSteps();
     const hint = spot ? 'أكّد المكان اللي تحته' : phase === 'size' ? 'اختار مقاس المساحة الفاضية'
         : phase === 'dest' && pending === 'ad' ? 'دوس على المكان اللي عايز تحط الإعلان جنبه'
             : phase === 'dest' && pending === 'blank' ? 'دوس على المكان اللي عايز تحط المساحة جنبه'
@@ -791,18 +830,27 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     return <div className={`fz-clip-layer fz-clip-look-${look}`} role="dialog" aria-modal="true" aria-label="تحديد مساحة"
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {look === 'b' ? <div className="fz-clip-scrim" aria-hidden="true" /> : null}
+        <div className="fz-clip-top">
+            <span className="fz-clip-mode"><i />وضع التعديل</span>
+            <span className="fz-clip-steps">{n ? `${arNum(n)} تعديل` : 'مفيش تعديلات'}</span>
+            <button type="button" className="fz-clip-done" onClick={onClose}>خلصت</button>
+            <span className="fz-clip-toprow">
+                <button type="button" className="fz-clip-topbtn" onClick={undo} disabled={!undoLeft}>
+                    تراجع{undoLeft ? ` (${arNum(undoLeft)})` : ''}
+                </button>
+                <button type="button" className="fz-clip-topbtn" onClick={resetAll}>رجّع الأصل</button>
+                <span className="fz-clip-tip">دوس على أي حاجة تختارها</span>
+            </span>
+        </div>
         <div className="fz-clip-bar">
             {phase === 'pick'
                 ? <>
-                    <span className="fz-clip-title">تحديد مساحة</span>
+                    <span className="fz-clip-title">دوس على أي حاجة تختارها</span>
                     <span className="fz-clip-count">{n ? `${arNum(n)} تعديل` : 'مفيش تعديلات'}</span>
                 </>
                 : <span className="fz-clip-inside">{inside.length ? `${arNum(inside.length)} جوه التحديد` : 'التحديد جاهز'}</span>}
             {look === 'b' && phase === 'pick'
-                ? <>
-                    <button type="button" className="fz-clip-barbtn" onClick={undo}>تراجع</button>
-                    <button type="button" className="fz-clip-barbtn" onClick={resetAll}>رجّع الأصل</button>
-                </>
+                ? <button type="button" className="fz-clip-barbtn" onClick={() => setMsg('اسحب بإصبعك حوالين أي جزء تحدد مساحة')}>حدد مساحة</button>
                 : null}
             <span className="fz-clip-navgroup">
                 <button type="button" className="fz-clip-barbtn fz-clip-nav" onClick={() => goto(-1)} aria-label="التاب اللي قبله">›</button>
@@ -847,7 +895,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         {phase === 'pick' && !rect
             ? <div className="fz-clip-empty">
                 <span className="fz-clip-empty-t">تحديد مساحة</span>
-                <span className="fz-clip-empty-s">اسحب بإصبعك حوالين أي جزء على الشاشة، وبعدين اختار تعمل فيه إيه.</span>
+                <span className="fz-clip-empty-s">دوس على أي حاجة في الصفحة (لاعب، كارت، سطر، كلام) وهي هتتحدد، وبعدين اختار تعمل فيها إيه. أو اسحب إطار لو عايز تحدد مساحة.</span>
             </div>
             : null}
         {hint && phase !== 'text' && phase !== 'size' && !spot ? <p className="fz-clip-hint">{hint}</p> : null}
@@ -856,22 +904,38 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
 
         {phase === 'actions' && target
             ? <div className="fz-clip-sheet">
-                <p className="fz-clip-target">{`الجزء المختار: «${target.label}»`}</p>
+                <p className="fz-clip-target">
+                    <span className="fz-clip-picked">{target.label}</span>
+                    <span className="fz-clip-kind">{hasText ? 'كلام' : hasKids ? 'خانة' : 'جزء'}</span>
+                </p>
                 <div className="fz-clip-acts">
-                    <button type="button" className="fz-clip-act is-del" onClick={() => act('hide')}>امسح</button>
-                    <button type="button" className="fz-clip-act is-del" onClick={() => act('hidebox')}>امسح الخانة</button>
-                    <button type="button" className="fz-clip-act is-mark" onClick={() => act('mark')}>علّم</button>
-                    <button type="button" className="fz-clip-act" onClick={() => act('move')}>زحزح</button>
-                    <button type="button" className="fz-clip-act" onClick={() => act('scale')}>كبّر/صغّر</button>
-                    <button type="button" className="fz-clip-act" onClick={() => act('dest')}>مكان تاني</button>
-                    <button type="button" className="fz-clip-act" onClick={() => act('font+')}>كبّر الكلام</button>
-                    <button type="button" className="fz-clip-act" onClick={() => act('font-')}>صغّر الكلام</button>
-                    <button type="button" className="fz-clip-act is-del" onClick={() => act('word')}>امسح كلمة</button>
-                    <button type="button" className="fz-clip-act is-add" onClick={() => act('text')}>ضيف كلمات</button>
-                    <button type="button" className="fz-clip-act is-add" onClick={() => act('ad')}>أضف إعلان</button>
-                    <button type="button" className="fz-clip-act is-add" onClick={() => act('blank')}>مساحة فاضية</button>
+                    <button type="button" className="fz-clip-act is-del" onClick={() => act('hide')}><i>✕</i>امسح</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('move')}><i>✥</i>زحزح</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('scale')}><i>⤢</i>كبّر/صغّر</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('dest')}><i>↦</i>مكان تاني</button>
+                    {hasText
+                        ? <>
+                            <button type="button" className="fz-clip-act" onClick={() => act('font+')}><i>A+</i>كبّر الكلام</button>
+                            <button type="button" className="fz-clip-act" onClick={() => act('font-')}><i>A−</i>صغّر الكلام</button>
+                            <button type="button" className="fz-clip-act is-del" onClick={() => act('word')}><i>⌫</i>امسح كلمة</button>
+                            <button type="button" className="fz-clip-act is-add" onClick={() => act('text')}><i>＋</i>ضيف كلمات</button>
+                        </>
+                        : null}
+                    {showAll
+                        ? <>
+                            <button type="button" className="fz-clip-act is-del" onClick={() => act('hidebox')}><i>▭</i>امسح الخانة</button>
+                            <button type="button" className="fz-clip-act is-mark" onClick={() => act('mark')}><i>★</i>علّم</button>
+                            <button type="button" className="fz-clip-act is-add" onClick={() => act('ad')}><i>▤</i>أضف إعلان</button>
+                            <button type="button" className="fz-clip-act is-add" onClick={() => act('blank')}><i>▢</i>مساحة فاضية</button>
+                        </>
+                        : null}
                 </div>
-                <button type="button" className="fz-clip-again" onClick={reset}>اختار جزء تاني</button>
+                <div className="fz-clip-sheet-foot">
+                    <button type="button" className="fz-clip-again" onClick={reset}>جزء تاني</button>
+                    <button type="button" className="fz-clip-again is-more" onClick={() => setShowAll((v) => !v)}>
+                        {showAll ? 'أوامر أقل' : 'كل الأوامر'}
+                    </button>
+                </div>
             </div>
             : null}
 
