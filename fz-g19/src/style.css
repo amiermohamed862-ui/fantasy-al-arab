@@ -3420,6 +3420,31 @@ img {
 .fz-sq-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .fz-sq-none { font-size: 10px; color: var(--fz-muted); }
 .fz-sq .fz-scout-flow-title { font-size: 13px; }
+/* نقاط اللاعب على قميص التشكيلة الترشيحية */
+.fz-sq-points {
+    position: absolute;
+    top: -3px;
+    inset-inline-end: -4px;
+    display: grid;
+    place-items: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: var(--fz-lime);
+    color: #0a0b0d;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 1px 3px rgba(0,0,0,.55);
+}
+.fz-sq-pitch { margin: 4px 0 0; }
+/* إجمالي الترشيحات تحت تفصيل اللاعب */
+.fz-bd-total { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 10px 0 0; padding: 9px 12px; border-radius: 12px;
+    border: 1px solid rgba(212,255,63,.30); background: rgba(212,255,63,.10);
+    font-size: 11.5px; font-weight: 800; color: #dfe6ee; }
+.fz-bd-total b { font-size: 13px; font-weight: 900; color: var(--fz-lime); }
 .fz-sq .fz-scout-flow-head { margin-bottom: 6px; }
 
 

@@ -227,6 +227,38 @@ function readSquadIds(): string[] {
     }
 }
 
+// قميص في «التشكيلة الترشيحية»: نفس قميص اسكاوتنج، ومعاه نقاط اللاعب.
+// النقطة = شخص واحد رشّحه (قاعدة أمير: الشخص بيدي اللاعب ترشيح واحد، فالنقطة لكل شخص).
+function SqSlot({ entry, pos, points, onOpen }: {
+    entry: PoolEntry | null; pos: Pos; points: number; onOpen?: () => void;
+}) {
+    if (!entry) {
+        return <span className="fz-slot fz-kit-empty fz-scout-slot">
+            <span className="fz-spacer" aria-hidden="true" />
+            <span className="fz-kit-wrap"><Kit empty /></span>
+            <span className="fz-scout-slot-hint">{POS_LABEL[pos]}</span>
+        </span>;
+    }
+    const body = <>
+        <span className="fz-price-row">
+            {entry.price ? <span className="fz-price">{millions(entry.price)}</span> : <span className="fz-spacer" aria-hidden="true" />}
+            <span className="fz-dots"><Dots /></span>
+        </span>
+        <span className="fz-kit-wrap">
+            <Kit club={entry.clubId} />
+            <ShirtMark club={entry.clubId} num={entry.num} />
+            {points > 0 ? <span className="fz-sq-points">{points}</span> : null}
+        </span>
+        <span className="fz-name">{shortName(entry.name)}</span>
+        <span className="fz-club">{entry.clubName}</span>
+    </>;
+    if (onOpen) {
+        return <button type="button" className="fz-slot fz-scout-slot" onClick={onOpen} data-pid={entry.id}
+            aria-label={`${entry.name}، ${entry.clubName}، ${points} نقطة ترشيح. اعرض تفصيل ترشيحاته`}>{body}</button>;
+    }
+    return <span className="fz-slot fz-scout-slot" data-pid={entry.id}>{body}</span>;
+}
+
 function alpha(hex: string, a: number) {
     const h = (hex || '#585254').replace('#', '');
     const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
@@ -296,7 +328,7 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
     const [bdKey, setBdKey] = useState('');
     // «عدد ترشيحات تشكيلك»: لاعيبة تشكيلته (fantasy-arab.squad.v1) بعدد ترشيحات كل واحد
     const [sqIds, setSqIds] = useState<string[]>([]);
-    const [bdFrom, setBdFrom] = useState<'top' | 'topExtras'>('top');
+    const [bdFrom, setBdFrom] = useState<'top' | 'topExtras' | 'sq'>('top');
     const [slot, setSlot] = useState<{ area: 'xi' | 'bench'; index: number } | null>(null);
     const [slotQuery, setSlotQuery] = useState('');
     const [slotLimit, setSlotLimit] = useState(PAGE);
@@ -1387,32 +1419,12 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
                     <b className="fz-bd-n">{row.n}</b>
                 </li>)}
             </ul>
+            <p className="fz-bd-total">الإجمالي <b>{`${bdRows.reduce((a, r) => a + r.n, 0)}`}</b></p>
             <p className="fz-scout-quiet">كل سطر هنا ترشيح منك انت، والعدد هو كام مرة رشّحته للجهة دي.</p>
         </div>
         : null;
 
-    // ---------- عدد ترشيحات تشكيلك (طلب أمير ٢/١) ----------
-    // نفس أرقام شاشة تفصيل اللاعب بالظبط: الاحتراف الخارجي + كل نادي بعدده،
-    // من ترشيحات الجهاز بس. لاعب من غير ترشيحات بيقول «مفيش ترشيحات» — مفيش رقم متخايل.
-    const sqRows = useMemo(() => {
-        const order: Record<Pos, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
-        const seen = new Set<string>();
-        const rows: { e: PoolEntry; abroad: number; clubs: { label: string; clubId?: string; n: number }[]; total: number }[] = [];
-        sqIds.forEach((id) => {
-            if (seen.has(id)) return;
-            const e = byIdAll.get(id);
-            if (!e) return;
-            seen.add(id);
-            const list = nomsFor(e);
-            const abroad = list.filter((r) => r.abroad).reduce((a, r) => a + r.count, 0);
-            const clubs = list.filter((r) => !r.abroad).map((r) => ({ label: r.to, clubId: r.club ? r.club.id : undefined, n: r.count }));
-            rows.push({ e, abroad, clubs, total: abroad + clubs.reduce((a, r) => a + r.n, 0) });
-        });
-        return rows.sort((a, b) => (order[a.e.pos] ?? 9) - (order[b.e.pos] ?? 9));
-    }, [sqIds, noms]);
-
-    // رقم كارت الدخول = كام لاعب في تشكيلته عنده ترشيحات (مش حجم التشكيلة)،
-    // عشان يبقى زي كروت «الأكثر ترشيحًا» اللي أرقامها ترشيحات — ومفيش رقم متخايل.
+    // رقم كارت الدخول = كام لاعب في تشكيلته عنده ترشيح (مش حجم التشكيلة).
     const sqCardCount = useMemo(() => {
         const seen = new Set<string>();
         let n = 0;
@@ -1426,42 +1438,64 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
         return n;
     }, [sheet, noms]);
 
+    // ---------- التشكيلة الترشيحية: تشكيلته على الملعب ونقاط كل لاعب ----------
+    // النقاط = عدد الناس اللي رشّحوا اللاعب. اللي على الجهاز هو ترشيحاته هو،
+    // والشخص بيدي اللاعب ترشيح واحد بس (قاعدة أمير)، فالنقطة = ١ لأي لاعب رشّحه.
+    const sqRows = useMemo(() => {
+        const order: Record<Pos, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
+        const seen = new Set<string>();
+        const rows: { e: PoolEntry; points: number; clubs: { label: string; clubId?: string; n: number }[]; abroad: number }[] = [];
+        sqIds.forEach((id) => {
+            if (seen.has(id)) return;
+            const e = byIdAll.get(id);
+            if (!e) return;
+            seen.add(id);
+            const list = nomsFor(e);
+            const abroad = list.filter((r) => r.abroad).reduce((a, r) => a + r.count, 0);
+            const clubs = list.filter((r) => !r.abroad).map((r) => ({ label: r.to, clubId: r.club ? r.club.id : undefined, n: r.count }));
+            // النقاط = مجموع كل سجلات ترشيحه على كل الجهات (قرار أمير ٢/١):
+            // أبو السعود مثلاً ٣ خارجي + ٥ أهلي + ٢ زمالك + ١ بيراميدز = ١١.
+            rows.push({ e, points: list.reduce((a, r) => a + r.count, 0), clubs, abroad });
+        });
+        return rows.sort((a, b) => (order[a.e.pos] ?? 9) - (order[b.e.pos] ?? 9));
+    }, [sqIds, noms]);
+
+    const sqByPos = useMemo(() => {
+        const m: Record<Pos, { e: PoolEntry; points: number }[]> = { GK: [], DF: [], MF: [], FW: [] };
+        sqRows.forEach((r) => { m[r.e.pos].push({ e: r.e, points: r.points }); });
+        return m;
+    }, [sqRows]);
+
     const sqScreen = sheet === 'sq'
         ? <div className="fz-top fz-sq">
             <div className="fz-scout-flow-head fz-extras-head">
                 <button type="button" className="fz-scout-back" onClick={() => setSheet('')} aria-label="رجوع">→</button>
                 <span className="fz-scout-flow-title">عدد ترشيحات تشكيلك</span>
             </div>
-            <p className="fz-extras-sub">كل لاعب في تشكيلتك بعدد ترشيحاته: الاحتراف الخارجي، وكل نادي رشّحته له.</p>
+            <p className="fz-extras-sub">التشكيلة الترشيحية: نقاط كل لاعب = مجموع ترشيحاته على كل الجهات. دوس على اللاعب تشوف كل جهة بعددها والإجمالي.</p>
             {sqRows.length === 0
-                ? <p className="fz-scout-quiet">تشكيلتك لسه فاضية. اعمل تشكيلة من «انتقالات» وهيظهر هنا كل لاعب بعدد ترشيحاته.</p>
-                : <ul className="fz-sq-list">
-                    {sqRows.map((row) => <li key={row.e.id} className="fz-sq-row">
-                        <span className="fz-sq-who">
-                            <span className="fz-sq-name">{shortName(row.e.name)}</span>
-                            <span className="fz-sq-club">{row.e.clubName || '—'}</span>
-                        </span>
-                        <span className="fz-sq-counts">
-                            {row.total === 0
-                                ? <span className="fz-sq-none">مفيش ترشيحات</span>
-                                : <>
-                                    {row.abroad > 0
-                                        ? <span className="fz-sq-chip" aria-label={`الاحتراف الخارجي ${row.abroad}`}>
-                                            <PlaneMark v={planeVariant()} /><span className="fz-sq-label">خارجي</span><b>{row.abroad}</b>
-                                        </span>
-                                        : null}
-                                    {row.clubs.map((c) => <span className="fz-sq-chip" key={c.label} aria-label={`${c.label} ${c.n}`}>
-                                        {c.clubId && CLUB_CREST[c.clubId]
-                                            ? <img loading="lazy" decoding="async" src={CLUB_CREST[c.clubId]} alt="" />
-                                            : <span className="fz-sq-dot" style={{ background: CLUB_COLOR[c.clubId || ''] || '#585254' }} />}
-                                        <span className="fz-sq-label">{c.label === LEAGUE_TARGET ? 'الدوري' : c.label}</span>
-                                        <b>{c.n}</b>
-                                    </span>)}
-                                </>}
-                        </span>
-                    </li>)}
-                </ul>}
-            <p className="fz-scout-quiet">الأرقام دي من ترشيحاتك على الجهاز ده — نفس أرقام شاشة تفصيل اللاعب.</p>
+                ? <p className="fz-scout-quiet">تشكيلتك لسه فاضية. اعمل تشكيلة من «انتقالات» وهيظهر هنا كل لاعب بنقاطه.</p>
+                : <div className="fz-pitch fz-pitch-xv fz-sq-pitch" role="img" aria-label="التشكيلة الترشيحية">
+                    <PitchChrome />
+                    <div className="fz-lines">
+                        {PITCH_ROWS.map((row) => <div className={row.pos === 'MF' ? 'fz-line-wrap fz-line-mid' : 'fz-line-wrap'} key={`sq-${row.pos}`}
+                            style={row.pos === 'DF' ? { marginTop: -8, marginBottom: 8 } : undefined}>
+                            {row.pos === 'MF'
+                                ? <>
+                                    <span className="fz-mark fz-mark-half" aria-hidden="true" />
+                                    <span className="fz-mark fz-mark-circle" aria-hidden="true" />
+                                </>
+                                : null}
+                            <div className="fz-line" style={{ paddingInline: PITCH_PAD[row.pos] }}>
+                                {sqByPos[row.pos].map(({ e, points }) => <SqSlot key={`sq-${e.id}`} entry={e} pos={row.pos} points={points}
+                                    onOpen={points > 0 ? () => { setBdKey(e.id); setBdFrom('sq'); setSheet('bd'); } : undefined} />)}
+                            </div>
+                        </div>)}
+                    </div>
+                </div>}
+            {sqRows.length > 0
+                ? <p className="fz-scout-quiet">النقاط من ترشيحاتك على الجهاز ده. اللاعب اللي من غير ترشيح مفيش عليه رقم.</p>
+                : null}
         </div>
         : null;
 

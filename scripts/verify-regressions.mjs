@@ -237,20 +237,23 @@ check('R14', 'جهاز فتح نسخة المالك مرة بيفضل عليها
     return 'علامة الجهاز + تحويل اللينك العادي لنسخة المالك (والرجوع بـ?fan=1)';
 });
 
-// ── R15: «عدد ترشيحات تشكيلك» شاشة في اسكاوتنج ──
-check('R15', '«عدد ترشيحات تشكيلك»: شاشة بعدد ترشيحات لاعيبة تشكيلته', () => {
+// ── R15: «عدد ترشيحات تشكيلك» = التشكيلة الترشيحية بنقاط كل لاعب ──
+check('R15', '«عدد ترشيحات تشكيلك»: ملعب تشكيلته ونقاط كل لاعب = مجموع ترشيحاته', () => {
     const sc = srcFile('Scout.tsx');
     must(sc.includes('عدد ترشيحات تشكيلك'), 'Scout.tsx: مفيش مدخل «عدد ترشيحات تشكيلك»');
     must(sc.includes('fantasy-arab.squad.v1'), 'Scout.tsx: مش بيقرا تشكيلته من نفس مفتاح انتقالات');
-    must(sc.includes('fz-sq-row'), 'Scout.tsx: مفيش صفوف الشاشة');
-    must(sc.includes('مفيش ترشيحات'), 'Scout.tsx: مفيش حالة «مفيش ترشيحات» — ممنوع رقم متخايل');
+    must(sc.includes('التشكيلة الترشيحية'), 'Scout.tsx: مفيش ملعب التشكيلة الترشيحية');
+    must(sc.includes('fz-sq-points'), 'Scout.tsx: مفيش نقاط على القميص');
+    must(/points: list\.reduce\(\(a, r\) => a \+ r\.count, 0\)/.test(sc), 'Scout.tsx: النقاط مش مجموع كل ترشيحاته');
+    must(sc.includes('fz-sq-pitch'), 'Scout.tsx: الملعب مش بكلاس الشاشة');
+    must(sc.includes('fz-bd-total'), 'Scout.tsx: مفيش الإجمالي تحت التفصيل');
     const css = read(path.join(src, 'style.css'));
-    must(css.includes('.fz-sq-row'), 'style.css: مفيش ستايل الشاشة');
+    must(css.includes('.fz-sq-points'), 'style.css: مفيش ستايل النقاط');
     const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
-    must(bundles.includes('fz-sq-row'), 'الباندل: مفيش الشاشة');
-    must(bundles.includes('fz-sq-list'), 'الباندل: مفيش قايمة الشاشة');
+    must(bundles.includes('fz-sq-points'), 'الباندل: مفيش النقاط');
+    must(bundles.includes('fz-sq-pitch'), 'الباندل: مفيش الملعب');
     must(bundles.includes('is-sq'), 'الباندل: مفيش كارت الدخول');
-    return 'الشاشة موجودة، بتقرا التشكيلة من مفتاح انتقالات، ومفيش رقم متخايل';
+    return 'ملعب التشكيلة + نقاط = مجموع ترشيحاته، والإجمالي في التفصيل';
 });
 
 // ── التقرير ──
