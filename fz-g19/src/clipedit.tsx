@@ -773,11 +773,12 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     return <div className={`fz-clip-layer fz-clip-look-${look}`} role="dialog" aria-modal="true" aria-label="تحديد مساحة"
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="fz-clip-bar">
-            <span className="fz-clip-title">تحديد مساحة</span>
-            <span className="fz-clip-count">{n ? `${arNum(n)} تعديل` : 'مفيش تعديلات'}</span>
-            {phase !== 'pick' && inside.length
-                ? <span className="fz-clip-inside">{`${arNum(inside.length)} جوه التحديد`}</span>
-                : null}
+            {phase === 'pick'
+                ? <>
+                    <span className="fz-clip-title">تحديد مساحة</span>
+                    <span className="fz-clip-count">{n ? `${arNum(n)} تعديل` : 'مفيش تعديلات'}</span>
+                </>
+                : <span className="fz-clip-inside">{inside.length ? `${arNum(inside.length)} جوه التحديد` : 'التحديد جاهز'}</span>}
             {look === 'b' && phase === 'pick'
                 ? <>
                     <button type="button" className="fz-clip-barbtn" onClick={undo}>تراجع</button>
