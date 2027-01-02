@@ -96,7 +96,7 @@ export class ErrorBoundary extends React.Component<{ children?: React.ReactNode 
 
     render() {
         if (!this.state.err) return this.props.children;
-        return <div dir="rtl" lang="ar" style={{ padding: '28px 18px', minHeight: '100vh', background: '#08090b', color: '#eaf2f8', fontFamily: 'system-ui,-apple-system,"Segoe UI",sans-serif' }}>
+        return <div data-faa-crash="1" dir="rtl" lang="ar" style={{ padding: '28px 18px', minHeight: '100vh', background: '#08090b', color: '#eaf2f8', fontFamily: 'system-ui,-apple-system,"Segoe UI",sans-serif' }}>
             <div style={{ maxWidth: 420, margin: '0 auto', border: '1px solid rgba(212,255,63,.35)', borderRadius: 18, padding: '20px 16px', background: '#101216' }}>
                 <p style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 800 }}>حصل خطأ في الشاشة دي</p>
                 <p style={{ margin: '0 0 14px', fontSize: 12.5, lineHeight: 1.8, color: '#9aa4b0' }}>

@@ -291,6 +291,25 @@ check('R17', 'اسكاوتنج: كل دالة مستخدمة معرّفة (مف�
     return 'كل الدوال المستخدمة معرّفة + لافتة «مترشح» موجودة';
 });
 
+// ── R18: إصلاح ذاتي وقت الفتح (inline، محاولتين، شاشة تصليح) ──
+check('R18', 'إصلاح ذاتي وقت الفتح: inline + محاولتين + شاشة عربية + نسخة احتياطية', () => {
+    const bf = read(path.join(root, 'web/bootfix.js'));
+    must(bf.includes('fantasy-arab.bootfix.v1'), 'bootfix.js: مفيش عدّاد محاولات');
+    must(/MAX = 2/.test(bf), 'bootfix.js: مفيش حد أقصى محاولتين');
+    must(bf.includes('unregister()'), 'bootfix.js: مش بيلغي الـservice worker');
+    must(bf.includes('caches.delete'), 'bootfix.js: مش بيمسح الكاش');
+    must(bf.includes('.bak'), 'bootfix.js: مفيش نسخة احتياطية قبل التصليح');
+    must(bf.includes('صلّح التطبيق'), 'bootfix.js: مفيش زرار «صلّح التطبيق»');
+    must(bf.includes('افتح نسخة احتياطية'), 'bootfix.js: مفيش «افتح نسخة احتياطية»');
+    must(bf.includes('fantasy-arab.errors.v1'), 'bootfix.js: مش بيسجل المحاولات');
+    for (const f of ['index.html', 'control.html']) {
+        const t = read(path.join(dist, f));
+        must(t.includes('fantasy-arab.bootfix.v1'), `dist/${f}: سكربت الإصلاح مش inline`);
+        must(!t.includes('__BOOTFIX__'), `dist/${f}: البلاسهولدر ماتبدلش وقت البيلد`);
+    }
+    return 'inline في النسختين + محاولتين + شاشة تصليح + نسخة احتياطية + سجل';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');

@@ -138,6 +138,10 @@ const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
 // index.html + static assets (crests, photos, leagues, fonts, icons, manifest)
 // الـCSS بيتحط جوه الـHTML: طلب أقل قبل أول رسم، والملف نفسه مش بيتغير مع كل بيلد
 // (الـindex.html بيتحقق من السيرفر كل مرة فمش بيتنزّل تاني لو مش متغير).
+// إصلاح الفتح: بيتحقن inline في الـHTML عشان يشتغل حتى لو الباندل نفسه ميوصلش.
+const bootfixJs = readFileSync(path.join(root, 'web/bootfix.js'), 'utf8');
+const injectBootfix = (htmlText) => htmlText.replace('<!--__BOOTFIX__-->', '<script>' + bootfixJs + '</script>');
+
 const cssText = readFileSync(entryCss, 'utf8');
 rmSync(entryCss, { force: true });
 let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
@@ -145,7 +149,7 @@ let html = readFileSync(path.join(root, 'web/index.html'), 'utf8')
     .replace('/main.js', '/' + path.basename(entryJs))
     .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer)
     .split('__SWV__').join(swVer);
-writeFileSync(path.join(dist, 'index.html'), html);
+writeFileSync(path.join(dist, 'index.html'), injectBootfix(html));
 // صفحة وحدة التحكم: نفس الـCSS (الملف اللي طلع من بيلد المالك) والـJS بتاعه.
 {
     const ctlCssText = readFileSync(ctlCss, 'utf8');
@@ -155,7 +159,7 @@ writeFileSync(path.join(dist, 'index.html'), html);
         .replace('/control.js', '/' + path.basename(ctlJs))
         .split('/data/liveData.js').join('/data/liveData.js?v=' + liveVer)
         .split('__SWV__').join(swVer);
-    writeFileSync(path.join(dist, 'control.html'), ctlHtml);
+    writeFileSync(path.join(dist, 'control.html'), injectBootfix(ctlHtml));
 }
 // الـmanifest بيتولّد بالمسار الصح: start_url وscope وid والأيقونات كلهم تحت مجلد المشروع
 // (على Netlify BASE فاضي فيبقوا من الجذر، وعلى GitHub Pages بيبقوا /fantasy-al-arab/).
