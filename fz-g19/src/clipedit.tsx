@@ -790,6 +790,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
 
     return <div className={`fz-clip-layer fz-clip-look-${look}`} role="dialog" aria-modal="true" aria-label="تحديد مساحة"
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        {look === 'b' ? <div className="fz-clip-scrim" aria-hidden="true" /> : null}
         <div className="fz-clip-bar">
             {phase === 'pick'
                 ? <>

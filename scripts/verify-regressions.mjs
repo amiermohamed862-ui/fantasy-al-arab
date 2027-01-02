@@ -488,6 +488,16 @@ check('R30', 'ملف المدرب: سطر (الجنسية/السن/الموسم)
     return 'ميتا بلا تكرار';
 });
 
+// ── R31: الشكل النهائي — تعتيم + شريط معتم (مفيش كلام صفحة من ورا الشريط) ──
+check('R31', 'محرّر التحديد: تعتيم خفيف على الصفحة وشريط/لوحة معتمين في الشكل الافتراضي', () => {
+    const ce = read(path.join(root, 'fz-g19/src/clipedit.tsx'));
+    const css = read(path.join(root, 'fz-g19/src/style.css'));
+    must(ce.includes('fz-clip-scrim'), 'clipedit: مفيش طبقة تعتيم');
+    must(/\.fz-clip-scrim \{[^}]*background: rgba\(6,8,10/.test(css), 'style: التعتيم مش متعرّف');
+    must(/\.fz-clip-look-b \.fz-clip-bar \{[^}]*background: #0d1014/.test(css), 'style: الشريط لسه شفاف');
+    return 'تعتيم + شريط معتم';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');

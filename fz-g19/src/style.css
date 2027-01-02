@@ -4616,6 +4616,15 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
   background: rgba(255,255,255,.05); color: #c7ced7; font: 800 10.5px/1 inherit; cursor: pointer; white-space: nowrap; }
 .fz-clip-look-b .fz-clip-count { display: none; }
 .fz-clip-look-b .fz-clip-bar { gap: 6px; max-width: 94%; }
+/* الشكل النهائي (ب): تعتيم خفيف على الصفحة عشان الإطار والهايلايت يبانوا،
+   وشريط معتم فوقه — مفيش كلام صفحة بيتقري من ورا الشريط. */
+.fz-clip-scrim { position: fixed; inset: 0; background: rgba(6,8,10,.42); pointer-events: none; }
+.fz-clip-look-b .fz-clip-bar { background: #0d1014; border-color: rgba(212,255,63,.42);
+  box-shadow: 0 14px 34px rgba(0,0,0,.7); }
+.fz-clip-look-b .fz-clip-sheet { background: #0d1014; border-color: rgba(255,255,255,.14);
+  box-shadow: 0 -12px 34px rgba(0,0,0,.6); }
+.fz-clip-look-b .fz-clip-frame { box-shadow: 0 0 0 2px rgba(8,9,11,.6), 0 0 22px rgba(212,255,63,.45); }
+
 .fz-clip-empty-t { display: none; }
 .fz-clip-empty-s { font-size: 10.5px; line-height: 1.5; white-space: normal; text-align: center;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
