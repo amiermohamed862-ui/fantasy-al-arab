@@ -3398,6 +3398,30 @@ img {
 .fz-topcard.is-pl .fz-topcard-count { color: var(--fz-lime); background: rgba(212,255,63,.14); border: 1px solid rgba(212,255,63,.35); }
 .fz-topcard.is-div2 .fz-topcard-count { color: var(--fz-cyan); background: rgba(34,211,238,.12); border: 1px solid rgba(34,211,238,.3); }
 .fz-topcard-go { flex: none; font-size: 14px; color: var(--fz-muted); }
+.fz-topcard.is-sq { border: 1px solid rgba(255,255,255,.16);
+    background: linear-gradient(105deg, rgba(255,255,255,.07) 0%, #12151a 42%, #0e1114 100%);
+    box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.03); }
+.fz-topcard.is-sq .fz-topcard-ic { background: rgba(255,255,255,.08); color: #dfe6ee; border: 1px solid rgba(255,255,255,.16); }
+.fz-topcard.is-sq .fz-topcard-count { color: #dfe6ee; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+
+/* ===== عدد ترشيحات تشكيلك ===== */
+.fz-sq-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.fz-sq-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+    padding: 9px 12px; border: 1px solid var(--fz-line); border-radius: 14px; background: var(--fz-surface); }
+.fz-sq-who { display: grid; gap: 2px; min-width: 0; flex: 1 1 130px; }
+.fz-sq-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-sq-club { font-size: 9.5px; color: var(--fz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-sq-counts { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; }
+.fz-sq-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 5px; border-radius: 999px;
+    background: rgba(212,255,63,.10); border: 1px solid rgba(212,255,63,.26); font-size: 9.5px; line-height: 1.5; }
+.fz-sq-chip b { color: var(--fz-lime); font-weight: 900; font-size: 10px; }
+.fz-sq-chip img { width: 13px; height: 13px; border-radius: 50%; object-fit: contain; }
+.fz-sq-chip .fz-sq-label { color: #c7ced7; }
+.fz-sq-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.fz-sq-none { font-size: 10px; color: var(--fz-muted); }
+.fz-sq .fz-scout-flow-title { font-size: 13px; }
+.fz-sq .fz-scout-flow-head { margin-bottom: 6px; }
+
 
 /* ===== غيابات الجولة ===== */
 .fz-gw-abs {

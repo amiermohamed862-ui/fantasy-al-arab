@@ -237,6 +237,22 @@ check('R14', 'جهاز فتح نسخة المالك مرة بيفضل عليها
     return 'علامة الجهاز + تحويل اللينك العادي لنسخة المالك (والرجوع بـ?fan=1)';
 });
 
+// ── R15: «عدد ترشيحات تشكيلك» شاشة في اسكاوتنج ──
+check('R15', '«عدد ترشيحات تشكيلك»: شاشة بعدد ترشيحات لاعيبة تشكيلته', () => {
+    const sc = srcFile('Scout.tsx');
+    must(sc.includes('عدد ترشيحات تشكيلك'), 'Scout.tsx: مفيش مدخل «عدد ترشيحات تشكيلك»');
+    must(sc.includes('fantasy-arab.squad.v1'), 'Scout.tsx: مش بيقرا تشكيلته من نفس مفتاح انتقالات');
+    must(sc.includes('fz-sq-row'), 'Scout.tsx: مفيش صفوف الشاشة');
+    must(sc.includes('مفيش ترشيحات'), 'Scout.tsx: مفيش حالة «مفيش ترشيحات» — ممنوع رقم متخايل');
+    const css = read(path.join(src, 'style.css'));
+    must(css.includes('.fz-sq-row'), 'style.css: مفيش ستايل الشاشة');
+    const bundles = distFiles().map((f) => read(path.join(dist, f))).join('\n');
+    must(bundles.includes('fz-sq-row'), 'الباندل: مفيش الشاشة');
+    must(bundles.includes('fz-sq-list'), 'الباندل: مفيش قايمة الشاشة');
+    must(bundles.includes('is-sq'), 'الباندل: مفيش كارت الدخول');
+    return 'الشاشة موجودة، بتقرا التشكيلة من مفتاح انتقالات، ومفيش رقم متخايل';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
