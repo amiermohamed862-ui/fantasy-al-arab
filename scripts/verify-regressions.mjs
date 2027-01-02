@@ -539,6 +539,7 @@ check('R35', 'المدربين: بلاطة «مصريين بالخارج» بت�
     const hub = read(path.join(root, 'fz-g19/src/coacheshub.tsx'));
     must(ab.includes('coaches-egypt-abroad.json'), 'coachesAbroad: مسار الملف غلط');
     must(ab.includes('abroadProfile'), 'coachesAbroad: مفيش تحويل لملف المدرب');
+    must(/new URL\(URL_JSON, window\.location\.href\)/.test(ab), 'coachesAbroad: مسار الملف مش متحسب من الصفحة (هيفشل على GitHub Pages)');
     must(/if \(!res\.ok\) return \{ list: \[\]/.test(ab), 'coachesAbroad: الملف الناقص مش بيتعامل كقايمة فاضية');
     must(hub.includes("open === 'abroad'"), 'coacheshub: شاشة «بالخارج» مش موجودة');
     must(hub.includes('لسه بيتم تجميع الأسماء'), 'coacheshub: الحالة الفاضية مش موجودة');

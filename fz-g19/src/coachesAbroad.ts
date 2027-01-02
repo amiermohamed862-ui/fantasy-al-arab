@@ -39,8 +39,10 @@ function num(v: unknown): number | null {
 
 /** بيقرا الملف من الشبكة. أي فشل (ملف مش موجود/شبكة) = قايمة فاضية، مش خطأ. */
 export async function loadAbroad(): Promise<AbroadData> {
-    const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
-    const url = `${base.replace(/\/$/, '')}/${URL_JSON}`;
+    // المسار بيتحسب من الصفحة نفسها: على GitHub Pages الموقع تحت /fantasy-al-arab/،
+    // وعلى Netlify على الجذر — والحالتين بيشتغلوا بنفس السطر.
+    let url = URL_JSON;
+    try { url = new URL(URL_JSON, window.location.href).href; } catch (e) { url = URL_JSON; }
     try {
         const res = await fetch(`${url}?v=${Math.floor(Date.now() / 3600000)}`, { cache: 'no-store' });
         if (!res.ok) return { list: [], former: [], at: null, source: null };
