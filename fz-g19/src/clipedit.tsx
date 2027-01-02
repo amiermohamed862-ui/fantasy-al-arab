@@ -18,7 +18,7 @@ const CSS_ID = 'fz-clip-css';
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (n: number | string) => String(n).replace(/\d/g, (d) => AR[Number(d)]);
 
-export type ClipKind = 'hide' | 'move' | 'mark' | 'scale' | 'relocate' | 'blank' | 'ad';
+export type ClipKind = 'hide' | 'move' | 'mark' | 'scale' | 'relocate' | 'blank' | 'ad' | 'font' | 'text' | 'word';
 export type Clip = {
     id: string;
     kind: ClipKind;
@@ -36,6 +36,15 @@ export type Clip = {
     /** للمساحة الفاضية: العرض (px، أو -1 = عرض الشاشة) والطول */
     w?: number;
     h?: number;
+    /** للكلام: نسبة الحجم (1 = الأصل) */
+    fs?: number;
+    /** للكلام الجديد: النص + مكانه في الصفحة */
+    body?: string;
+    px?: number;
+    py?: number;
+    /** لكلمة جوه عنصر: رقمها والنص بتاعها */
+    wi?: number;
+    word?: string;
     at: number;
 };
 
@@ -117,6 +126,9 @@ function cssText(clip: Clip, n: number): string[] {
     } else if (clip.kind === 'scale') {
         const sx = (clip.sx ?? 1).toFixed(3), sy = (clip.sy ?? 1).toFixed(3);
         out.push(`${clip.sel}{transform:scale(${sx},${sy})!important;transform-origin:center center!important;z-index:8!important}`);
+    } else if (clip.kind === 'font') {
+        const fs = Math.round((clip.fs ?? 1) * 100);
+        out.push(`${clip.sel}{font-size:${fs}%!important}`);
     } else if (clip.kind === 'mark') {
         out.push(`${clip.sel}{outline:2px solid var(--fz-lime,#d4ff3f)!important;outline-offset:2px!important;border-radius:6px}`);
         out.push(`${clip.sel}::after{content:'${arNum(n)}';position:absolute;top:-11px;inset-inline-start:-8px;background:var(--fz-lime,#d4ff3f);color:#08090B;font:700 10px/1.2 sans-serif;padding:2px 5px;border-radius:8px;z-index:10;pointer-events:none}`);
@@ -190,6 +202,60 @@ function adNode(ad: Ad | null): HTMLElement {
     return wrap;
 }
 
+// ── الكلام: كلمات مخفية + كلام جديد ────────────────────────────
+const WCLS = 'fz-clip-w';
+function wrapWords(el: HTMLElement): void {
+    if (el.querySelector('.' + WCLS)) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const nodes: Text[] = [];
+    let n = walker.nextNode();
+    while (n) { nodes.push(n as Text); n = walker.nextNode(); }
+    nodes.forEach((node) => {
+        const txt = node.nodeValue || '';
+        if (!txt.trim()) return;
+        const frag = document.createDocumentFragment();
+        txt.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            const sp = document.createElement('span');
+            sp.className = WCLS;
+            sp.textContent = part;
+            frag.appendChild(sp);
+        });
+        node.parentNode?.replaceChild(frag, node);
+    });
+}
+
+function runWords(list: Clip[]): void {
+    const words = list.filter((c) => c.kind === 'word');
+    if (!words.length) return;
+    words.forEach((c) => {
+        const el = safeQuery(c.sel);
+        if (!el || !stillSame(c.text, el)) return;
+        wrapWords(el);
+        const spans = Array.from(el.querySelectorAll<HTMLElement>('.' + WCLS));
+        const hit = spans.find((sp, i) => i === c.wi && (!c.word || sp.textContent === c.word))
+            || spans.find((sp) => c.word && sp.textContent === c.word);
+        if (hit) hit.style.display = 'none';
+    });
+}
+
+function runTexts(list: Clip[]): void {
+    list.filter((c) => c.kind === 'text').forEach((c) => {
+        let node = document.querySelector(`[data-fzclip="${c.id}"]`) as HTMLElement | null;
+        if (!node) {
+            node = document.createElement('div');
+            node.setAttribute('data-fzclip', c.id);
+            node.className = 'fz-clip-newtext';
+            document.body.appendChild(node);
+        }
+        node.textContent = c.body || '';
+        node.style.left = `${Math.round(c.px || 0)}px`;
+        node.style.top = `${Math.round(c.py || 0)}px`;
+        if (c.fs && c.fs !== 1) node.style.fontSize = `${Math.round(c.fs * 100)}%`;
+    });
+}
+
 function runInserts(list: Clip[]): void {
     list.filter((c) => c.kind === 'blank' || c.kind === 'ad').forEach((c) => {
         const anchor = safeQuery(c.sel);
@@ -234,6 +300,8 @@ export function applyClips(): void {
     st.textContent = rules.join('\n');
     runRelocations(list);
     runInserts(list);
+    runTexts(list);
+    runWords(list);
 }
 
 let started = false;
@@ -289,11 +357,39 @@ function pickAt(r: { x: number; y: number; w: number; h: number }): HTMLElement 
     return hits[0].el;
 }
 
+// كل العناصر اللي جوّه الإطار (للهايلايت) — من الأصغر للأكبر، وبحد أقصى ١٢
+type Box = { x: number; y: number; w: number; h: number; label: string };
+function pickAll(r: { x: number; y: number; w: number; h: number }): Box[] {
+    const out: Box[] = [];
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('body *'));
+    for (const el of nodes) {
+        if (el.closest('.fz-clip-layer')) continue;
+        const tag = el.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'HEAD' || tag === 'HTML' || tag === 'BODY') continue;
+        const b = el.getBoundingClientRect();
+        if (b.width < 6 || b.height < 6) continue;
+        const ix = Math.max(0, Math.min(b.right, r.x + r.w) - Math.max(b.left, r.x));
+        const iy = Math.max(0, Math.min(b.bottom, r.y + r.h) - Math.max(b.top, r.y));
+        const cover = (ix * iy) / Math.max(1, b.width * b.height);
+        if (cover < 0.6) continue; // العنصر لازم يكون جوّه التحديد، مش لازق فيه
+        const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        out.push({ x: b.left, y: b.top, w: b.width, h: b.height, label: text ? text.slice(0, 24) : (el.getAttribute('aria-label') || tag.toLowerCase()) });
+    }
+    out.sort((a, b) => a.w * a.h - b.w * b.h);
+    return out.slice(0, 12);
+}
+
 function asTarget(el: HTMLElement): Target | null {
     const sel = pathOf(el);
     if (!sel) return null;
     const text = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    return { el, sel, text, label: text ? text.slice(0, 34) : (el.getAttribute('aria-label') || el.tagName.toLowerCase()) };
+    const TAG_AR: Record<string, string> = {
+        svg: 'رسمة', path: 'شكل', img: 'صورة', button: 'زرار', input: 'خانة', textarea: 'خانة',
+        div: 'مساحة', span: 'سطر', p: 'كلام', li: 'سطر', a: 'لينك', h1: 'عنوان', h2: 'عنوان', h3: 'عنوان',
+        section: 'قسم', article: 'كارت', nav: 'شريط', header: 'هيدر', table: 'جدول', tr: 'صف', td: 'خانة',
+    };
+    const label = text ? text.slice(0, 34) : (el.getAttribute('aria-label') || TAG_AR[el.tagName.toLowerCase()] || 'جزء');
+    return { el, sel, text, label };
 }
 
 function pickTarget(r: { x: number; y: number; w: number; h: number }): Target | null {
@@ -337,6 +433,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const [scale, setScale] = useState<{ sx: number; sy: number }>({ sx: 1, sy: 1 });
     // إدخال عنصر جديد: إعلان أو مساحة فاضية (وبعدها بيختار المكان والمقاس)
     const [pending, setPending] = useState<'ad' | 'blank' | null>(null);
+    // الهايلايت: كل اللي جوّه الإطار، وكلمة مختارة، ونص جديد
+    const [inside, setInside] = useState<Box[]>([]);
+    const [words, setWords] = useState<Box[]>([]);
+    const [draft, setDraft] = useState('');
     // ── سكرول وانت في الوضع: إصبعين بيسحبوا الصفحة، وإصبع واحد بيرسم الإطار،
     //    والسحب ناحية الحافة بيسكرول لوحده. الإطار محفوظ بإحداثيات الصفحة مش الشاشة،
     //    فبيفضل مظبوط أثناء وبعد السكرول.
@@ -431,6 +531,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         setDelta({ dx: 0, dy: 0 }); deltaRef.current = { dx: 0, dy: 0 };
         setScale({ sx: 1, sy: 1 }); scaleRef.current = null;
         setPending(null);
+        setInside([]); setWords([]); setDraft('');
     };
 
     const save = (clip: Omit<Clip, 'id' | 'at'>, note: string) => {
@@ -445,7 +546,8 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     };
 
     const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-        if ((e.target as Element).closest('.fz-clip-bar,.fz-clip-sheet,.fz-clip-foot,.fz-clip-navgroup')) return;
+        if ((e.target as Element).closest('.fz-clip-bar,.fz-clip-sheet,.fz-clip-foot,.fz-clip-navgroup,.fz-clip-word')) return;
+        if (phase === 'word' || phase === 'text') return;
         ptrs.current.add(e.pointerId);
         try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch (err) { /* */ }
         // إصبعين = سكرول الصفحة (وبنلغي أي تحديد شغال)
@@ -568,9 +670,39 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         const t = pickTarget({ x: rect.x, y: rect.y, w: rect.w, h: rect.h });
         if (!t) { setMsg('مفيش حاجة تحت الإطار — جرّب تحيط الجزء نفسه'); setRect(null); return; }
         setTarget(t); setPhase('actions');
+        setInside(pickAll(rect));
     };
 
-    const act = (kind: 'hide' | 'hidebox' | 'mark' | 'move' | 'scale' | 'dest' | 'ad' | 'blank') => {
+    // كبّر/صغّر الكلام: نسبة على نفس العنصر
+    const bumpFont = (k: number) => {
+        if (!target) return;
+        const cur = loadClips().filter((c) => c.sel === target.sel && c.kind === 'font').pop();
+        const next = Math.max(0.6, Math.min(2.2, (cur?.fs || 1) * k));
+        save({ kind: 'font', sel: target.sel, text: target.text, fs: next }, `حجم الكلام ${arNum(Math.round(next * 100))}٪`);
+    };
+    // اختيار كلمة جوّه العنصر المحدد
+    const openWords = () => {
+        if (!target) return;
+        wrapWords(target.el);
+        const spans = Array.from(target.el.querySelectorAll<HTMLElement>('.' + WCLS));
+        const boxes: Box[] = spans.map((sp) => {
+            const b = sp.getBoundingClientRect();
+            return { x: b.left, y: b.top, w: b.width, h: b.height, label: sp.textContent || '' };
+        });
+        if (!boxes.length) { setMsg('مفيش كلام جوّه الجزء ده'); return; }
+        setWords(boxes);
+        setPhase('word');
+        setMsg('دوس على الكلمة اللي عايز تمسحها');
+    };
+    const hideWord = (i: number) => {
+        if (!target) return;
+        const spans = Array.from(target.el.querySelectorAll<HTMLElement>('.' + WCLS));
+        const sp = spans[i];
+        if (!sp) return;
+        save({ kind: 'word', sel: target.sel, text: target.text, wi: i, word: sp.textContent || '' }, 'الكلمة اتشالت ✓');
+    };
+
+    const act = (kind: 'hide' | 'hidebox' | 'mark' | 'move' | 'scale' | 'dest' | 'ad' | 'blank' | 'font+' | 'font-' | 'word' | 'text') => {
         if (!target) return;
         if (kind === 'move') { setPhase('move'); return; }
         if (kind === 'scale') { setPhase('scale'); return; }
@@ -582,6 +714,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             save({ kind: 'hide', sel: bt.sel, text: bt.text }, 'الخانة اتشالت ✓');
             return;
         }
+        if (kind === 'font+') { bumpFont(1.18); return; }
+        if (kind === 'font-') { bumpFont(0.85); return; }
+        if (kind === 'word') { openWords(); return; }
+        if (kind === 'text') { setDraft(''); setPhase('text'); return; }
         if (kind === 'ad') { setPending('ad'); setPhase('dest'); return; }
         if (kind === 'blank') { setPending('blank'); setPhase('size'); return; }
         if (kind === 'hide') { save({ kind: 'hide', sel: target.sel, text: target.text }, 'اتشال ✓'); return; }
@@ -637,6 +773,9 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         <div className="fz-clip-bar">
             <span className="fz-clip-title">تحديد مساحة</span>
             <span className="fz-clip-count">{n ? `${arNum(n)} تعديل` : 'مفيش تعديلات'}</span>
+            {phase !== 'pick' && inside.length
+                ? <span className="fz-clip-inside">{`${arNum(inside.length)} جوه التحديد`}</span>
+                : null}
             {look === 'b' && phase === 'pick'
                 ? <>
                     <button type="button" className="fz-clip-barbtn" onClick={undo}>تراجع</button>
@@ -655,6 +794,17 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         {rect && phase === 'pick'
             ? <div className="fz-clip-frame" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
             : null}
+
+        {phase === 'actions' && inside.map((b, i) => (
+            <span key={`hl-${i}`} className={`fz-clip-hl${i === 0 ? ' is-main' : ''}`}
+                style={{ left: b.x, top: b.y, width: b.w, height: b.h }} />
+        ))}
+
+        {phase === 'word' && words.map((b, i) => (
+            <button type="button" key={`w-${i}`} className="fz-clip-word"
+                style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+                onClick={() => hideWord(i)} aria-label={`امسح «${b.label}»`} />
+        ))}
 
         {phase !== 'pick' && tb
             ? <div className="fz-clip-hit" style={{ left: tb.left, top: tb.top, width: tb.width, height: tb.height }}>
@@ -689,11 +839,36 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
                     <button type="button" className="fz-clip-act" onClick={() => act('move')}>زحزح</button>
                     <button type="button" className="fz-clip-act" onClick={() => act('scale')}>كبّر/صغّر</button>
                     <button type="button" className="fz-clip-act" onClick={() => act('dest')}>مكان تاني</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('font+')}>كبّر الكلام</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('font-')}>صغّر الكلام</button>
+                    <button type="button" className="fz-clip-act is-del" onClick={() => act('word')}>امسح كلمة</button>
+                    <button type="button" className="fz-clip-act is-add" onClick={() => act('text')}>ضيف كلمات</button>
                     <button type="button" className="fz-clip-act is-add" onClick={() => act('ad')}>أضف إعلان</button>
                     <button type="button" className="fz-clip-act is-add" onClick={() => act('blank')}>مساحة فاضية</button>
                 </div>
                 <button type="button" className="fz-clip-again" onClick={reset}>اختار جزء تاني</button>
             </div>
+            : null}
+
+        {phase === 'text'
+            ? <div className="fz-clip-sheet">
+                <p className="fz-clip-target">كلام جديد في المكان المحدد</p>
+                <textarea className="fz-clip-input" value={draft} onChange={(e) => setDraft(e.target.value)}
+                    rows={3} placeholder="اكتب الكلام اللي عايز تضيفه…" />
+                <div className="fz-clip-acts">
+                    <button type="button" className="fz-clip-act is-add" disabled={!draft.trim()}
+                        onClick={() => {
+                            if (!rect || !draft.trim()) return;
+                            save({ kind: 'text', sel: '', text: draft.slice(0, 40), body: draft.trim(),
+                                px: rect.x + (window.scrollX || 0), py: rect.y + scTop() }, 'الكلام اتضاف ✓');
+                        }}>حطّ الكلام</button>
+                </div>
+                <button type="button" className="fz-clip-again" onClick={reset}>إلغاء</button>
+            </div>
+            : null}
+
+        {phase === 'word'
+            ? <p className="fz-clip-hint">دوس على الكلمة اللي عايز تمسحها</p>
             : null}
 
         {phase === 'size'

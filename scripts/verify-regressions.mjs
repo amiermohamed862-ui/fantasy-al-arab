@@ -426,6 +426,22 @@ check('R24', 'تحديد مساحة: الإطار والمقاس بإحداثي�
     return 'إحداثيات شاشة + ▲▼ + تنقّل تابات';
 });
 
+// ── R26: محرّر التحديد — هايلايت جوّه الإطار + أوامر الكلام ──
+check('R26', 'محرّر التحديد: هايلايت لكل اللي جوّه الإطار + كبّر/صغّر الكلام + امسح كلمة + ضيف كلمات', () => {
+    const ce = read(path.join(root, 'fz-g19/src/clipedit.tsx'));
+    must(ce.includes('function pickAll'), 'clipedit: مفيش pickAll (هايلايت اللي جوّه الإطار)');
+    must(ce.includes('fz-clip-hl'), 'clipedit: الهايلايت مش بيترسم');
+    must(ce.includes('fz-clip-inside'), 'clipedit: مفيش عدّاد «جوه التحديد»');
+    must(/'font'/.test(ce) && /'text'/.test(ce) && /'word'/.test(ce), 'clipedit: أنواع الكلام (font/text/word) ناقصة');
+    must(ce.includes('wrapWords'), 'clipedit: مفيش تقسيم الكلام لكلمات');
+    must(ce.includes('fz-clip-word'), 'clipedit: اختيار الكلمة مش بيترسم');
+    must(ce.includes('fz-clip-newtext'), 'clipedit: الكلام الجديد مش بيترسم');
+    for (const t of ['كبّر الكلام', 'صغّر الكلام', 'امسح كلمة', 'ضيف كلمات']) {
+        must(ce.includes(t), `clipedit: أمر «${t}» ناقص`);
+    }
+    return 'هايلايت + عدّاد + ٤ أوامر كلام';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
