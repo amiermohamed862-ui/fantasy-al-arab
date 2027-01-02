@@ -10,6 +10,8 @@ import { COACHES_DATA, CoachEntry, Risk } from './coachesData';
 import { TabIcon } from './tabicon';
 import { CLUBS } from './data';
 import { CLUB_CREST } from './crests';
+import { CoachProfile } from './coachprofile';
+import { profileFor } from './coachesProfiles';
 
 const D = COACHES_DATA;
 const RISK_AR: Record<Risk, string> = { high: 'احتمال قوي', medium: 'احتمال متوسط', low: 'احتمال ضعيف', none: 'مستقر' };
@@ -43,12 +45,16 @@ function Crest({ club }: { club: string }) {
     return <span className="fz-ch-crest is-dot" aria-hidden="true" />;
 }
 
-function CoachRow({ c }: { c: CoachEntry }) {
+function CoachRow({ c, onOpen }: { c: CoachEntry; onOpen?: (name: string) => void }) {
     const risk = c.leaving_risk !== 'none';
+    // الاسم نفسه بقى زرار بيفتح ملف المدرب — نفس الشكل بالحرف، من غير أي تغيير في الصف.
+    const has = Boolean(profileFor(c.coach));
     return <article className="fz-ch-row">
         <div className="fz-ch-row-top">
             <Crest club={c.club} />
-            <span className="fz-ch-row-name">{c.coach}</span>
+            {has && onOpen
+                ? <button type="button" className="fz-ch-row-name fz-ch-open" onClick={() => onOpen(c.coach)}>{c.coach}</button>
+                : <span className="fz-ch-row-name">{c.coach}</span>}
             <span className={`fz-ch-tag${risk ? ' is-warn' : ''}`}>{RISK_AR[c.leaving_risk]}</span>
         </div>
         <span className="fz-ch-row-club">{`${c.club} · ${c.nationality} · من ${c.since}`}</span>
@@ -58,10 +64,12 @@ function CoachRow({ c }: { c: CoachEntry }) {
 
 export function CoachesHub() {
     const [open, setOpen] = useState<string | null>(null);
+    // ملف المدرب: طبقة فوق الشاشة، بتتقفل وبترجع لنفس مكانها في الفئة.
+    const [prof, setProf] = useState<string | null>(null);
 
     const body = open === 'risk'
         ? (RISKY.length
-            ? RISKY.map((c) => <CoachRow key={c.club} c={c} />)
+            ? RISKY.map((c) => <CoachRow key={c.club} c={c} onOpen={setProf} />)
             : <p className="fz-ch-empty">مفيش كلام رحيل على أي مدرب دلوقتي.</p>)
         : open === 'free'
             ? (D.available.length
@@ -88,7 +96,7 @@ export function CoachesHub() {
                     </article>)
                     : <p className="fz-ch-empty">مفيش أسماء مرتبطة بأندية دلوقتي.</p>)
                 : open === 'all'
-                    ? D.coaches.map((c) => <CoachRow key={c.club} c={c} />)
+                    ? D.coaches.map((c) => <CoachRow key={c.club} c={c} onOpen={setProf} />)
                     : null;
 
     return <div className="fz-screen fz-ch">
@@ -116,5 +124,6 @@ export function CoachesHub() {
                 <p className="fz-ch-hint">دوس على أي فئة تشوف المدربين اللي جواها.</p>
             </>}
         <DataStamp />
+        {prof ? <CoachProfile coach={prof} onClose={() => setProf(null)} /> : null}
     </div>;
 }

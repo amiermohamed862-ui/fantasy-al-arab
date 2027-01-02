@@ -134,6 +134,27 @@ check('R20', 'تاب «الترتيب» فيه جدول مصر بس — مفيش
     return 'الترتيب: جدول مصر بس، والدوريات زي ما هو';
 });
 
+// ── R21: ملف المدرب في تاب «المدربين» ──
+check('R21', 'ملف المدرب: ٢٠ مدرب، «غير متوفر» بدل أي اختراع، والشاشة القديمة زي ما هي', () => {
+    const data = srcFile('coachesProfiles.ts');
+    const n = (data.match(/^    coach: /gm) || []).length;
+    must(n === 20, `coachesProfiles.ts فيه ${n} مدرب مش ٢٠`);
+    must(/export function profileFor/.test(data), 'coachesProfiles.ts: مفيش profileFor');
+    must(/trophies: \{ title: string; count: number \| null \}\[\]/.test(data), 'الألقاب لازم تكون {title,count} مش نص');
+    const cp = srcFile('coachprofile.tsx');
+    must(cp.includes('غير متوفر'), 'coachprofile.tsx: مفيش «غير متوفر» للحقول الفاضية');
+    must(/const NA = 'غير متوفر'/.test(cp), 'coachprofile.tsx: NA مش معرّف');
+    for (const f of ['سجل الموسم', 'الرسم المفضل', 'أسلوب اللعب', 'الألقاب', 'محطات سابقة']) {
+        must(cp.includes(f), `coachprofile.tsx: قسم «${f}» ناقص`);
+    }
+    const hub = srcFile('coacheshub.tsx');
+    must(hub.includes("from './coachprofile'"), 'coacheshub.tsx: CoachProfile مش مستورد');
+    must(hub.includes('onOpen={setProf}'), 'coacheshub.tsx: اسم المدرب مش بيفتح الملف');
+    must(hub.includes('fz-ch-open'), 'coacheshub.tsx: زرار الاسم مش متسجل');
+    must(hub.includes('fz-ch-hub') && hub.includes('TILES'), 'خريطة الفئات القديمة اتغيّرت');
+    return '٢٠ ملف + كل الأقسام + الاسم بيفتح الملف + الفئات زي ما هي';
+});
+
 // ── R5: سلم الرجوع في أندرويد (زر الرجوع بيرجع خطوة واحدة) ──
 check('R5', 'سلم الرجوع موجود (history.pushState + popstate)', () => {
     const app = srcFile('App.tsx');

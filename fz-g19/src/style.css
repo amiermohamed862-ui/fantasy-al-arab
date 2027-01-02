@@ -4486,3 +4486,52 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
     padding: 7px 14px; font: 900 11.5px/1.3 inherit;
 }
 .fz-pa-tile.is-clips { border-color: rgba(212, 255, 63, .32); }
+
+/* ===== ملف المدرب (تاب المدربين) ===== */
+.fz-ch-open { border: 0; background: transparent; padding: 0; cursor: pointer; text-align: start;
+  color: inherit; font: inherit; text-decoration: underline; text-decoration-color: rgba(212,255,63,.45);
+  text-underline-offset: 3px; }
+.fz-cp { position: fixed; inset: 0; z-index: 630; background: #08090b; display: flex; flex-direction: column; }
+.fz-cp-bar { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  border-bottom: 1px solid rgba(255,255,255,.07); background: #0b0d10; }
+.fz-cp-title { flex: 1; text-align: center; font-size: 14px; font-weight: 900; color: var(--fz-ink); }
+.fz-cp-back, .fz-cp-x { flex: none; width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.05); color: #e8eaed; font-size: 15px; line-height: 1; }
+.fz-cp-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 10px calc(24px + env(safe-area-inset-bottom)); }
+.fz-cp-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 14px; }
+.fz-cp-ava { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center;
+  background: rgba(212,255,63,.14); border: 1px solid rgba(212,255,63,.4); color: var(--fz-lime);
+  font: 900 22px/1 inherit; }
+.fz-cp-name { margin: 4px 0 0; font-size: 18px; font-weight: 900; color: #fff; }
+.fz-cp-club { font-size: 12px; color: var(--fz-lime); font-weight: 800; }
+.fz-cp-meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 10.5px; color: #8b95a1; }
+.fz-cp-card { background: #101216; border: 1px solid rgba(255,255,255,.07); border-radius: 16px;
+  padding: 10px 12px; margin-bottom: 10px; }
+.fz-cp-h { margin: 0 0 8px; font-size: 12px; font-weight: 900; color: #cfd6de; }
+.fz-cp-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.fz-cp-line:last-child { border-bottom: 0; }
+.fz-cp-label { font-size: 11px; color: #8b95a1; }
+.fz-cp-val { font-size: 11.5px; color: #e8eaed; font-weight: 800; text-align: end; }
+.fz-cp-val.is-na, .fz-cp-na { color: #6b7480; font-weight: 600; }
+.fz-cp-na { margin: 0; font-size: 11.5px; }
+.fz-cp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fz-cp-stat { background: #171b20; border: 1px solid rgba(255,255,255,.06); border-radius: 12px;
+  padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.fz-cp-stat-n { font-size: 16px; font-weight: 900; color: var(--fz-lime); font-variant-numeric: tabular-nums; }
+.fz-cp-stat-n.is-na { color: #6b7480; }
+.fz-cp-stat-k { font-size: 9.5px; color: #8b95a1; }
+.fz-cp-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.8; color: #8b95a1; }
+.fz-cp-style { margin: 0; font-size: 12px; line-height: 1.9; color: #e2e7ec; }
+.fz-cp-src { margin: 8px 0 0; font-size: 10px; line-height: 1.8; color: #7d8794;
+  border-inline-start: 2px solid rgba(212,255,63,.4); padding-inline-start: 8px; }
+.fz-cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fz-cp-chip { font-size: 10.5px; padding: 6px 10px; border-radius: 999px;
+  background: rgba(212,255,63,.1); border: 1px solid rgba(212,255,63,.3); color: #dbe79f; }
+.fz-cp-stops { display: flex; flex-direction: column; gap: 8px; }
+.fz-cp-stop { background: #171b20; border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 9px 10px; }
+.fz-cp-stop-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fz-cp-stop-club { font-size: 12px; font-weight: 800; color: #fff; }
+.fz-cp-stop-yrs { font-size: 10px; color: #8b95a1; font-variant-numeric: tabular-nums; }
+.fz-cp-stop-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5px; font-size: 10px; color: #7d8794; }
+.fz-cp-foot { margin: 6px 2px 0; font-size: 10px; line-height: 1.8; color: #6b7480; }
