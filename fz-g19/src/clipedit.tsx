@@ -763,7 +763,9 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const hint = phase === 'size' ? 'اختار مقاس المساحة الفاضية'
         : phase === 'dest' && pending === 'ad' ? 'دوس على المكان اللي عايز تحط الإعلان جنبه'
             : phase === 'dest' && pending === 'blank' ? 'دوس على المكان اللي عايز تحط المساحة جنبه'
-                : phase === 'move' ? 'اسحب الجزء ده لمكانه'
+                : phase === 'word' ? 'دوس على الكلمة اللي عايز تمسحها'
+                    : phase === 'text' ? 'اكتب الكلام اللي عايز تضيفه'
+                        : phase === 'move' ? 'اسحب الجزء ده لمكانه'
         : phase === 'scale' ? 'اسحب برّه الجزء عشان يكبّر، وجوّه عشان يصغّر'
             : phase === 'dest' ? 'دوس على المكان اللي عايز تنقله جنبه'
                 : null;
@@ -825,7 +827,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
                 <span className="fz-clip-empty-s">اسحب بإصبعك حوالين أي جزء على الشاشة، وبعدين اختار تعمل فيه إيه.</span>
             </div>
             : null}
-        {hint ? <p className="fz-clip-hint">{hint}</p> : null}
+        {hint && phase !== 'text' ? <p className="fz-clip-hint">{hint}</p> : null}
         {phase === 'move' && (delta.dx || delta.dy) ? <p className="fz-clip-msg">{`${arNum(Math.round(delta.dx))}، ${arNum(Math.round(delta.dy))}`}</p> : null}
         {phase === 'scale' && (scale.sx !== 1 || scale.sy !== 1) ? <p className="fz-clip-msg">{`${arNum(Math.round(scale.sx * 100))}٪ × ${arNum(Math.round(scale.sy * 100))}٪`}</p> : null}
 
@@ -865,10 +867,6 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
                 </div>
                 <button type="button" className="fz-clip-again" onClick={reset}>إلغاء</button>
             </div>
-            : null}
-
-        {phase === 'word'
-            ? <p className="fz-clip-hint">دوس على الكلمة اللي عايز تمسحها</p>
             : null}
 
         {phase === 'size'
