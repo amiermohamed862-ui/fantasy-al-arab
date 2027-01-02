@@ -4535,3 +4535,65 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-cp-stop-yrs { font-size: 10px; color: #8b95a1; font-variant-numeric: tabular-nums; }
 .fz-cp-stop-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5px; font-size: 10px; color: #7d8794; }
 .fz-cp-foot { margin: 6px 2px 0; font-size: 10px; line-height: 1.8; color: #6b7480; }
+
+/* مقابض الحجم في «تحديد مساحة» + شبكة الحركات الستة */
+.fz-clip-h { position: absolute; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--fz-lime); border: 2px solid #0b0d10; box-shadow: 0 0 0 1px rgba(212,255,63,.5); }
+.fz-clip-h.tl { top: -7px; left: -7px; }
+.fz-clip-h.tr { top: -7px; right: -7px; }
+.fz-clip-h.bl { bottom: -7px; left: -7px; }
+.fz-clip-h.br { bottom: -7px; right: -7px; }
+.fz-clip-acts .fz-clip-act { font-size: 11.5px; padding: 12px 4px; }
+.fz-clip-blank { display: grid; place-items: center; border: 1px dashed rgba(212,255,63,.5);
+  border-radius: 12px; background: rgba(212,255,63,.05); color: #7d8794; font: 700 10.5px/1 inherit;
+  margin: 6px 0; }
+.fz-clip-ad { margin: 6px 0; }
+.fz-clip-ad-empty { display: grid; place-items: center; gap: 4px; border: 1px dashed rgba(255,255,255,.18);
+  border-radius: 12px; padding: 14px; color: #7d8794; font: 700 10.5px/1.6 inherit; text-align: center; }
+.fz-clip-act.is-add { border-color: rgba(120,190,255,.4); color: #bcdcff; }
+
+/* ===== أشكال شريط «تحديد مساحة» (٣ أشكال للمعاينة) ===== */
+.fz-clip-size { position: absolute; background: rgba(212,255,63,.95); color: #0a0b0d;
+  font: 900 10px/1 inherit; padding: 4px 7px; border-radius: 7px; pointer-events: none; direction: ltr; }
+.fz-clip-empty { position: absolute; inset-inline: 14px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;
+  background: rgba(16,18,22,.96); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 18px 16px; }
+.fz-clip-empty-t { font-size: 15px; font-weight: 900; color: var(--fz-ink); }
+.fz-clip-empty-s { font-size: 11.5px; line-height: 1.9; color: #8b95a1; }
+.fz-clip-look-b .fz-clip-bar { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); inset-inline: auto;
+  inset-inline-start: 50%; transform: translateX(50%); padding: 6px 8px; border-radius: 999px; gap: 10px; }
+.fz-clip-look-b .fz-clip-title { font-size: 11.5px; }
+.fz-clip-look-b .fz-clip-foot { bottom: calc(66px + env(safe-area-inset-bottom)); }
+.fz-clip-look-b .fz-clip-sheet { bottom: calc(66px + env(safe-area-inset-bottom)); border-radius: 16px; }
+.fz-clip-look-b .fz-clip-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.fz-clip-look-b .fz-clip-act { flex: 1 1 30%; padding: 11px 6px; border-radius: 999px; }
+.fz-clip-look-b .fz-clip-h { border-radius: 2px; width: 12px; height: 12px; }
+.fz-clip-look-c .fz-clip-bar { inset-inline: auto; inset-inline-start: 8px; top: 50%; transform: translateY(-50%);
+  flex-direction: column; padding: 8px 6px; border-radius: 16px; gap: 6px; }
+.fz-clip-look-c .fz-clip-title { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 1px; }
+.fz-clip-look-c .fz-clip-count { writing-mode: vertical-rl; font-size: 9.5px; margin: 4px 0; }
+.fz-clip-look-c .fz-clip-sheet { inset-inline-start: 62px; inset-inline-end: 8px; }
+.fz-clip-look-c .fz-clip-foot { inset-inline-start: 62px; }
+.fz-clip-look-c .fz-clip-frame { border-style: solid; box-shadow: 0 0 0 9999px rgba(8,9,11,.5), inset 0 0 0 1px rgba(212,255,63,.5); }
+.fz-clip-look-c .fz-clip-h { border-radius: 0; width: 16px; height: 3px; }
+
+/* تنضيف شكل (ب) و(ج) */
+.fz-clip-look-b .fz-clip-bar { bottom: calc(86px + env(safe-area-inset-bottom)); white-space: nowrap;
+  padding: 9px 12px; gap: 10px; max-width: 92%; }
+.fz-clip-look-b .fz-clip-title { font-size: 12px; }
+.fz-clip-look-b .fz-clip-count { font-size: 10px; margin: 0; }
+.fz-clip-look-b .fz-clip-sheet { bottom: calc(140px + env(safe-area-inset-bottom)); }
+.fz-clip-look-b .fz-clip-foot { bottom: calc(140px + env(safe-area-inset-bottom)); }
+.fz-clip-look-c .fz-clip-bar { background: rgba(16,18,22,.98); box-shadow: 0 10px 26px rgba(0,0,0,.55); }
+.fz-clip-look-c .fz-clip-title { letter-spacing: 0; }
+.fz-clip-look-c .fz-clip-empty { inset-inline-start: 66px; }
+.fz-clip-look-c .fz-clip-hint { inset-inline-start: 66px; }
+
+/* الحالة الفاضية: شريط صغير تحت بدل كارت في النص */
+.fz-clip-empty { top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); transform: none;
+  inset-inline: 18px; flex-direction: row; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; border-radius: 999px; }
+.fz-clip-empty-t { font-size: 12px; }
+.fz-clip-empty-s { font-size: 10.5px; line-height: 1.6; }
+.fz-clip-look-b .fz-clip-empty { bottom: calc(140px + env(safe-area-inset-bottom)); }
+.fz-clip-look-c .fz-clip-empty { inset-inline-start: 66px; }

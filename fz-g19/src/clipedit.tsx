@@ -1,23 +1,24 @@
 // ===== تحديد مساحة (نسخة المالك ١ بس) =====
 // وضع تعديل جوه التطبيق نفسه: بتسحب إطار حوالين أي حاجة على الشاشة (زي مربع الزوم في
-// الكاميرا)، وبعدين تختار: تمسحها، تنقلها، أو تعلّمها.
-// كل تعديل بيتحفظ على الجهاز (نفس أسلوب اللوحة: localStorage) وبينطبق على طول،
-// ومعاه «تراجع» و«رجّع الأصل».
+// الكاميرا)، وبعدين تختار: تمسحها، تمسح الخانة اللي حوالينها، تنقلها، تكبّرها/تصغّرها،
+// تنقلها لمكان تاني، أو تعلّمها.
+// كل تعديل بيتحفظ على الجهاز (localStorage) وبينطبق على طول، ومعاه «تراجع» و«رجّع الأصل».
 //
 // إزاي بيتطبق من غير ما نلمس كود الشاشات: كل تعديل بيتحوّل لقاعدة CSS على مسار العنصر
-// نفسه، والقواعد دي بتتحقن في <style> واحد. React لما يعيد الرسم مابيلمسش الـCSS،
-// فالتعديل بيفضل شغال، ومفيش أي تغيير في الداتا أو في المنطق.
+// نفسه (والنقل لمكان تاني بيتعمل بتحريك العنصر نفسه في الشجرة)، والقواعد بتتحقن في <style>
+// واحد. React لما يعيد الرسم مابيلمسش الـCSS، فالتعديل بيفضل شغال.
 // أمانة: مسار العنصر بيتحقق منه بالنص المحفوظ قبل ما القاعدة تتطبق — لو الشاشة اتغيّرت
 // والقاعدة بقت بتصطاد عنصر تاني، التعديل بيتخطّى وما بيتطبقش.
 
 import React, { useEffect, useRef, useState } from 'react';
+import { adsList, type Ad } from './ads';
 
 const KEY = 'fantasy-arab.clips.v1';
 const CSS_ID = 'fz-clip-css';
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR[Number(d)]);
+const arNum = (n: number | string) => String(n).replace(/\d/g, (d) => AR[Number(d)]);
 
-export type ClipKind = 'hide' | 'move' | 'mark';
+export type ClipKind = 'hide' | 'move' | 'mark' | 'scale' | 'relocate' | 'blank' | 'ad';
 export type Clip = {
     id: string;
     kind: ClipKind;
@@ -27,6 +28,14 @@ export type Clip = {
     text: string;
     dx?: number;
     dy?: number;
+    sx?: number;
+    sy?: number;
+    /** للنقل لمكان تاني: مسار المكان اللي بيتحط جنبه */
+    destSel?: string;
+    destText?: string;
+    /** للمساحة الفاضية: العرض (px، أو -1 = عرض الشاشة) والطول */
+    w?: number;
+    h?: number;
     at: number;
 };
 
@@ -51,13 +60,15 @@ function newId(): string {
 
 export function addClip(c: Omit<Clip, 'id' | 'at'>): boolean {
     const list = read();
-    // نفس العنصر + نفس النوع: بنحدّثه بدل ما نكرّره (النقل بيتجمع).
+    // نفس العنصر + نفس النوع: بنحدّثه بدل ما نكرّره (النقل والحجم بيتجمعوا).
     const i = list.findIndex((x) => x.sel === c.sel && x.kind === c.kind);
     if (i >= 0) {
         if (c.kind === 'move') {
             list[i] = { ...list[i], dx: (list[i].dx || 0) + (c.dx || 0), dy: (list[i].dy || 0) + (c.dy || 0), at: Date.now() };
+        } else if (c.kind === 'relocate') {
+            list[i] = { ...list[i], destSel: c.destSel, destText: c.destText, at: Date.now() };
         } else {
-            list[i] = { ...list[i], text: c.text, at: Date.now() };
+            list[i] = { ...list[i], ...c, at: Date.now() };
         }
         return write(list);
     }
@@ -95,7 +106,7 @@ function safeQuery(sel: string): HTMLElement | null {
     } catch (e) { return null; }
 }
 
-// ── تطبيق التعديلات (CSS) ──────────────────────────────────────
+// ── تطبيق التعديلات (CSS + نقل العناصر) ───────────────────────
 function cssText(clip: Clip, n: number): string[] {
     const out: string[] = [];
     if (clip.kind === 'hide') {
@@ -103,7 +114,10 @@ function cssText(clip: Clip, n: number): string[] {
     } else if (clip.kind === 'move') {
         const dx = Math.round(clip.dx || 0), dy = Math.round(clip.dy || 0);
         out.push(`${clip.sel}{position:relative!important;transform:translate(${dx}px,${dy}px)!important;z-index:9!important}`);
-    } else {
+    } else if (clip.kind === 'scale') {
+        const sx = (clip.sx ?? 1).toFixed(3), sy = (clip.sy ?? 1).toFixed(3);
+        out.push(`${clip.sel}{transform:scale(${sx},${sy})!important;transform-origin:center center!important;z-index:8!important}`);
+    } else if (clip.kind === 'mark') {
         out.push(`${clip.sel}{outline:2px solid var(--fz-lime,#d4ff3f)!important;outline-offset:2px!important;border-radius:6px}`);
         out.push(`${clip.sel}::after{content:'${arNum(n)}';position:absolute;top:-11px;inset-inline-start:-8px;background:var(--fz-lime,#d4ff3f);color:#08090B;font:700 10px/1.2 sans-serif;padding:2px 5px;border-radius:8px;z-index:10;pointer-events:none}`);
     }
@@ -111,11 +125,94 @@ function cssText(clip: Clip, n: number): string[] {
 }
 
 // هل العنصر اللي المسار بيوصله لسه هو نفسه؟ (النص المحفوظ لازم يبقى جواه)
-function stillSame(clip: Clip, el: HTMLElement): boolean {
-    if (!clip.text) return true;
+function stillSame(text: string, el: HTMLElement): boolean {
+    if (!text) return true;
     const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    const want = clip.text.replace(/\s+/g, ' ').trim().slice(0, 12);
+    const want = text.replace(/\s+/g, ' ').trim().slice(0, 12);
     return t.indexOf(want) >= 0;
+}
+
+function runRelocations(list: Clip[]): void {
+    list.filter((c) => c.kind === 'relocate' && c.destSel).forEach((c) => {
+        const src = safeQuery(c.sel);
+        const dest = c.destSel ? safeQuery(c.destSel) : null;
+        if (!src || !dest || !dest.parentElement || src === dest) return;
+        if (src.contains(dest) || dest.contains(src)) return;
+        if (!stillSame(c.text, src)) return;
+        if (c.destText && !stillSame(c.destText, dest)) return;
+        // لو هو في مكانه خلاص: مفيش أي حركة (عشان مايحصلش لوب مع إعادة رسم React).
+        if (src.previousElementSibling === dest && src.parentElement === dest.parentElement) return;
+        try { dest.parentElement.insertBefore(src, dest.nextSibling); } catch (e) { /* مقفول */ }
+    });
+}
+
+// ── إدخال عناصر جديدة (مساحة فاضية / إعلان) ─────────────────────
+// العناصر دي من عندنا: بنعملها node ونحطه جنب المكان اللي اختاره، ونعلّمه بـdata-fzclip
+// عشان نعرف إنه موجود ومكرّرش. أي تغيير في اللوحة (إعلان جديد) بيظهر في نفس المكان.
+function adNode(ad: Ad | null): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = ad ? `fz-ad fz-ad-${ad.look || 'card'} fz-ad-${ad.size || 'm'}${ad.image ? ' has-img' : ''}` : 'fz-clip-ad-empty';
+    const tag = document.createElement('span');
+    tag.className = 'fz-ad-tag';
+    tag.textContent = 'إعلان';
+    wrap.appendChild(tag);
+    if (!ad) {
+        const p = document.createElement('span');
+        p.className = 'fz-ad-title';
+        p.textContent = 'مفيش إعلان متسجل — ضيفه من لوحة التحكم';
+        wrap.appendChild(p);
+        return wrap;
+    }
+    if (ad.image) {
+        const box = document.createElement('span');
+        box.className = ad.look === 'banner' ? 'fz-ad-bg' : ad.look === 'strip' ? 'fz-ad-thumb' : 'fz-ad-img';
+        const img = document.createElement('img');
+        img.src = ad.image;
+        img.alt = '';
+        const sc = ad.imgScale && ad.imgScale > 0 ? ad.imgScale : 1;
+        const x = typeof ad.imgX === 'number' ? ad.imgX : 0;
+        const y = typeof ad.imgY === 'number' ? ad.imgY : 0;
+        img.style.transform = `translate(${x * 100}%, ${y * 100}%) scale(${sc})`;
+        box.appendChild(img);
+        wrap.appendChild(box);
+    }
+    const body = document.createElement('span');
+    body.className = 'fz-ad-body';
+    const t = document.createElement('span');
+    t.className = 'fz-ad-title';
+    t.textContent = (ad.title || '').trim() || 'إعلانك';
+    body.appendChild(t);
+    const line = (ad.line || '').trim();
+    if (line) { const l = document.createElement('span'); l.className = 'fz-ad-line'; l.textContent = line; body.appendChild(l); }
+    const cta = (ad.cta || '').trim();
+    if (cta) { const c = document.createElement('span'); c.className = 'fz-ad-cta'; c.textContent = cta; body.appendChild(c); }
+    wrap.appendChild(body);
+    return wrap;
+}
+
+function runInserts(list: Clip[]): void {
+    list.filter((c) => c.kind === 'blank' || c.kind === 'ad').forEach((c) => {
+        const anchor = safeQuery(c.sel);
+        if (!anchor || !anchor.parentElement) return;
+        let node = document.querySelector(`[data-fzclip="${c.id}"]`) as HTMLElement | null;
+        if (!node) {
+            node = document.createElement('div');
+            node.setAttribute('data-fzclip', c.id);
+            anchor.parentElement.insertBefore(node, anchor.nextSibling);
+        }
+        if (c.kind === 'blank') {
+            node.className = 'fz-clip-blank';
+            node.style.width = c.w && c.w > 0 ? `${c.w}px` : '100%';
+            node.style.height = `${c.h || 60}px`;
+            node.textContent = 'مساحة فاضية';
+        } else {
+            node.className = 'fz-clip-ad';
+            node.style.width = c.w && c.w > 0 ? `${c.w}px` : '100%';
+            const ad = adsList().find((a) => a.on && ((a.title || '').trim() || a.image)) || null;
+            const fresh = adNode(ad);
+            node.replaceChildren(fresh);
+        }
+    });
 }
 
 export function applyClips(): void {
@@ -125,7 +222,7 @@ export function applyClips(): void {
         const el = safeQuery(c.sel);
         // العنصر لسه مش على الشاشة: بنحقن القاعدة برضه عشان تشتغل أول ما يظهر،
         // وبنسيب التحقق النصي للعناصر اللي موجودة فعلاً.
-        if (el && !stillSame(c, el)) return;
+        if (el && !stillSame(c.text, el)) return;
         rules.push(...cssText(c, i + 1));
     });
     let st = document.getElementById(CSS_ID) as HTMLStyleElement | null;
@@ -135,6 +232,8 @@ export function applyClips(): void {
         document.head.appendChild(st);
     }
     st.textContent = rules.join('\n');
+    runRelocations(list);
+    runInserts(list);
 }
 
 let started = false;
@@ -142,7 +241,6 @@ export function startClipSync(): void {
     if (started) return;
     started = true;
     applyClips();
-    // الشاشات بتتبني بعد كده (تابات، بوب-أب، داتا) — بنعيد التطبيق بعد أي تغيير في الصفحة.
     // مش debounce: التطبيق عنده ساعة بتحدّث كل ثانية، فلو كل تغيير كان بيعيد ضبط
     // المؤقت، التعديلات كانت مش هتتطبق أبدًا. هنا مؤقت واحد بس شغال في أي لحظة.
     let t: number | undefined;
@@ -163,7 +261,7 @@ function ping(): void {
 // ── اختيار العنصر تحت الإطار ───────────────────────────────────
 type Target = { el: HTMLElement; sel: string; text: string; label: string };
 
-function pickTarget(r: { x: number; y: number; w: number; h: number }): Target | null {
+function pickAt(r: { x: number; y: number; w: number; h: number }): HTMLElement | null {
     const area = Math.max(1, r.w * r.h);
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('body *'));
     const hits: { el: HTMLElement; box: DOMRect; text: string }[] = [];
@@ -176,31 +274,54 @@ function pickTarget(r: { x: number; y: number; w: number; h: number }): Target |
         const ix = Math.max(0, Math.min(b.right, r.x + r.w) - Math.max(b.left, r.x));
         const iy = Math.max(0, Math.min(b.bottom, r.y + r.h) - Math.max(b.top, r.y));
         // التغطية بتتقاس على الأصغر من الاتنين: إطار حوالين سطر صغير لازم يقبل السطر
-        // نفسه (مش الكارت الكبير اللي حواليه) — وده اللي بيخلي «امسح» تمسح السطر بس.
+        // نفسه (مش الكارت الكبير اللي حواليه).
         const eArea = b.width * b.height;
         if (ix * iy < Math.min(area, eArea) * 0.5) continue;
         const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
         hits.push({ el, box: b, text });
     }
     if (!hits.length) return null;
-    // الأفضل: عنصر فيه نص (السطر/اللافتة نفسها)، وبعدها الأصغر مساحة (الأدق).
     hits.sort((a, b) => {
         const ta = a.text ? 0 : 1, tb = b.text ? 0 : 1;
         if (ta !== tb) return ta - tb;
         return a.box.width * a.box.height - b.box.width * b.box.height;
     });
-    const win = hits[0];
-    const sel = pathOf(win.el);
-    if (!sel) return null;
-    return {
-        el: win.el,
-        sel,
-        text: win.text.slice(0, 40),
-        label: win.text ? win.text.slice(0, 34) : (win.el.getAttribute('aria-label') || win.el.tagName.toLowerCase()),
-    };
+    return hits[0].el;
 }
 
-type Phase = 'pick' | 'actions' | 'move';
+function asTarget(el: HTMLElement): Target | null {
+    const sel = pathOf(el);
+    if (!sel) return null;
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    return { el, sel, text, label: text ? text.slice(0, 34) : (el.getAttribute('aria-label') || el.tagName.toLowerCase()) };
+}
+
+function pickTarget(r: { x: number; y: number; w: number; h: number }): Target | null {
+    const el = pickAt(r);
+    return el ? asTarget(el) : null;
+}
+
+// «الخانة»: أقرب حاوية حواليها حدود أو خلفية — الكارت/الخانة اللي فيها السطر،
+// مش السطر نفسه، ومش الشاشة كلها (بنستثني أي حاجة بتغطي الشاشة).
+function boxOf(el: HTMLElement): HTMLElement {
+    const vp = Math.max(1, window.innerWidth * window.innerHeight);
+    let cur: HTMLElement | null = el;
+    for (let i = 0; i < 5 && cur; i += 1) {
+        const st = window.getComputedStyle(cur);
+        const bg = st.backgroundColor || '';
+        const hasBg = bg !== '' && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)';
+        const hasBorder = parseFloat(st.borderTopWidth || '0') > 0;
+        const b = cur.getBoundingClientRect();
+        const area = Math.max(1, b.width * b.height);
+        if ((hasBg || hasBorder) && area < vp * 0.85 && b.width > 40 && b.height > 20) return cur;
+        cur = cur.parentElement;
+        if (cur && cur.classList.contains('fz-clip-layer')) break;
+    }
+    const up = el.parentElement && el.parentElement.parentElement ? el.parentElement.parentElement : el.parentElement;
+    return up || el;
+}
+
+type Phase = 'pick' | 'actions' | 'move' | 'scale' | 'dest' | 'size';
 
 export function ClipLayer({ onClose }: { onClose: () => void }) {
     const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -212,32 +333,81 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const moveRef = useRef<{ x: number; y: number } | null>(null);
     const deltaRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
     const [delta, setDelta] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
-    const boxRef = useRef<HTMLDivElement | null>(null);
+    const scaleRef = useRef<{ cx: number; cy: number; w: number; h: number } | null>(null);
+    const [scale, setScale] = useState<{ sx: number; sy: number }>({ sx: 1, sy: 1 });
+    // إدخال عنصر جديد: إعلان أو مساحة فاضية (وبعدها بيختار المكان والمقاس)
+    const [pending, setPending] = useState<'ad' | 'blank' | null>(null);
+    // شكل الشريط والمقابض: a (شريط فوق) / b (شريط تحت عائم) / c (شريط جانبي).
+    // بيتحدد من ?cliplook= للمعاينة، والافتراضي a.
+    const look = (() => {
+        try { return new URLSearchParams(window.location.search).get('cliplook') || 'a'; } catch (e) { return 'a'; }
+    })();
 
     useEffect(() => { applyClips(); }, []);
     useEffect(() => {
         if (!msg) return;
-        const t = window.setTimeout(() => setMsg(''), 1800);
+        const t = window.setTimeout(() => setMsg(''), 1900);
         return () => window.clearTimeout(t);
     }, [msg]);
 
+    const clearPreview = () => {
+        if (!target) return;
+        target.el.style.transform = '';
+        target.el.style.position = '';
+    };
+
     const reset = () => {
-        setRect(null); setTarget(null); setPhase('pick'); setDelta({ dx: 0, dy: 0 }); deltaRef.current = { dx: 0, dy: 0 };
-        if (target) { target.el.style.transform = ''; }
+        clearPreview();
+        setRect(null); setTarget(null); setPhase('pick');
+        setDelta({ dx: 0, dy: 0 }); deltaRef.current = { dx: 0, dy: 0 };
+        setScale({ sx: 1, sy: 1 }); scaleRef.current = null;
+        setPending(null);
+    };
+
+    const save = (clip: Omit<Clip, 'id' | 'at'>, note: string) => {
+        addClip(clip);
+        setN(clipCount()); ping(); applyClips();
+        // المعاينة اللي كانت على العنصر نفسه (transform inline) بتتشال — القاعدة المحفوظة
+        // هي اللي بتمسك التعديل، ولو عمل «تراجع» ميفضلش أثر من المعاينة.
+        clearPreview();
+        setMsg(note);
+        setPhase('pick'); setRect(null); setTarget(null);
+        setScale({ sx: 1, sy: 1 }); scaleRef.current = null;
     };
 
     const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
         if ((e.target as Element).closest('.fz-clip-bar,.fz-clip-sheet,.fz-clip-foot')) return;
-        if (phase === 'actions') { reset(); return; }
+        try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch (err) { /* */ }
         if (phase === 'move' && target) {
             moveRef.current = { x: e.clientX, y: e.clientY };
             target.el.style.position = 'relative';
-            try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch (err) { /* */ }
             return;
         }
+        if (phase === 'scale' && target) {
+            const b = target.el.getBoundingClientRect();
+            scaleRef.current = { cx: b.left + b.width / 2, cy: b.top + b.height / 2, w: Math.max(20, b.width / 2), h: Math.max(10, b.height / 2) };
+            target.el.style.transformOrigin = 'center center';
+            return;
+        }
+        if (phase === 'dest') {
+            // دوسة واحدة: المكان اللي عايز تحط جنبه
+            const el = pickAt({ x: e.clientX - 2, y: e.clientY - 2, w: 4, h: 4 });
+            const dest = el ? asTarget(el) : null;
+            if (dest && pending) {
+                // إدخال إعلان / مساحة فاضية جنب المكان اللي دوس عليه
+                const base = { sel: dest.sel, text: dest.text, w: pending === 'blank' ? (blankRef.current.w) : -1, h: pending === 'blank' ? blankRef.current.h : 0 };
+                save({ kind: pending, ...base }, pending === 'ad' ? 'الإعلان اتحط ✓' : 'المساحة الفاضية اتحطت ✓');
+                return;
+            }
+            if (dest && target) {
+                if (dest.sel === target.sel) { setMsg('ده نفس المكان — دوس على مكان تاني'); return; }
+                save({ kind: 'relocate', sel: target.sel, text: target.text, destSel: dest.sel, destText: dest.text }, 'اتنقل لمكانه الجديد ✓');
+            } else setMsg('مفيش مكان عند الدوسة دي — جرّب على حاجة تانية');
+            return;
+        }
+        if (phase === 'actions') { reset(); return; }
         startRef.current = { x: e.clientX, y: e.clientY };
         setRect({ x: e.clientX, y: e.clientY, w: 0, h: 0 });
-        try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch (err) { /* */ }
     };
 
     const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -249,6 +419,15 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             setDelta({ dx, dy });
             return;
         }
+        if (phase === 'scale' && target && scaleRef.current) {
+            const s = scaleRef.current;
+            const sx = Math.min(3, Math.max(0.4, Math.abs(e.clientX - s.cx) / s.w));
+            const sy = Math.min(3, Math.max(0.4, Math.abs(e.clientY - s.cy) / s.h));
+            setScale({ sx, sy });
+            target.el.style.transform = `scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+            return;
+        }
+        if (phase === 'dest') return;
         const s = startRef.current;
         if (!s) return;
         setRect({
@@ -262,17 +441,19 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             moveRef.current = null;
             const d = deltaRef.current;
             if (target && (Math.abs(d.dx) > 4 || Math.abs(d.dy) > 4)) {
-                addClip({ kind: 'move', sel: target.sel, text: target.text, dx: d.dx, dy: d.dy });
-                target.el.style.transform = '';
-                setN(clipCount()); ping(); applyClips();
-                setMsg('اتنقل ✓');
-            } else if (target) {
-                target.el.style.transform = '';
-            }
-            setPhase('pick'); setRect(null); setTarget(null);
-            setDelta({ dx: 0, dy: 0 }); deltaRef.current = { dx: 0, dy: 0 };
+                save({ kind: 'move', sel: target.sel, text: target.text, dx: d.dx, dy: d.dy }, 'اتزحزح ✓');
+            } else { clearPreview(); setPhase('pick'); setRect(null); setTarget(null); }
             return;
         }
+        if (phase === 'scale') {
+            const s = scale;
+            scaleRef.current = null;
+            if (target && (Math.abs(s.sx - 1) > 0.04 || Math.abs(s.sy - 1) > 0.04)) {
+                save({ kind: 'scale', sel: target.sel, text: target.text, sx: s.sx, sy: s.sy }, 'اتغير حجمه ✓');
+            } else { clearPreview(); setPhase('pick'); setRect(null); setTarget(null); }
+            return;
+        }
+        if (phase === 'dest') return;
         const s = startRef.current;
         startRef.current = null;
         if (!s || !rect) return;
@@ -282,13 +463,28 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         setTarget(t); setPhase('actions');
     };
 
-    const act = (kind: ClipKind) => {
+    const act = (kind: 'hide' | 'hidebox' | 'mark' | 'move' | 'scale' | 'dest' | 'ad' | 'blank') => {
         if (!target) return;
         if (kind === 'move') { setPhase('move'); return; }
-        addClip({ kind, sel: target.sel, text: target.text });
-        setN(clipCount()); ping(); applyClips();
-        setMsg(kind === 'hide' ? 'اتشال ✓' : 'اتعلّم ✓');
-        setPhase('pick'); setRect(null); setTarget(null);
+        if (kind === 'scale') { setPhase('scale'); return; }
+        if (kind === 'dest') { setPending(null); setPhase('dest'); return; }
+        if (kind === 'hidebox') {
+            const box = boxOf(target.el);
+            const bt = asTarget(box);
+            if (!bt) { setMsg('مش لاقي الخانة'); return; }
+            save({ kind: 'hide', sel: bt.sel, text: bt.text }, 'الخانة اتشالت ✓');
+            return;
+        }
+        if (kind === 'ad') { setPending('ad'); setPhase('dest'); return; }
+        if (kind === 'blank') { setPending('blank'); setPhase('size'); return; }
+        if (kind === 'hide') { save({ kind: 'hide', sel: target.sel, text: target.text }, 'اتشال ✓'); return; }
+        save({ kind: 'mark', sel: target.sel, text: target.text }, 'اتعلّم ✓');
+    };
+
+    const blankRef = useRef<{ w: number; h: number }>({ w: -1, h: 60 });
+    const pickSize = (w: number, h: number) => {
+        blankRef.current = { w, h };
+        setPhase('dest');
     };
 
     const undo = () => {
@@ -307,8 +503,15 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     };
 
     const tb = target ? target.el.getBoundingClientRect() : null;
+    const hint = phase === 'size' ? 'اختار مقاس المساحة الفاضية'
+        : phase === 'dest' && pending === 'ad' ? 'دوس على المكان اللي عايز تحط الإعلان جنبه'
+            : phase === 'dest' && pending === 'blank' ? 'دوس على المكان اللي عايز تحط المساحة جنبه'
+                : phase === 'move' ? 'اسحب الجزء ده لمكانه'
+        : phase === 'scale' ? 'اسحب برّه الجزء عشان يكبّر، وجوّه عشان يصغّر'
+            : phase === 'dest' ? 'دوس على المكان اللي عايز تنقله جنبه'
+                : null;
 
-    return <div className="fz-clip-layer" role="dialog" aria-modal="true" aria-label="تحديد مساحة"
+    return <div className={`fz-clip-layer fz-clip-look-${look}`} role="dialog" aria-modal="true" aria-label="تحديد مساحة"
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="fz-clip-bar">
             <span className="fz-clip-title">تحديد مساحة</span>
@@ -316,33 +519,60 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             <button type="button" className="fz-clip-x" onClick={onClose} aria-label="اقفل">✕</button>
         </div>
 
-        {/* إطار السحب */}
-        {rect && phase !== 'move'
+        {rect && phase === 'pick'
             ? <div className="fz-clip-frame" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
             : null}
 
-        {/* إطار العنصر المختار */}
         {phase !== 'pick' && tb
-            ? <div className="fz-clip-hit" ref={boxRef}
-                style={{ left: tb.left, top: tb.top, width: tb.width, height: tb.height }} />
+            ? <div className="fz-clip-hit" style={{ left: tb.left, top: tb.top, width: tb.width, height: tb.height }}>
+                {phase === 'scale'
+                    ? <><i className="fz-clip-h tl" /><i className="fz-clip-h tr" /><i className="fz-clip-h bl" /><i className="fz-clip-h br" /></>
+                    : null}
+            </div>
             : null}
 
+        {rect && rect.w > 6 && rect.h > 6
+            ? <span className="fz-clip-size" style={{ left: rect.x, top: Math.max(56, rect.y - 22) }}>
+                {`${arNum(Math.round(rect.w))} × ${arNum(Math.round(rect.h))}`}
+            </span>
+            : null}
         {phase === 'pick' && !rect
-            ? <p className="fz-clip-hint">اسحب بإصبعك حوالين الجزء اللي عايزه</p>
+            ? <div className="fz-clip-empty">
+                <span className="fz-clip-empty-t">تحديد مساحة</span>
+                <span className="fz-clip-empty-s">اسحب بإصبعك حوالين أي جزء على الشاشة، وبعدين اختار تعمل فيه إيه.</span>
+            </div>
             : null}
-        {phase === 'move'
-            ? <p className="fz-clip-hint">اسحب الجزء ده لمكانه الجديد{delta.dx || delta.dy ? ` · ${arNum(Math.round(delta.dx))}، ${arNum(Math.round(delta.dy))}` : ''}</p>
-            : null}
+        {hint ? <p className="fz-clip-hint">{hint}</p> : null}
+        {phase === 'move' && (delta.dx || delta.dy) ? <p className="fz-clip-msg">{`${arNum(Math.round(delta.dx))}، ${arNum(Math.round(delta.dy))}`}</p> : null}
+        {phase === 'scale' && (scale.sx !== 1 || scale.sy !== 1) ? <p className="fz-clip-msg">{`${arNum(Math.round(scale.sx * 100))}٪ × ${arNum(Math.round(scale.sy * 100))}٪`}</p> : null}
 
         {phase === 'actions' && target
             ? <div className="fz-clip-sheet">
                 <p className="fz-clip-target">{`الجزء المختار: «${target.label}»`}</p>
                 <div className="fz-clip-acts">
                     <button type="button" className="fz-clip-act is-del" onClick={() => act('hide')}>امسح</button>
-                    <button type="button" className="fz-clip-act" onClick={() => act('move')}>انقل</button>
+                    <button type="button" className="fz-clip-act is-del" onClick={() => act('hidebox')}>امسح الخانة</button>
                     <button type="button" className="fz-clip-act is-mark" onClick={() => act('mark')}>علّم</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('move')}>زحزح</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('scale')}>كبّر/صغّر</button>
+                    <button type="button" className="fz-clip-act" onClick={() => act('dest')}>مكان تاني</button>
+                    <button type="button" className="fz-clip-act is-add" onClick={() => act('ad')}>أضف إعلان</button>
+                    <button type="button" className="fz-clip-act is-add" onClick={() => act('blank')}>مساحة فاضية</button>
                 </div>
                 <button type="button" className="fz-clip-again" onClick={reset}>اختار جزء تاني</button>
+            </div>
+            : null}
+
+        {phase === 'size'
+            ? <div className="fz-clip-sheet">
+                <p className="fz-clip-target">مقاس المساحة الفاضية</p>
+                <div className="fz-clip-acts">
+                    <button type="button" className="fz-clip-act" onClick={() => pickSize(-1, 48)}>سطر</button>
+                    <button type="button" className="fz-clip-act" onClick={() => pickSize(160, 160)}>مربع</button>
+                    <button type="button" className="fz-clip-act" onClick={() => pickSize(-1, 120)}>بانر</button>
+                    <button type="button" className="fz-clip-act" onClick={() => pickSize(-1, 240)}>طويل</button>
+                </div>
+                <button type="button" className="fz-clip-again" onClick={reset}>إلغاء</button>
             </div>
             : null}
 
