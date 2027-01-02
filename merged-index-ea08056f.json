@@ -1,0 +1,103 @@
+{
+ "generatedAt": "2027-01-02T07:37:34.473Z",
+ "leagues": [
+  {
+   "key": "egypt",
+   "clubs": 20,
+   "clubsMatched": 20,
+   "coaches": 20,
+   "players": 733,
+   "playersWithTm": 472,
+   "playersTmOnly": 218,
+   "players365Only": 58,
+   "playersWithStats": 45,
+   "playersWithMarketValue": 589,
+   "playersWithNumber": 667,
+   "playersWithPosition": 699,
+   "arabicClubNames": 13,
+   "coachesDropped": 12,
+   "marketValueTotalEur": 180925500
+  },
+  {
+   "key": "saudi",
+   "clubs": 18,
+   "clubsMatched": 18,
+   "coaches": 18,
+   "players": 576,
+   "playersWithTm": 345,
+   "playersTmOnly": 160,
+   "players365Only": 82,
+   "playersWithStats": 39,
+   "playersWithMarketValue": 487,
+   "playersWithNumber": 504,
+   "playersWithPosition": 517,
+   "arabicClubNames": 16,
+   "coachesDropped": 11,
+   "marketValueTotalEur": 1283525000
+  },
+  {
+   "key": "morocco",
+   "clubs": 16,
+   "clubsMatched": 16,
+   "coaches": 16,
+   "players": 534,
+   "playersWithTm": 362,
+   "playersTmOnly": 137,
+   "players365Only": 45,
+   "playersWithStats": 33,
+   "playersWithMarketValue": 354,
+   "playersWithNumber": 488,
+   "playersWithPosition": 499,
+   "arabicClubNames": 13,
+   "coachesDropped": 10,
+   "marketValueTotalEur": 135761000
+  }
+ ],
+ "conflicts": [
+  {
+   "league": "egypt",
+   "type": "players-365-unmatched",
+   "count": 58,
+   "sample": [
+    "Ahmed Ramadan",
+    "Hassan Hussein",
+    "Kone Mohamed",
+    "Mohamed Refat",
+    "Talaat Moharam",
+    "Haitham Shaaban",
+    "Mohamed Reda Attia",
+    "Hazem Mohamed"
+   ]
+  },
+  {
+   "league": "saudi",
+   "type": "players-365-unmatched",
+   "count": 82,
+   "sample": [
+    "Firas Al-Braikan",
+    "Karim Benzema",
+    "Abdullah Al-Mogren",
+    "Abdulaziz Al Dhuwayhi",
+    "Mohammed Alkhaibari",
+    "Abdulelah Al-Talea",
+    "Battal Al-Harthi",
+    "Ahmed Al Anazi"
+   ]
+  },
+  {
+   "league": "morocco",
+   "type": "players-365-unmatched",
+   "count": 45,
+   "sample": [
+    "Abderrahim Chkilit",
+    "Abdelkrim Jinani",
+    "Omar El Birbri",
+    "Abdessalam Benjelloun",
+    "Abdelhak Benchikha",
+    "Hamza Hanouri",
+    "Abdallah Boukhanfer",
+    "Nasreddine Nabi"
+   ]
+  }
+ ]
+}
