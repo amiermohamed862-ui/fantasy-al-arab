@@ -256,6 +256,41 @@ check('R15', '«عدد ترشيحات تشكيلك»: ملعب تشكيلته و
     return 'ملعب التشكيلة + نقاط = مجموع ترشيحاته، والإجمالي في التفصيل';
 });
 
+// ── R16: شبكة الأمان — أي خطأ بيبان بالعربي والتطبيق بيفضل شغال ──
+check('R16', 'شبكة أمان: ErrorBoundary + معالج عام + تصليح بيانات محفوظة بنسخة .bak', () => {
+    const safety = read(path.join(src, 'safety.tsx'));
+    must(safety.includes('getDerivedStateFromError'), 'safety.tsx: مفيش ErrorBoundary');
+    must(safety.includes('unhandledrejection'), 'safety.tsx: مش بيمسك الوعود المرفوضة');
+    must(safety.includes('healStorage'), 'safety.tsx: مفيش تصليح للبيانات المحفوظة');
+    must(safety.includes(".bak"), 'safety.tsx: مفيش نسخة احتياطية قبل التصليح');
+    must(safety.includes('حاول تاني'), 'safety.tsx: مفيش زرار «حاول تاني» بالعربي');
+    for (const entry of ['web/entry.tsx', 'web/entry-owner.tsx']) {
+        const t = read(path.join(root, entry));
+        must(t.includes('installGlobalSafety()'), `${entry}: مفيش شبكة الأمان`);
+        must(t.includes('healStorage()'), `${entry}: مفيش تصليح التخزين`);
+        must(t.includes('<ErrorBoundary>'), `${entry}: مفيش ErrorBoundary`);
+    }
+    for (const f of ['main', 'control']) {
+        const b = distFiles().find((x) => new RegExp('^' + f + '\\.[A-Za-z0-9]+\\.js$').test(x));
+        must(b, `مفيش ${f}.*.js في البيلد`);
+        must(read(path.join(dist, b)).includes('fantasy-arab.errors.v1'), `باندل ${f}: مفيش سجل الأخطاء`);
+    }
+    return 'ErrorBoundary + معالج عام + تصليح تخزين بنسخة .bak في النسختين';
+});
+
+// ── R17: مفيش دالة مستخدمة من غير تعريف (ده اللي كسر التطبيق ٢/١) ──
+check('R17', 'اسكاوتنج: كل دالة مستخدمة معرّفة (مفيش ReferenceError وقت الفتح)', () => {
+    const sc = srcFile('Scout.tsx');
+    const helpers = ['isNominated', 'nomsFor', 'readSquadIds', 'planeVariant', 'PlaneMark', 'sqCardCount', 'sqRows', 'sqByPos'];
+    const defined = (h) => new RegExp('(?:const|function)\\s+' + h + '\\b').test(sc)
+        || new RegExp('import[^;]*\\b' + h + '\\b').test(sc);
+    const used = (h) => new RegExp('\\b' + h + '\\s*[(<]').test(sc);
+    const missing = helpers.filter((h) => used(h) && !defined(h));
+    must(missing.length === 0, `مستخدمة ومن غير تعريف: ${missing.join(', ')}`);
+    must(sc.includes('مترشح'), 'Scout.tsx: كارت الخانة مبقاش بيقول «مترشح»');
+    return 'كل الدوال المستخدمة معرّفة + لافتة «مترشح» موجودة';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');

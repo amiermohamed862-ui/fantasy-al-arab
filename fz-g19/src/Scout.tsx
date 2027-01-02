@@ -397,6 +397,10 @@ export function ScoutScreen({ noms, setNoms, myClub, setMyClub, lineup, setLineu
 
     // ترشيحاته: his own nominations for one player, grouped by target (club or the league),
     // biggest first. Nothing here is derived from anywhere else, and no rows means no section.
+    // مين فيهم مترشح: بيتكتب كنص «مترشح» في كارت الخانة (مفيش أي نقطة أو شارة على القميص).
+    const nominatedIds = useMemo(() => new Set(noms.map((n) => n.playerId).filter((x): x is string => Boolean(x))), [noms]);
+    const nominatedNames = useMemo(() => new Set(noms.map((n) => n.player)), [noms]);
+    const isNominated = (e: PoolEntry) => nominatedIds.has(e.id) || nominatedNames.has(e.name);
     const nomsFor = (e: PoolEntry) => {
         const mine = noms.filter((n) => (e.extra
             ? n.player === e.name

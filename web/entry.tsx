@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from '../fz-g19/src/App';
 import { PointsPreview } from '../fz-g19/src/pointspreview';
 import { AuthPreview } from '../fz-g19/src/authpreview';
+import { ErrorBoundary, healStorage, installGlobalSafety } from '../fz-g19/src/safety';
 import '../fz-g19/src/style.css';
 
 // ?points=1..13 opens the "نقاطي" screen variants (design preview only).
@@ -13,8 +14,15 @@ const variant = pv ? Number(pv[1]) : 0;
 // ?preview=auth|setpass|gate|gate2 opens the sign-in preview screens (design preview only).
 const ap = /[?&#]preview=([a-z0-9]+)/.exec(window.location.search + window.location.hash);
 
+// قبل أي رندر: شبكة الأمان بتمسك أي خطأ (بشريط عربي بدل شاشة بيضا)، وبتصلّح أي
+// بيانات محفوظة بايظة بعد ما تعملها نسخة .bak — من غير ما تلمس تشكيلته ولا ترشيحاته.
+installGlobalSafety();
+healStorage();
+
 createRoot(document.getElementById('root')!).render(
-    variant ? <PointsPreview variant={variant} />
-        : ap ? <AuthPreview step={ap[1]} />
-            : <App />,
+    <ErrorBoundary>
+        {variant ? <PointsPreview variant={variant} />
+            : ap ? <AuthPreview step={ap[1]} />
+                : <App />}
+    </ErrorBoundary>,
 );
