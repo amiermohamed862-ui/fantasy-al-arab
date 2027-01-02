@@ -4551,6 +4551,19 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-clip-ad-empty { display: grid; place-items: center; gap: 4px; border: 1px dashed rgba(255,255,255,.18);
   border-radius: 12px; padding: 14px; color: #7d8794; font: 700 10.5px/1.6 inherit; text-align: center; }
 .fz-clip-act.is-add { border-color: rgba(120,190,255,.4); color: #bcdcff; }
+/* مقاسات المساحة الفاضية: مربّع معاينة بنسبة المقاس الحقيقية */
+.fz-clip-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.fz-clip-sztile { display: grid; justify-items: center; gap: 5px; padding: 10px 8px 8px; border-radius: 14px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: #cdd6e0; }
+.fz-clip-sztile.is-on { border-color: rgba(212,255,63,.75); background: rgba(212,255,63,.1); color: #eaf7c0; }
+.fz-clip-szbox { display: block; border: 1px dashed rgba(212,255,63,.55); border-radius: 4px; background: rgba(212,255,63,.07); }
+.fz-clip-sztile.is-on .fz-clip-szbox { border-style: solid; border-color: var(--fz-lime, #d4ff3f); background: rgba(212,255,63,.16); }
+.fz-clip-szname { font: 800 11.5px/1 inherit; }
+.fz-clip-sznum { font: 700 9.5px/1 inherit; color: #7d8794; }
+.fz-clip-sztile.is-on .fz-clip-sznum { color: #b9c78a; }
+.fz-clip-frame.is-spot { border: 2px solid var(--fz-lime, #d4ff3f); border-radius: 10px;
+  box-shadow: 0 0 0 2px rgba(8,9,11,.55), 0 0 16px rgba(212,255,63,.35); }
+
 
 /* ===== أشكال شريط «تحديد مساحة» (٣ أشكال للمعاينة) ===== */
 .fz-clip-size { position: absolute; background: rgba(212,255,63,.95); color: #0a0b0d;

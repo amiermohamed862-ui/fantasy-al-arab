@@ -19,6 +19,14 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (n: number | string) => String(n).replace(/\d/g, (d) => AR[Number(d)]);
 
 export type ClipKind = 'hide' | 'move' | 'mark' | 'scale' | 'relocate' | 'blank' | 'ad' | 'font' | 'text' | 'word';
+
+// مقاسات «المساحة الفاضية» — كل مقاس ليه معاينة بنسبه الحقيقية
+const SIZES = [
+    { id: 'line', name: 'سطر', w: -1, h: 48, bw: 116, bh: 15 },
+    { id: 'banner', name: 'بانر', w: -1, h: 120, bw: 116, bh: 36 },
+    { id: 'tall', name: 'طويل', w: -1, h: 240, bw: 116, bh: 62 },
+    { id: 'square', name: 'مربع', w: 160, h: 160, bw: 54, bh: 54 },
+] as const;
 export type Clip = {
     id: string;
     kind: ClipKind;
@@ -433,6 +441,8 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const [scale, setScale] = useState<{ sx: number; sy: number }>({ sx: 1, sy: 1 });
     // إدخال عنصر جديد: إعلان أو مساحة فاضية (وبعدها بيختار المكان والمقاس)
     const [pending, setPending] = useState<'ad' | 'blank' | null>(null);
+    const [spot, setSpot] = useState<{ sel: string; text: string; label: string; x: number; y: number; w: number; h: number } | null>(null);
+    const [sizeId, setSizeId] = useState<string>('banner');
     // الهايلايت: كل اللي جوّه الإطار، وكلمة مختارة، ونص جديد
     const [inside, setInside] = useState<Box[]>([]);
     const [words, setWords] = useState<Box[]>([]);
@@ -541,7 +551,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         // هي اللي بتمسك التعديل، ولو عمل «تراجع» ميفضلش أثر من المعاينة.
         clearPreview();
         setMsg(note);
-        setPhase('pick'); setRect(null); setTarget(null);
+        setPhase('pick'); setRect(null); setTarget(null); setSpot(null); setPending(null);
         setScale({ sx: 1, sy: 1 }); scaleRef.current = null;
     };
 
@@ -575,9 +585,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             const el = pickAt({ x: e.clientX - 2, y: e.clientY - 2, w: 4, h: 4 });
             const dest = el ? asTarget(el) : null;
             if (dest && pending) {
-                // إدخال إعلان / مساحة فاضية جنب المكان اللي دوس عليه
-                const base = { sel: dest.sel, text: dest.text, w: pending === 'blank' ? (blankRef.current.w) : -1, h: pending === 'blank' ? blankRef.current.h : 0 };
-                save({ kind: pending, ...base }, pending === 'ad' ? 'الإعلان اتحط ✓' : 'المساحة الفاضية اتحطت ✓');
+                // إدخال إعلان / مساحة فاضية: بنعرض مكانه الأول وبعدين يأكّد
+                const b = dest.el.getBoundingClientRect();
+                setSpot({ sel: dest.sel, text: dest.text, label: (dest.text || '').trim() || 'الجزء ده',
+                    x: b.left, y: b.top, w: b.width, h: b.height });
                 return;
             }
             if (dest && target) {
@@ -718,8 +729,8 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         if (kind === 'font-') { bumpFont(0.85); return; }
         if (kind === 'word') { openWords(); return; }
         if (kind === 'text') { setDraft(''); setPhase('text'); return; }
-        if (kind === 'ad') { setPending('ad'); setPhase('dest'); return; }
-        if (kind === 'blank') { setPending('blank'); setPhase('size'); return; }
+        if (kind === 'ad') { setPending('ad'); setSpot(null); setPhase('dest'); return; }
+        if (kind === 'blank') { setPending('blank'); setSpot(null); setPhase('size'); return; }
         if (kind === 'hide') { save({ kind: 'hide', sel: target.sel, text: target.text }, 'اتشال ✓'); return; }
         save({ kind: 'mark', sel: target.sel, text: target.text }, 'اتعلّم ✓');
     };
@@ -728,6 +739,13 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const pickSize = (w: number, h: number) => {
         blankRef.current = { w, h };
         setPhase('dest');
+    };
+    // تأكيد مكان الإعلان / المساحة الفاضية
+    const commitSpot = () => {
+        if (!pending || !spot) return;
+        const base = { sel: spot.sel, text: spot.text, w: pending === 'blank' ? blankRef.current.w : -1, h: pending === 'blank' ? blankRef.current.h : 0 };
+        setSpot(null);
+        save({ kind: pending, ...base }, pending === 'ad' ? 'الإعلان اتحط ✓' : 'المساحة الفاضية اتحطت ✓');
     };
 
     // ▲ / ▼: تحريك الصفحة وهو في الوضع (والاختيار بيتزحزح مع المحتوى لو كان شغال)
@@ -760,7 +778,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     };
 
     const tb = target ? target.el.getBoundingClientRect() : null;
-    const hint = phase === 'size' ? 'اختار مقاس المساحة الفاضية'
+    const hint = spot ? 'أكّد المكان اللي تحته' : phase === 'size' ? 'اختار مقاس المساحة الفاضية'
         : phase === 'dest' && pending === 'ad' ? 'دوس على المكان اللي عايز تحط الإعلان جنبه'
             : phase === 'dest' && pending === 'blank' ? 'دوس على المكان اللي عايز تحط المساحة جنبه'
                 : phase === 'word' ? 'دوس على الكلمة اللي عايز تمسحها'
@@ -796,6 +814,9 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
 
         {rect && phase === 'pick'
             ? <div className="fz-clip-frame" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
+            : null}
+        {spot
+            ? <div className="fz-clip-frame is-spot" style={{ left: spot.x - 3, top: spot.y - 3, width: spot.w + 6, height: spot.h + 6 }} />
             : null}
 
         {phase === 'actions' && inside.map((b, i) => (
@@ -870,14 +891,36 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             </div>
             : null}
 
+        {spot
+            ? <div className="fz-clip-sheet">
+                <p className="fz-clip-target">{`هيتحط تحت «${spot.label}»`}</p>
+                <div className="fz-clip-acts">
+                    <button type="button" className="fz-clip-act is-add" onClick={commitSpot}>حط هنا ✓</button>
+                    <button type="button" className="fz-clip-act" onClick={() => setSpot(null)}>مكان تاني</button>
+                </div>
+            </div>
+            : null}
+
         {phase === 'size'
             ? <div className="fz-clip-sheet">
                 <p className="fz-clip-target">مقاس المساحة الفاضية</p>
+                <div className="fz-clip-sizes">
+                    {SIZES.map((sz) => (
+                        <button type="button" key={sz.id}
+                            className={`fz-clip-sztile${sizeId === sz.id ? ' is-on' : ''}`}
+                            onClick={() => setSizeId(sz.id)}
+                            aria-pressed={sizeId === sz.id}>
+                            <span className="fz-clip-szbox" style={{ width: sz.bw, height: sz.bh }} />
+                            <span className="fz-clip-szname">{sz.name}</span>
+                            <span className="fz-clip-sznum">{sz.w > 0 ? `${arNum(sz.w)}×${arNum(sz.h)}` : `عرض الشاشة × ${arNum(sz.h)}`}</span>
+                        </button>
+                    ))}
+                </div>
                 <div className="fz-clip-acts">
-                    <button type="button" className="fz-clip-act" onClick={() => pickSize(-1, 48)}>سطر</button>
-                    <button type="button" className="fz-clip-act" onClick={() => pickSize(160, 160)}>مربع</button>
-                    <button type="button" className="fz-clip-act" onClick={() => pickSize(-1, 120)}>بانر</button>
-                    <button type="button" className="fz-clip-act" onClick={() => pickSize(-1, 240)}>طويل</button>
+                    <button type="button" className="fz-clip-act is-add" onClick={() => {
+                        const sz = SIZES.find((x) => x.id === sizeId) || SIZES[0];
+                        pickSize(sz.w, sz.h);
+                    }}>التالي: اختار المكان</button>
                 </div>
                 <button type="button" className="fz-clip-again" onClick={reset}>إلغاء</button>
             </div>

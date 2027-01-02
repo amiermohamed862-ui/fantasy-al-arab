@@ -452,6 +452,20 @@ check('R27', 'محرّر التحديد: شريط «تحديد مساحة» ما
     return 'حالة واحدة في الشريط (عنوان أو عدّاد)';
 });
 
+// ── R28: مساحة فاضية / إعلان — مقاسات بمعاينة + تأكيد المكان ──
+check('R28', 'مساحة فاضية وإعلان: اختيار المقاس بمعاينة حقيقية وتأكيد المكان قبل الحفظ', () => {
+    const ce = read(path.join(root, 'fz-g19/src/clipedit.tsx'));
+    const css = read(path.join(root, 'fz-g19/src/style.css'));
+    must(ce.includes('const SIZES'), 'clipedit: قايمة مقاسات المساحة الفاضية ناقصة');
+    must(ce.includes('fz-clip-sztile'), 'clipedit: مربّعات المقاس مش بتترسم');
+    must(ce.includes('fz-clip-szbox'), 'clipedit: مفيش معاينة بنسبة المقاس');
+    must(ce.includes('commitSpot'), 'clipedit: مفيش تأكيد مكان قبل الحفظ');
+    must(ce.includes('حط هنا ✓'), 'clipedit: زرار التأكيد «حط هنا» ناقص');
+    must(ce.includes('fz-clip-frame is-spot'), 'clipedit: مفيش إطار معاينة لمكان الحط');
+    must(/\.fz-clip-sztile\.is-on/.test(css), 'style: المقاس المختار مش متعيّن');
+    return 'مقاسات + معاينة + تأكيد';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
