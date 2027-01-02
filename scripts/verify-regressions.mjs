@@ -380,6 +380,20 @@ check('R18', 'إصلاح ذاتي وقت الفتح: inline + محاولتين +
     return 'inline في النسختين + محاولتين + شاشة تصليح + نسخة احتياطية + سجل';
 });
 
+// ── R22: تحديد مساحة — سكرول بإصبعين + سكرول تلقائي عند الحافة + شريط تراجع جوه الشريط ──
+check('R22', 'تحديد مساحة: سكرول بإصبعين، سكرول تلقائي عند الحافة، والتحديد بيفضل مظبوط بعد السكرول', () => {
+    const ce = read(path.join(root, 'fz-g19/src/clipedit.tsx'));
+    must(ce.includes('findScroller'), 'clipedit: مفيش findScroller (مش عارف يلاقي الحاوية اللي بتسكرول)');
+    must(ce.includes('const scrollBy'), 'clipedit: مفيش scrollBy');
+    must(/ptrs\.current\.size >= 2/.test(ce), 'clipedit: مفيش سكرول بإصبعين');
+    must(ce.includes('startEdge') && ce.includes('stopEdge'), 'clipedit: مفيش سكرول تلقائي عند الحافة');
+    must(ce.includes('e.clientY + scTop()'), 'clipedit: التحديد مش متسجل بإحداثيات الصفحة (هيتزحزح مع السكرول)');
+    must(ce.includes('rect.y - scTop()'), 'clipedit: الإطار مش بيترسم بإحداثيات الشاشة');
+    must(/look !== 'b'[\s\S]{0,60}fz-clip-foot/.test(ce), 'clipedit: شريط تراجع/رجّع الأصل لسه بيرسم في الشكل ب وبيغطي الأزرار');
+    must(ce.includes('fz-clip-barbtn'), 'clipedit: أزرار تراجع/رجّع الأصل مش جوه الشريط العائم');
+    return 'سكرول بإصبعين + حافة + إحداثيات صفحة + شريط بلا تعارض';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
