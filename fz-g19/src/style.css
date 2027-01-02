@@ -4374,3 +4374,21 @@ html[data-lite] .fz-app * {
 .fz-bd-own { flex: none; font-size: 11px; font-weight: 900; color: var(--fz-lime); }
 .fz-bd-n { flex: none; min-width: 20px; text-align: end; font-size: 13px; font-weight: 900; color: var(--fz-lime); }
 .fz-extras-card-btn { font: inherit; text-align: center; cursor: pointer; }
+
+/* ===== منع اختيار النص في كل التطبيق (طلب أمير ٢/١) =====
+   الضغط المطول كان بيعلّم كلمة ويطلع مقابض تحديد وقائمة نسخ في أي مكان.
+   الحقول (باسورد/بحث/أي كتابة) لسه قابلة للتحديد والكتابة عادي — القاعدة اللي تحتها. */
+html, body, body * {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+input, textarea, select, [contenteditable="true"], [contenteditable=""] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
