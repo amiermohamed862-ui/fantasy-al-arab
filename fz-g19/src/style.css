@@ -4606,3 +4606,8 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-clip-empty-t { display: none; }
 .fz-clip-empty-s { font-size: 10.5px; line-height: 1.5; white-space: normal; text-align: center;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* أزرار التنقّل (تاب / فوق / تحت) في الشريط العائم — شكل ب */
+.fz-clip-navgroup { display: inline-flex; align-items: center; gap: 4px; }
+.fz-clip-nav { min-width: 26px; padding: 6px 6px; font-size: 11px; line-height: 1; text-align: center; }
+.fz-clip-look-b .fz-clip-nav { min-width: 24px; padding: 5px 4px; font-size: 10.5px; }

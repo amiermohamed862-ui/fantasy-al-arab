@@ -1489,6 +1489,19 @@ export function App() {
             else window.history.replaceState(navState(next), '', window.location.href);
         } catch (e) { /* مش مهم */ }
     };
+    // «تحديد مساحة»: التنقّل بين التابات من جوه الوضع (عشان ينقل حاجة من خيار لخيار تاني).
+    useEffect(() => {
+        const onGoto = (e: Event) => {
+            const dir = Number((e as CustomEvent).detail) || 1;
+            const ids = (tabsOff && tabsOff.length ? TAB_ITEMS.filter((t) => tabsOff.indexOf(t.id) < 0) : TAB_ITEMS).map((t) => t.id);
+            if (!ids.length) return;
+            const at = ids.indexOf(navRef.current.tab);
+            const next = ids[(at + dir + ids.length) % ids.length];
+            goTab(next as Tab);
+        };
+        window.addEventListener('fz-clip-goto', onGoto as EventListener);
+        return () => window.removeEventListener('fz-clip-goto', onGoto as EventListener);
+    });
     // فتح شاشة فرعية في «المزيد» = درجة في التاريخ، فالرجوع بيرجّع اللي قبلها.
     const openMore = (v: string | null) => {
         setMoreView(v);

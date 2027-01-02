@@ -413,9 +413,8 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             else if (p.y > H - zone) dy = Math.max(4, Math.round((p.y - (H - zone)) / 5));
             if (!dy) return;
             scrollBy(dy);
-            const px = p.x + (window.scrollX || 0);
-            const py = p.y + scTop();
-            setRect({ x: Math.min(s.x, px), y: Math.min(s.y, py), w: Math.abs(px - s.x), h: Math.abs(py - s.y) });
+            s.y -= dy; // المحتوى اتحرك لفوق/لتحت على الشاشة — نقطة البداية تتحرك معاه
+            setRect({ x: Math.min(s.x, p.x), y: Math.min(s.y, p.y), w: Math.abs(p.x - s.x), h: Math.abs(p.y - s.y) });
             forceTick((t) => t + 1);
         }, 60);
     };
@@ -446,7 +445,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     };
 
     const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-        if ((e.target as Element).closest('.fz-clip-bar,.fz-clip-sheet,.fz-clip-foot')) return;
+        if ((e.target as Element).closest('.fz-clip-bar,.fz-clip-sheet,.fz-clip-foot,.fz-clip-navgroup')) return;
         ptrs.current.add(e.pointerId);
         try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch (err) { /* */ }
         // إصبعين = سكرول الصفحة (وبنلغي أي تحديد شغال)
@@ -487,12 +486,12 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         }
         if (phase === 'actions') { reset(); return; }
         findScroller();
-        // إحداثيات الصفحة (مش الشاشة) عشان الإطار يفضل مظبوط بعد السكرول
-        const px = e.clientX + (window.scrollX || 0);
-        const py = e.clientY + scTop();
-        startRef.current = { x: px, y: py };
+        // إحداثيات الشاشة نفسها (اللي صباعه عليها) — الإطار بيترسم بنفس الإحداثيات
+        // فالفرق بينه وبين الصباع مستحيل يحصل، والمقاس اللي في البادج = بكسل الشاشة.
+        // السكرول بيتعامل معاه كإزاحة في نقطة البداية بس (شوف shiftAnchor).
+        startRef.current = { x: e.clientX, y: e.clientY };
         edgeRef.current = { x: e.clientX, y: e.clientY };
-        setRect({ x: px, y: py, w: 0, h: 0 });
+        setRect({ x: e.clientX, y: e.clientY, w: 0, h: 0 });
         startEdge();
     };
 
@@ -532,10 +531,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
                 ? -Math.max(8, Math.round((zone - e.clientY) / 3))
                 : Math.max(8, Math.round((e.clientY - (H - zone)) / 3));
             scrollBy(step);
+            s.y -= step;
         }
-        const px = e.clientX + (window.scrollX || 0);
-        const py = e.clientY + scTop();
-        setRect({ x: Math.min(s.x, px), y: Math.min(s.y, py), w: Math.abs(px - s.x), h: Math.abs(py - s.y) });
+        setRect({ x: Math.min(s.x, e.clientX), y: Math.min(s.y, e.clientY),
+            w: Math.abs(e.clientX - s.x), h: Math.abs(e.clientY - s.y) });
     };
 
     const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -566,7 +565,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         startRef.current = null;
         if (!s || !rect) return;
         if (rect.w < 24 || rect.h < 24) { setRect(null); return; }
-        const t = pickTarget({ x: rect.x - (window.scrollX || 0), y: rect.y - scTop(), w: rect.w, h: rect.h });
+        const t = pickTarget({ x: rect.x, y: rect.y, w: rect.w, h: rect.h });
         if (!t) { setMsg('مفيش حاجة تحت الإطار — جرّب تحيط الجزء نفسه'); setRect(null); return; }
         setTarget(t); setPhase('actions');
     };
@@ -593,6 +592,20 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const pickSize = (w: number, h: number) => {
         blankRef.current = { w, h };
         setPhase('dest');
+    };
+
+    // ▲ / ▼: تحريك الصفحة وهو في الوضع (والاختيار بيتزحزح مع المحتوى لو كان شغال)
+    const nudgePage = (dir: number) => {
+        const dy = Math.round(window.innerHeight * 0.55) * dir;
+        scrollBy(dy);
+        if (startRef.current) startRef.current.y -= dy;
+        forceTick((t) => t + 1);
+    };
+    // التنقّل بين التابات من غير ما يخرج من الوضع (عشان ينقل حاجة من خيار لخيار تاني)
+    const goto = (dir: number) => {
+        reset();
+        window.dispatchEvent(new CustomEvent('fz-clip-goto', { detail: dir }));
+        forceTick((t) => t + 1);
     };
 
     const undo = () => {
@@ -630,11 +643,17 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
                     <button type="button" className="fz-clip-barbtn" onClick={resetAll}>رجّع الأصل</button>
                 </>
                 : null}
+            <span className="fz-clip-navgroup">
+                <button type="button" className="fz-clip-barbtn fz-clip-nav" onClick={() => goto(-1)} aria-label="التاب اللي قبله">›</button>
+                <button type="button" className="fz-clip-barbtn fz-clip-nav" onClick={() => nudgePage(-1)} aria-label="فوق">▲</button>
+                <button type="button" className="fz-clip-barbtn fz-clip-nav" onClick={() => nudgePage(1)} aria-label="تحت">▼</button>
+                <button type="button" className="fz-clip-barbtn fz-clip-nav" onClick={() => goto(1)} aria-label="التاب اللي بعده">‹</button>
+            </span>
             <button type="button" className="fz-clip-x" onClick={onClose} aria-label="اقفل">✕</button>
         </div>
 
         {rect && phase === 'pick'
-            ? <div className="fz-clip-frame" style={{ left: rect.x - (window.scrollX || 0), top: rect.y - scTop(), width: rect.w, height: rect.h }} />
+            ? <div className="fz-clip-frame" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
             : null}
 
         {phase !== 'pick' && tb
@@ -646,7 +665,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             : null}
 
         {rect && rect.w > 6 && rect.h > 6
-            ? <span className="fz-clip-size" style={{ left: Math.max(8, rect.x - (window.scrollX || 0)), top: Math.max(56, rect.y - scTop() - 22) }}>
+            ? <span className="fz-clip-size" style={{ left: Math.max(8, Math.min(rect.x, window.innerWidth - 104)), top: Math.max(56, rect.y - 24) }}>
                 {`${arNum(Math.round(rect.w))} × ${arNum(Math.round(rect.h))}`}
             </span>
             : null}

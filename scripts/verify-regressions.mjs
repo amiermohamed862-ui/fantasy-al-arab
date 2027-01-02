@@ -387,8 +387,7 @@ check('R22', 'تحديد مساحة: سكرول بإصبعين، سكرول تل
     must(ce.includes('const scrollBy'), 'clipedit: مفيش scrollBy');
     must(/ptrs\.current\.size >= 2/.test(ce), 'clipedit: مفيش سكرول بإصبعين');
     must(ce.includes('startEdge') && ce.includes('stopEdge'), 'clipedit: مفيش سكرول تلقائي عند الحافة');
-    must(ce.includes('e.clientY + scTop()'), 'clipedit: التحديد مش متسجل بإحداثيات الصفحة (هيتزحزح مع السكرول)');
-    must(ce.includes('rect.y - scTop()'), 'clipedit: الإطار مش بيترسم بإحداثيات الشاشة');
+    must(/s\.y -= dy/.test(ce) && /s\.y -= step/.test(ce), 'clipedit: نقطة بداية التحديد مش بتتحرك مع السكرول (التحديد مش هيكبر مع المحتوى الجديد)');
     must(/look !== 'b'[\s\S]{0,60}fz-clip-foot/.test(ce), 'clipedit: شريط تراجع/رجّع الأصل لسه بيرسم في الشكل ب وبيغطي الأزرار');
     must(ce.includes('fz-clip-barbtn'), 'clipedit: أزرار تراجع/رجّع الأصل مش جوه الشريط العائم');
     return 'سكرول بإصبعين + حافة + إحداثيات صفحة + شريط بلا تعارض';
@@ -407,6 +406,21 @@ check('R23', 'نسخة المالك: الضغطة المطولة بتطلب ال
     must(/onPass=\{[\s\S]{0,120}markSessionUnlocked\(\)/.test(ap), 'App: الجلسة مش بتتعلّم كمفتوحة بعد البصمة والباسورد');
     must(/\(!bioNeeded \|\| bioOk\)/.test(bio), 'biosheet: البوابة بقت بتفتح من غير بصمة');
     return 'قفل مرة واحدة في الجلسة + رجوع القفل مع أي فتح جديد';
+});
+
+// ── R24: دقة الإطار + أزرار فوق/تحت + التنقّل بين التابات ──
+check('R24', 'تحديد مساحة: الإطار والمقاس بإحداثيات الشاشة (مش بيتزحلق مع السكرول) + ▲▼ + تنقّل بين التابات', () => {
+    const ce = read(path.join(root, 'fz-g19/src/clipedit.tsx'));
+    const ap = read(path.join(root, 'fz-g19/src/App.tsx'));
+    must(/setRect\(\{ x: e\.clientX, y: e\.clientY, w: 0, h: 0 \}\)/.test(ce), 'clipedit: بداية التحديد مش بإحداثيات الشاشة');
+    must(/w: Math\.abs\(e\.clientX - s\.x\), h: Math\.abs\(e\.clientY - s\.y\)/.test(ce), 'clipedit: المقاس مش من فرق إحداثيات الشاشة');
+    must(/style=\{\{ left: rect\.x, top: rect\.y, width: rect\.w, height: rect\.h \}\}/.test(ce), 'clipedit: الإطار لسه بيطرح السكرول (هيتزحلق)');
+    must(!/left: rect\.x - \(window\.scrollX/.test(ce), 'clipedit: لسه فيه طرح scrollX في الرسم');
+    must(/pickTarget\(\{ x: rect\.x, y: rect\.y/.test(ce), 'clipedit: اختيار الهدف لسه بيحوّل الإحداثيات');
+    must(ce.includes('nudgePage') && ce.includes('aria-label="فوق"') && ce.includes('aria-label="تحت"'), 'clipedit: مفيش أزرار فوق/تحت');
+    must(ce.includes("new CustomEvent('fz-clip-goto'"), 'clipedit: مفيش تنقّل بين التابات');
+    must(ap.includes("addEventListener('fz-clip-goto'"), 'App: مش سامع تنقّل التابات من الوضع');
+    return 'إحداثيات شاشة + ▲▼ + تنقّل تابات';
 });
 
 // ── التقرير ──
