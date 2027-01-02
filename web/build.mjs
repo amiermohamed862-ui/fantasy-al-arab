@@ -1,7 +1,7 @@
 // Static build: bundles src/ into dist/ with code splitting, then writes index.html.
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -119,6 +119,12 @@ if (!entryJs || !entryCss) throw new Error('main bundle not found in build outpu
 const liveRaw = readFileSync(path.join(root, 'fz-g19/src/liveData.json'), 'utf8');
 mkdirSync(path.join(dist, 'data'), { recursive: true });
 writeFileSync(path.join(dist, 'data/liveData.js'), `window.__LIVE__=JSON.parse(${JSON.stringify(liveRaw)});`);
+
+// ملف المدربين المصريين بالخارج: بيتنسخ زي ما هو لـ data/ (بيتقرا وقت الفتح من الشاشة).
+try {
+    const abroadSrc = path.join(root, 'coaches-egypt-abroad.json');
+    if (existsSync(abroadSrc)) copyFileSync(abroadSrc, path.join(dist, 'data/coaches-egypt-abroad.json'));
+} catch (e) { console.warn('coaches-egypt-abroad.json: ' + e.message); }
 
 // رقم نسخة على رابط الداتا: من غير كده المتصفح بيفضل يقرا نسخة قديمة من الكاش
 // والتحديث اليومي مبيبانش. الرقم بيتغير مع أي تغيير في محتوى liveData.json.

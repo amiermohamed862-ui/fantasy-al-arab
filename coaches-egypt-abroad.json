@@ -1,0 +1,798 @@
+{
+ "generated_at": "2027-01-02",
+ "source": "تجميع من أخبار رياضية عربية (يلاكورة، اليوم السابع، المصري اليوم، الشرق، جريدة المدينة، صحيفة الكأس، جريدة عمان، Daily Nation، الإمارات اليوم، كووورة) — تحقق لكل مدرب في آخر تاريخ منشور",
+ "coaches": [
+  {
+   "name": "حسام البدري",
+   "club": "أهلي طرابلس",
+   "country": "ليبيا",
+   "league": "الدوري الليبي الممتاز",
+   "style": "4-2-3-1 شبه ثابت يتحول إلى 4-4-2 عند التأخر، استحواذ وتدوير للكرة وانضباط دفاعي وروح قتالية؛ 13 انتصاراً متتالياً بداية موسم 2026/27.",
+   "age": 66,
+   "appointed": null,
+   "contract_until": null,
+   "formation": "4-2-3-1",
+   "notes": "تولى المهمة في مارس 2025 وجدد العقد في 23 يونيو 2026 لموسم إضافي. 42 مباراة متتالية دون هزيمة في الدوري الليبي (مارس 2026). ألقاب مع الفريق: الدوري الليبي، كأس ليبيا مرتين، كأس السوبر.",
+   "previous": [
+    {
+     "club": "الأهلي المصري",
+     "role": "مدير فني",
+     "from_season": "2009",
+     "to_season": "2010",
+     "matches": null
+    },
+    {
+     "club": "المريخ السوداني",
+     "role": "مدير فني",
+     "from_season": "2010",
+     "to_season": "2011",
+     "matches": null
+    },
+    {
+     "club": "إنبي",
+     "role": "مدير فني",
+     "from_season": "2011",
+     "to_season": "2012",
+     "matches": null
+    },
+    {
+     "club": "الأهلي المصري",
+     "role": "مدير فني",
+     "from_season": "2012",
+     "to_season": "2013",
+     "matches": null
+    },
+    {
+     "club": "أهلي طرابلس",
+     "role": "مدير فني",
+     "from_season": "2013",
+     "to_season": "2013",
+     "matches": null
+    },
+    {
+     "club": "مصر تحت 23",
+     "role": "مدير فني",
+     "from_season": "2013",
+     "to_season": "2015",
+     "matches": null
+    },
+    {
+     "club": "الأهلي المصري",
+     "role": "مدير فني",
+     "from_season": "2016",
+     "to_season": "2018",
+     "matches": null
+    },
+    {
+     "club": "منتخب مصر",
+     "role": "مدير فني",
+     "from_season": "2019",
+     "to_season": "2021",
+     "matches": null
+    },
+    {
+     "club": "وفاق سطيف",
+     "role": "مدير فني",
+     "from_season": "2022",
+     "to_season": "2022",
+     "matches": null
+    },
+    {
+     "club": "الصفاقسي",
+     "role": "مدير فني",
+     "from_season": "2023",
+     "to_season": "2023",
+     "matches": null
+    },
+    {
+     "club": "الزوراء العراقي",
+     "role": "مدير فني",
+     "from_season": "2023",
+     "to_season": "2024",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "عماد النحاس",
+   "club": "الوحدات",
+   "country": "الأردن",
+   "league": "دوري المحترفين الأردني",
+   "style": "انضباط وواقعية وإعادة بناء ثقة اللاعبين؛ انتصارات 1-0 على الجزيرة والحسين إربد بعد 3 جولات بلا فوز ولا هدف.",
+   "age": 50,
+   "appointed": "2026-09-22",
+   "contract_until": "2027-06-30",
+   "formation": null,
+   "notes": "أُعلن التعاقد 22 سبتمبر 2026 ووقّع 5 أكتوبر 2026، عقد حتى يونيو 2027 مع خيار تجديد. قاد الوحدات من المركز السابع إلى وصافة الدوري.",
+   "previous": [
+    {
+     "club": "أسوان",
+     "role": "مدير فني",
+     "from_season": "2014",
+     "to_season": "2016",
+     "matches": null
+    },
+    {
+     "club": "الشرقية",
+     "role": "مدير فني",
+     "from_season": "2017",
+     "to_season": "2017",
+     "matches": null
+    },
+    {
+     "club": "الرجاء",
+     "role": "مدير فني",
+     "from_season": "2017",
+     "to_season": "2017",
+     "matches": null
+    },
+    {
+     "club": "طنطا",
+     "role": "مدير فني",
+     "from_season": "2018",
+     "to_season": "2018",
+     "matches": null
+    },
+    {
+     "club": "المقاولون العرب",
+     "role": "مدير فني",
+     "from_season": "2018",
+     "to_season": "2021",
+     "matches": null
+    },
+    {
+     "club": "الاتحاد السكندري",
+     "role": "مدير فني",
+     "from_season": "2022",
+     "to_season": "2024",
+     "matches": null
+    },
+    {
+     "club": "المقاولون العرب",
+     "role": "مدير فني",
+     "from_season": "2024",
+     "to_season": "2025",
+     "matches": null
+    },
+    {
+     "club": "الأهلي المصري",
+     "role": "مدير فني (مؤقت)",
+     "from_season": "2025",
+     "to_season": "2025",
+     "matches": null
+    },
+    {
+     "club": "الزوراء العراقي",
+     "role": "مدير فني",
+     "from_season": "2025",
+     "to_season": "2026",
+     "matches": null
+    },
+    {
+     "club": "المصري",
+     "role": "مدير فني",
+     "from_season": "2026",
+     "to_season": "2026",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "محمد عبد الغني",
+   "club": "البقعة",
+   "country": "الأردن",
+   "league": "دوري المحترفين الأردني",
+   "style": null,
+   "age": null,
+   "appointed": "2026-12-09",
+   "contract_until": null,
+   "formation": null,
+   "notes": "عمل مساعداً لأشرف قاسم في الحسين الأردني عام 2019 (شهر واحد). عند توليه قال إن الفريق يعاني فقدان الثقة وينتظر تقييماً فنياً شاملاً.",
+   "previous": [
+    {
+     "club": "الحسين الأردني",
+     "role": "مدرب مساعد",
+     "from_season": "2019",
+     "to_season": "2019",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "عبد الله درويش",
+   "club": "وج",
+   "country": "السعودية",
+   "league": "دوري الدرجة الثانية السعودي",
+   "style": "مدرب بناء فرق وتحقيق الصعود وإعادة هيكلة الأندية؛ سمة بارزة في معظم محطاته بالسعودية.",
+   "age": null,
+   "appointed": "2026-05-29",
+   "contract_until": null,
+   "formation": null,
+   "notes": "مواليد بورسعيد 1963. أكثر من 25 عاماً في الملاعب السعودية و14 نادياً سعودياً. آخر محطة قبل وج: الجيل وصعد به إلى دوري الدرجة الأولى.",
+   "previous": [
+    {
+     "club": "المصري البورسعيدي",
+     "role": "مدير فني ثم مدير فريق",
+     "from_season": "1991",
+     "to_season": "2000",
+     "matches": null
+    },
+    {
+     "club": "أحد",
+     "role": "مدير فني",
+     "from_season": "2002",
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "التعاون",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الحزم",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الجبلين",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "بيشة",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الوطني",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الشعلة",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "العدالة",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الدرعية",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الخلود",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "المزاحمية",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الجيل",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": "2026",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "محمد عبد الرؤوف",
+   "club": "شباب العروبة (تحت 21)",
+   "country": "السعودية",
+   "league": "دوري النخبة السعودي (تحت 21)",
+   "style": null,
+   "age": null,
+   "appointed": null,
+   "contract_until": null,
+   "formation": null,
+   "notes": "مدير فني لفريق الشباب تحت 21 بنادي العروبة من نوفمبر 2026. لاعب سابق بنادي القناة. الخبر من مصدر واحد منخفض الثقة.",
+   "previous": [],
+   "confidence": "weak"
+  },
+  {
+   "name": "أحمد فتحي عبد الله إبراهيم",
+   "club": "شبانة (Shabana FC)",
+   "country": "كينيا",
+   "league": "الدوري الكيني الممتاز (FKF Premier League)",
+   "style": "بناء من الخلف والحفاظ على الاستحواذ داخل تنظيم واضح يعرف فيه كل لاعب دوره، مع شراسة ولياقة بدنية عالية وهجوم من الأمام.",
+   "age": 40,
+   "appointed": "2026-07-03",
+   "contract_until": null,
+   "formation": null,
+   "notes": "أول مدرب مصري في الدوري الكيني الممتاز وأول مدرب أجنبي في تاريخ شبانة (43 عاماً). رخصة CAF A، وعمل في مصر وغانا واليابان وماليزيا وإسبانيا.",
+   "previous": [
+    {
+     "club": "الإسماعيلي",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "بنك الأهلي المصري",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "سويدرو أول بلاكس (غانا)",
+     "role": "مدير فني",
+     "from_season": "2025",
+     "to_season": "2026",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "سارة حسنين",
+   "club": "رويال (Royal FC)",
+   "country": "الإمارات",
+   "league": "دوري الدرجة الثانية الإماراتي",
+   "style": "إدارة غرفة الملابس ومخاطبة كل لاعب حسب شخصيته، والنتائج والكفاءة هما المعيار؛ لا يوجد وصف تكتيكي تفصيلي منشور.",
+   "age": 44,
+   "appointed": "2026-11-08",
+   "contract_until": null,
+   "formation": null,
+   "notes": "رخصة AFC Pro. فوز 3-1 على ماراكوجا في أول مباراة (16 نوفمبر 2026) والتأهل لدور الـ32 من كأس الاتحاد.",
+   "previous": [
+    {
+     "club": "أبوظبي الرياضي (سيدات)",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": "2026",
+     "matches": null
+    },
+    {
+     "club": "فئات عمرية وأكاديميات (تحت 16 و17)",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "علاء نبيل",
+   "club": "الاتحاد السوري لكرة القدم",
+   "country": "سوريا",
+   "league": "اتحاد وطني",
+   "style": null,
+   "age": null,
+   "appointed": null,
+   "contract_until": null,
+   "formation": null,
+   "notes": "مدير فني للاتحاد السوري يبدأ مهمته في يناير 2027 (أُعلن 23 نوفمبر 2026)؛ مدير فني سابق للاتحاد المصري.",
+   "previous": [
+    {
+     "club": "الاتحاد المصري لكرة القدم",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "ماهر شكري",
+   "club": "العروبة",
+   "country": "عمان",
+   "league": "دوري الدرجة الأولى العماني",
+   "style": null,
+   "age": null,
+   "appointed": null,
+   "contract_until": null,
+   "formation": null,
+   "notes": "موسم 2026/27. 9 مباريات: 0 فوز، 5 تعادل، 4 خسارة، والفريق في المركز الأخير (3 ديسمبر 2026).",
+   "previous": [],
+   "confidence": "weak"
+  },
+  {
+   "name": "محمد عودة",
+   "club": "التعاون الليبي",
+   "country": "ليبيا",
+   "league": "الدوري الليبي",
+   "style": null,
+   "age": null,
+   "appointed": null,
+   "contract_until": null,
+   "formation": null,
+   "notes": "غير مؤكد: آخر نادٍ موثق التعاون الليبي من أغسطس 2025، لكن FilGoal يضع حالته «متاح». يحتاج تحققاً.",
+   "previous": [
+    {
+     "club": "المقاولون العرب",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "غزل المحلة",
+     "role": "مدير فني",
+     "from_season": "2025",
+     "to_season": "2025",
+     "matches": null
+    },
+    {
+     "club": "الهلال الليبي",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": "2024",
+     "matches": null
+    }
+   ],
+   "confidence": "weak"
+  }
+ ],
+ "former": [
+  {
+   "name": "طارق مصطفى",
+   "club": "الفيصلي (الأردن) - انتهت",
+   "country": "الأردن",
+   "league": "دوري المحترفين الأردني",
+   "style": null,
+   "age": 55,
+   "appointed": null,
+   "contract_until": null,
+   "formation": null,
+   "notes": "رحل في 6 نوفمبر 2026. كأس السوبر الأردني 2026 وصدارة الدوري (13 نقطة من 5 مباريات) قبل الرحيل. حر، ومفاوضات مع الشرطة العراقي (1 يناير 2027).",
+   "previous": [
+    {
+     "club": "أسمنت السويس",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الإنتاج الحربي",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "مصر المقاصة",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "هجر",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الدفاع الحسني الجديدي",
+     "role": "مدرب مساعد ثم مدير فني",
+     "from_season": "2014",
+     "to_season": "2015",
+     "matches": null
+    },
+    {
+     "club": "الزمالك",
+     "role": "مدرب عام",
+     "from_season": "2015",
+     "to_season": "2015",
+     "matches": null
+    },
+    {
+     "club": "العروبة (السعودية)",
+     "role": "مدير فني",
+     "from_season": "2016",
+     "to_season": "2017",
+     "matches": null
+    },
+    {
+     "club": "الفجيرة",
+     "role": "مدير فني",
+     "from_season": "2017",
+     "to_season": "2017",
+     "matches": null
+    },
+    {
+     "club": "سريع وادي زم",
+     "role": "مدير فني",
+     "from_season": "2018",
+     "to_season": "2019",
+     "matches": null
+    },
+    {
+     "club": "أولمبيك آسفي",
+     "role": "مدير فني",
+     "from_season": "2022",
+     "to_season": "2023",
+     "matches": null
+    },
+    {
+     "club": "البنك الأهلي",
+     "role": "مدير فني",
+     "from_season": "2023",
+     "to_season": "2025",
+     "matches": null
+    },
+    {
+     "club": "الأهلي بنغازي",
+     "role": "مدير فني",
+     "from_season": "2025",
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "الفيصلي",
+     "role": "مدير فني",
+     "from_season": "2026",
+     "to_season": "2026",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "مؤمن سليمان",
+   "club": "الكرمة العراقي - انتهت (الآن سيراميكا كليوباترا بمصر)",
+   "country": "العراق",
+   "league": "دوري نجوم العراق",
+   "style": null,
+   "age": 52,
+   "appointed": "2026-05-03",
+   "contract_until": null,
+   "formation": null,
+   "notes": "رحل في نوفمبر 2026 إلى سيراميكا كليوباترا (11 نوفمبر 2026). 7 ألقاب في العراق: 3 دوري مع الشرطة، كأس العراق مع الشرطة والقوة الجوية، السوبر. تصدّر مع الكرمة الدوري (17 نقطة بعد 7 جولات).",
+   "previous": [
+    {
+     "club": "إنبي",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "بتروجيت",
+     "role": "مدرب مساعد",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    },
+    {
+     "club": "شعب إب (اليمن)",
+     "role": "مدير فني",
+     "from_season": "2013",
+     "to_season": "2014",
+     "matches": null
+    },
+    {
+     "club": "النجوم",
+     "role": "مدير فني",
+     "from_season": "2014",
+     "to_season": "2015",
+     "matches": null
+    },
+    {
+     "club": "الإنتاج الحربي",
+     "role": "مدير فني",
+     "from_season": "2015",
+     "to_season": "2015",
+     "matches": null
+    },
+    {
+     "club": "بيراميدز/الأسيوطي",
+     "role": "مدير فني",
+     "from_season": "2015",
+     "to_season": "2016",
+     "matches": null
+    },
+    {
+     "club": "الزمالك",
+     "role": "مدير فني",
+     "from_season": "2016",
+     "to_season": "2016",
+     "matches": null
+    },
+    {
+     "club": "سموحة",
+     "role": "مدير فني",
+     "from_season": "2017",
+     "to_season": "2017",
+     "matches": null
+    },
+    {
+     "club": "مصر المقاصة",
+     "role": "مدير فني",
+     "from_season": "2017",
+     "to_season": "2017",
+     "matches": null
+    },
+    {
+     "club": "الشعلة (السعودية)",
+     "role": "مدير فني",
+     "from_season": "2018",
+     "to_season": "2018",
+     "matches": null
+    },
+    {
+     "club": "بتروجيت",
+     "role": "مدير فني",
+     "from_season": "2018",
+     "to_season": "2019",
+     "matches": null
+    },
+    {
+     "club": "الشرطة العراقي",
+     "role": "مدير فني",
+     "from_season": "2021",
+     "to_season": "2023",
+     "matches": null
+    },
+    {
+     "club": "القوة الجوية",
+     "role": "مدير فني",
+     "from_season": "2023",
+     "to_season": "2024",
+     "matches": null
+    },
+    {
+     "club": "الشرطة العراقي",
+     "role": "مدير فني",
+     "from_season": "2024",
+     "to_season": "2026",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "هشام يكن",
+   "club": "منتخب إريتريا - انتهت",
+   "country": "إريتريا",
+   "league": "منتخب وطني",
+   "style": null,
+   "age": 64,
+   "appointed": "2026-03-09",
+   "contract_until": null,
+   "formation": null,
+   "notes": "انتهى عقده في نهاية نوفمبر 2026. إريتريا حصلت على نقطة واحدة من 12 في تصفيات أمم أفريقيا 2027. تحدث عن مشاكل إدارية في العمل هناك.",
+   "previous": [
+    {
+     "club": "مشروع فني في إريتريا",
+     "role": "مدير فني",
+     "from_season": "2024",
+     "to_season": "2026",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "حمادة صدقي",
+   "club": "وفاق سطيف - انتهت",
+   "country": "الجزائر",
+   "league": "الدوري الجزائري الممتاز",
+   "style": null,
+   "age": null,
+   "appointed": "2026-07-03",
+   "contract_until": null,
+   "formation": null,
+   "notes": "فسخ العقد بالتراضي في 28 أكتوبر 2026.",
+   "previous": []
+  },
+  {
+   "name": "إكرامي متبولي",
+   "club": "أهلي صنعاء - انتهت",
+   "country": "اليمن",
+   "league": "الدوري اليمني للدرجة الأولى",
+   "style": null,
+   "age": null,
+   "appointed": "2026-03-18",
+   "contract_until": null,
+   "formation": null,
+   "notes": "أُقيل خلال 2026 بعد خسارة أمام تضامن حضرموت وحل محله جمال القديمي.",
+   "previous": []
+  },
+  {
+   "name": "أكرم عبد المجيد",
+   "club": "نزوى - انتهت",
+   "country": "عمان",
+   "league": "دوري الدرجة الأولى العماني",
+   "style": null,
+   "age": null,
+   "appointed": "2025-08-13",
+   "contract_until": null,
+   "formation": null,
+   "notes": "موسم 2025/26؛ في 2026/27 يقود نزوى طلال الراشدي. سجله مع نزوى: 15 مباراة، 5 فوز، 2 تعادل، 8 خسارة.",
+   "previous": [
+    {
+     "club": "أسوان",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "عبد الباقي جمال",
+   "club": "حطين - انتهت (الآن الإنتاج الحربي بمصر)",
+   "country": "السعودية",
+   "league": "دوري الدرجة الثانية السعودي",
+   "style": null,
+   "age": 46,
+   "appointed": "2026-08-30",
+   "contract_until": null,
+   "formation": null,
+   "notes": "عقد لموسم واحد مع حطين، ورحل قبيل 3 نوفمبر 2026 إلى الإنتاج الحربي.",
+   "previous": [
+    {
+     "club": "غزل المحلة",
+     "role": "مدير فني",
+     "from_season": "2023",
+     "to_season": "2023",
+     "matches": null
+    },
+    {
+     "club": "لافيينا",
+     "role": "مدير فني",
+     "from_season": "2023",
+     "to_season": "2023",
+     "matches": null
+    },
+    {
+     "club": "أسوان",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": "2025",
+     "matches": null
+    }
+   ]
+  },
+  {
+   "name": "شوقي غريب",
+   "club": "المريخ السوداني - انتهت",
+   "country": "السودان",
+   "league": "الدوري السوداني الممتاز",
+   "style": null,
+   "age": 67,
+   "appointed": "2025-04-16",
+   "contract_until": null,
+   "formation": null,
+   "notes": "أقل من 3 أشهر مع المريخ، ورحل في يوليو-أغسطس 2025.",
+   "previous": [
+    {
+     "club": "منتخب مصر الأولمبي",
+     "role": "مدير فني",
+     "from_season": null,
+     "to_season": null,
+     "matches": null
+    }
+   ]
+  }
+ ]
+}

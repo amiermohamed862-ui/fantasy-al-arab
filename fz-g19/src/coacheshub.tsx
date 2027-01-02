@@ -12,7 +12,7 @@ import { CLUBS } from './data';
 import { CLUB_CREST } from './crests';
 import { CoachProfile } from './coachprofile';
 import { liteProfile, profileFor } from './coachesProfiles';
-import { loadAbroad, abroadProfile, type AbroadCoach } from './coachesAbroad';
+import { loadAbroad, abroadProfile, isWeak, type AbroadCoach } from './coachesAbroad';
 
 const D = COACHES_DATA;
 const RISK_AR: Record<Risk, string> = { high: 'احتمال قوي', medium: 'احتمال متوسط', low: 'احتمال ضعيف', none: 'مستقر' };
@@ -70,17 +70,36 @@ function CoachRow({ c, onOpen }: { c: CoachEntry; onOpen?: (name: string, lite: 
     </article>;
 }
 
+// صف مدرب بالخارج: الاسم (بيفتح الملف) + البلد + النادي/الدوري + طريقة اللعب
+function AbroadRow({ a, onOpen, compact }: { a: AbroadCoach; onOpen: (name: string, a: AbroadCoach) => void; compact?: boolean }) {
+    const name = (a.name || '').trim();
+    const where = [a.club, a.league].map((x) => (x || '').trim()).filter(Boolean).join(' · ');
+    const weak = isWeak(a);
+    return <article className="fz-ch-row">
+        <div className="fz-ch-row-top">
+            <span className="fz-ch-ava" aria-hidden="true">{name.charAt(0)}</span>
+            <button type="button" className="fz-ch-row-name fz-ch-open" onClick={() => onOpen(name, a)}>{name}</button>
+            {weak
+                ? <span className="fz-ch-tag is-warn">غير مؤكد</span>
+                : <span className="fz-ch-tag">{(a.country || '').trim() || 'غير متوفر'}</span>}
+        </div>
+        <span className="fz-ch-row-club">{where || 'غير متوفر'}</span>
+        {compact ? null : <p className="fz-ch-row-note">{(a.style || '').trim() || 'طريقة اللعب: غير متوفر'}</p>}
+    </article>;
+}
+
 export function CoachesHub() {
     const [open, setOpen] = useState<string | null>(null);
     // مدربين مصريين بره مصر — بتتقري من data/coaches-egypt-abroad.json وقت الفتح
     const [abroad, setAbroad] = useState<AbroadCoach[]>([]);
+    const [former, setFormer] = useState<AbroadCoach[]>([]);
     const [abroadAt, setAbroadAt] = useState<string | null>(null);
     const [abroadSrc, setAbroadSrc] = useState<string | null>(null);
     useEffect(() => {
         let live = true;
         loadAbroad().then((r) => {
             if (!live) return;
-            setAbroad(r.list); setAbroadAt(r.at); setAbroadSrc(r.source);
+            setAbroad(r.list); setFormer(r.former); setAbroadAt(r.at); setAbroadSrc(r.source);
         });
         return () => { live = false; };
     }, []);
@@ -121,20 +140,17 @@ export function CoachesHub() {
                     ? D.coaches.map((c) => <CoachRow key={c.club} c={c} onOpen={(nm, lite) => setProf({ name: nm, lite })} />)
                     : open === 'abroad'
                         ? (abroad.length
-                            ? abroad.map((a, i) => {
-                                const name = (a.name || '').trim();
-                                const where = [a.club, a.league].map((x) => (x || '').trim()).filter(Boolean).join(' · ');
-                                return <article className="fz-ch-row" key={`${name}-${i}`}>
-                                    <div className="fz-ch-row-top">
-                                        <span className="fz-ch-ava" aria-hidden="true">{name.charAt(0)}</span>
-                                        <button type="button" className="fz-ch-row-name fz-ch-open"
-                                            onClick={() => setProf({ name, lite: abroadProfile(a) })}>{name}</button>
-                                        <span className="fz-ch-tag">{(a.country || '').trim() || 'غير متوفر'}</span>
-                                    </div>
-                                    <span className="fz-ch-row-club">{where || 'غير متوفر'}</span>
-                                    <p className="fz-ch-row-note">{(a.style || '').trim() || 'طريقة اللعب: غير متوفر'}</p>
-                                </article>;
-                            })
+                            ? <>
+                                {abroad.map((a, i) => <AbroadRow key={`${a.name}-${i}`} a={a}
+                                    onOpen={(name, row) => setProf({ name, lite: abroadProfile(row) })} />)}
+                                {former.length
+                                    ? <>
+                                        <p className="fz-ch-sub">{`اشتغلوا بره (${former.length})`}</p>
+                                        {former.map((a, i) => <AbroadRow key={`old-${a.name}-${i}`} a={a} compact
+                                            onOpen={(name, row) => setProf({ name, lite: abroadProfile(row) })} />)}
+                                    </>
+                                    : null}
+                            </>
                             : <p className="fz-ch-empty">لسه بيتم تجميع الأسماء — الملف بيوصل من البحث، وأول ما ينزل هتلاقي القايمة هنا.</p>)
                         : null;
 

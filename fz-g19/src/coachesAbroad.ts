@@ -14,8 +14,17 @@ export type AbroadCoach = {
     style?: string | null; age?: number | null; appointed?: string | null; contract_until?: string | null;
     formation?: string | null; notes?: string | null; source_url?: string | null;
     previous?: AbroadStop[] | null; trophies?: { title?: string | null; count?: number | null }[] | null;
+    /** 'weak' = الاسم مصدره ضعيف ومحتاج تأكيد (بيتعرض بملاحظة، مش بيتشال) */
+    confidence?: string | null;
 };
-export type AbroadFile = { generated_at?: string | null; source?: string | null; coaches?: AbroadCoach[] | null };
+export type AbroadFile = {
+    generated_at?: string | null; source?: string | null;
+    coaches?: AbroadCoach[] | null;
+    /** اللي اشتغلوا بره وانتهت تجربتهم — بيتعرضوا في قسم صغير تحت */
+    former?: AbroadCoach[] | null;
+};
+export type AbroadData = { list: AbroadCoach[]; former: AbroadCoach[]; at: string | null; source: string | null };
+export function isWeak(a: AbroadCoach): boolean { return (a.confidence || '').toLowerCase() === 'weak'; }
 
 const URL_JSON = 'data/coaches-egypt-abroad.json';
 
@@ -29,22 +38,24 @@ function num(v: unknown): number | null {
 }
 
 /** بيقرا الملف من الشبكة. أي فشل (ملف مش موجود/شبكة) = قايمة فاضية، مش خطأ. */
-export async function loadAbroad(): Promise<{ list: AbroadCoach[]; at: string | null; source: string | null }> {
+export async function loadAbroad(): Promise<AbroadData> {
     const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
     const url = `${base.replace(/\/$/, '')}/${URL_JSON}`;
     try {
         const res = await fetch(`${url}?v=${Math.floor(Date.now() / 3600000)}`, { cache: 'no-store' });
-        if (!res.ok) return { list: [], at: null, source: null };
+        if (!res.ok) return { list: [], former: [], at: null, source: null };
         const raw = (await res.json()) as AbroadFile | AbroadCoach[];
         const list = Array.isArray(raw) ? raw : (raw.coaches || []);
         const rows = (Array.isArray(list) ? list : []).filter((c) => c && clean(c.name));
+        const old = Array.isArray(raw) ? [] : (raw.former || []);
         return {
             list: rows,
+            former: (Array.isArray(old) ? old : []).filter((c) => c && clean(c.name)),
             at: Array.isArray(raw) ? null : clean(raw.generated_at),
             source: Array.isArray(raw) ? null : clean(raw.source),
         };
     } catch (e) {
-        return { list: [], at: null, source: null };
+        return { list: [], former: [], at: null, source: null };
     }
 }
 
@@ -80,6 +91,6 @@ export function abroadProfile(a: AbroadCoach): CoachProfile {
         style: clean(a.style) ? { text: clean(a.style) as string, quote: null, date: null } : null,
         trophies: (a.trophies || []).filter((t) => t && clean(t.title)).map((t) => ({ title: clean(t.title) as string, count: num(t.count) })),
         previous: stops,
-        notes: clean(a.notes),
+        notes: isWeak(a) ? `مصدر الاسم غير مؤكد ومحتاج تأكيد.${clean(a.notes) ? ' ' + clean(a.notes) : ''}` : clean(a.notes),
     };
 }

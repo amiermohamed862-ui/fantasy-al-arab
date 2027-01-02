@@ -546,6 +546,19 @@ check('R35', 'المدربين: بلاطة «مصريين بالخارج» بت�
     return 'بلاطة + ملف + حالة فاضية';
 });
 
+// ── R36: ملف المدربين بالخارج في الريبو + قسم «اشتغلوا بره» + تعليم ضعيف المصدر ──
+check('R36', 'المدربين بالخارج: الملف متنسوخ على data/ + قسم «اشتغلوا بره» + وسم «غير مؤكد»', () => {
+    const bm = read(path.join(root, 'web/build.mjs'));
+    const ab = read(path.join(root, 'fz-g19/src/coachesAbroad.ts'));
+    const hub = read(path.join(root, 'fz-g19/src/coacheshub.tsx'));
+    must(bm.includes("coaches-egypt-abroad.json"), 'build: الملف مش بيتنسخ لـ data/');
+    must(existsSync(path.join(root, 'coaches-egypt-abroad.json')), 'الملف نفسه مش في الريبو');
+    must(ab.includes('former') && ab.includes('isWeak'), 'coachesAbroad: مفيش قسم السابقين/تعليم الضعيف');
+    must(hub.includes('اشتغلوا بره'), 'coacheshub: قسم «اشتغلوا بره» مش موجود');
+    must(hub.includes('غير مؤكد'), 'coacheshub: وسم «غير مؤكد» مش موجود');
+    return 'ملف + قسم + وسم';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
