@@ -4604,4 +4604,5 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-clip-look-b .fz-clip-count { display: none; }
 .fz-clip-look-b .fz-clip-bar { gap: 6px; max-width: 94%; }
 .fz-clip-empty-t { display: none; }
-.fz-clip-empty-s { font-size: 10.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-clip-empty-s { font-size: 10.5px; line-height: 1.5; white-space: normal; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
