@@ -137,7 +137,7 @@ check('R20', 'تاب «الترتيب» فيه جدول مصر بس — مفيش
 // ── R21: ملف المدرب في تاب «المدربين» ──
 check('R21', 'ملف المدرب: ٢٠ مدرب، «غير متوفر» بدل أي اختراع، والشاشة القديمة زي ما هي', () => {
     const data = srcFile('coachesProfiles.ts');
-    const n = (data.match(/^    coach: /gm) || []).length;
+    const n = (data.match(/^    coach: "/gm) || []).length;
     must(n === 20, `coachesProfiles.ts فيه ${n} مدرب مش ٢٠`);
     must(/export function profileFor/.test(data), 'coachesProfiles.ts: مفيش profileFor');
     must(/trophies: \{ title: string; count: number \| null \}\[\]/.test(data), 'الألقاب لازم تكون {title,count} مش نص');
