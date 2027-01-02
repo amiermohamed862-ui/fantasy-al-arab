@@ -95,7 +95,7 @@ export function PullRefresh() {
         // اللوحة والبوابات والشيتس بتعمل سكرول بنفسها جوه الكارت بتاعها، والسحب فيها
         // مكانش بيوصلها لأن الصفحة نفسها عند scrollY = 0 (ده اللي كان بيخلي التاتش واقف
         // في لوحة التحكم — شكوى أمير ١/١). فبنقفل السحب-للتحديث جوه أي طبقة فوق الشاشة.
-        const OVERLAY_SEL = '.fz-adm-wrap,.fz-bio-veil,.fz-auth-veil,.fz-pk,.fz-sheet,[role="dialog"],[role="menu"],[aria-modal="true"]';
+        const OVERLAY_SEL = '.fz-adm-wrap,.fz-bio-veil,.fz-auth-veil,.fz-pk,.fz-sheet,.fz-clip-layer,[role="dialog"],[role="menu"],[aria-modal="true"]';
         const inOverlay = (t: EventTarget | null) => {
             const el = t as HTMLElement | null;
             return !!(el && typeof el.closest === 'function' && el.closest(OVERLAY_SEL));

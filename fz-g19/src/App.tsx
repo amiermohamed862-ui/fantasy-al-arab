@@ -90,6 +90,10 @@ const CoachesScreen = lazyScreen(() => import('./Coaches'), (m) => m.CoachesScre
 const AdminGate = __OWNER__
     ? lazyScreen(() => import('./Admin'), (m) => m.AdminGate)
     : (() => null);
+// «تحديد مساحة»: وضع تعديل على الشاشة نفسها — نسخة المالك بس، ومابيدخلش باندل الفانز خالص.
+const ClipLayer = __OWNER__
+    ? lazyScreen(() => import('./clipedit'), (m) => m.ClipLayer)
+    : (() => null);
 
 const BUDGET = 100;
 const CLUB_LIMIT = 3;
@@ -1359,6 +1363,8 @@ export function App() {
     // رسالة قصيرة بعد ما يحدد مكان مساحة إعلانية.
     const [adPlacedMsg, setAdPlacedMsg] = useState('');
     const [bioOpen, setBioOpen] = useState(false);
+    // وضع «تحديد مساحة»: بيتفتح من لوحة التحكم، وبيتقفل بزرار الإغلاق جوه الطبقة.
+    const [clipOn, setClipOn] = useState(false);
     // التابات المقفولة من اللوحة: بتتقرا تاني كل مرة اللوحة تقفل.
     const [tabsOff, setTabsOff] = useState<string[]>(() => tabsOffList());
     // اللاعبين المحظورين من اللوحة: بيتشالوا من قايمة الاختيار.
@@ -2900,7 +2906,12 @@ export function App() {
                 onPass={() => { if (__OWNER__) { setBioOpen(false); setAdminOpen(true); } }}
                 onClose={() => setBioOpen(false)} /> : null}
             {__OWNER__ && adminOpen ? <Suspense fallback={null}>
-                <AdminGate unlocked onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }} />
+                <AdminGate unlocked
+                    onClose={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); }}
+                    onClips={() => { setAdminOpen(false); setAdminVersion((v) => v + 1); setClipOn(true); }} />
+            </Suspense> : null}
+            {__OWNER__ && clipOn ? <Suspense fallback={null}>
+                <ClipLayer onClose={() => setClipOn(false)} />
             </Suspense> : null}
         </div>
         {alertNow

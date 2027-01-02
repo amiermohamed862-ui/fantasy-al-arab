@@ -24,6 +24,7 @@ import { placingId, setPlacing } from './adplace';
 import { fingerprint } from './dupe';
 import { millions } from './pitchkit';
 import { notificationPermission, askNotificationPermission } from './notify';
+import { clipCount } from './clipedit';
 
 type Sec = 'review' | 'designs' | 'players' | 'texts' | 'alerts' | 'log' | 'ads';
 
@@ -31,7 +32,7 @@ function arNum(n: number) {
     return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 }
 
-export function AdminGate({ onClose, unlocked: preUnlocked }: { onClose: () => void; unlocked?: boolean }) {
+export function AdminGate({ onClose, unlocked: preUnlocked, onClips }: { onClose: () => void; unlocked?: boolean; onClips?: () => void }) {
     const [unlocked, setUnlocked] = useState(!!preUnlocked);
     const [hasPass, setHasPass] = useState(() => passSet());
     const [p1, setP1] = useState('');
@@ -45,7 +46,7 @@ export function AdminGate({ onClose, unlocked: preUnlocked }: { onClose: () => v
         return () => { document.body.style.overflow = prev; };
     }, []);
 
-    if (unlocked) return <AdminPanel onClose={onClose} />;
+    if (unlocked) return <AdminPanel onClose={onClose} onClips={onClips} />;
 
     const submit = async () => {
         setErr('');
@@ -117,7 +118,7 @@ const PANEL_TABS: { id: string; label: string }[] = [
 
 // لوحة «أقسام»: شبكة ٢×٢ فيها أسرع ٤ حاجات، تحتها شريط التابات، تحتها السجل،
 // وتحتهم أدوات اللوحة القديمة زي ما هي (محتاج مراجعة، التصميمات، اللاعبين، النصوص، التنبيهات، السجل).
-function AdminPanel({ onClose }: { onClose: () => void }) {
+function AdminPanel({ onClose, onClips }: { onClose: () => void; onClips?: () => void }) {
     const [sec, setSec] = useState<Sec | 'home'>('home');
     // أول ما وضع «حدّد مكان» يبدأ، اللوحة تقفل عشان يشوف التطبيق.
     useEffect(() => {
@@ -247,6 +248,11 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
                 <span className="fz-pa-val">{backup ? `آخر نسخة: ${when(backup.at)}` : 'مفيش نسخة بعد'}</span>
                 <button type="button" className="fz-pa-go" onClick={doBackup}>نزّل نسخة</button>
             </div>
+            {onClips ? <div className="fz-pa-tile is-clips">
+                <span className="fz-pa-h">تحديد مساحة <small>تعديل على الشاشة</small></span>
+                <span className="fz-pa-note">{clipCount() ? `${arNum(clipCount())} تعديل محفوظ` : 'اسحب إطار وامسح/انقل/علّم'}</span>
+                <button type="button" className="fz-pa-go" onClick={() => onClips()}>افتح تحديد مساحة</button>
+            </div> : null}
         </div>
 
         {banOpen ? <div className="fz-pa-card">

@@ -4417,3 +4417,72 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
     color: #c7ced7; font: 700 12.5px/1.4 inherit;
 }
 .fz-pushask-note { margin: 10px 0 0; font-size: 10.5px; line-height: 1.7; color: #6b7480; }
+
+/* ===== قص ولصق (نسخة المالك): إطار سحب + ثلاث حركات ===== */
+.fz-clip-layer {
+    position: fixed; inset: 0; z-index: 620;
+    background: rgba(8, 9, 11, .34);
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    overscroll-behavior: contain; cursor: crosshair;
+}
+.fz-clip-bar {
+    position: absolute; inset-inline: 10px; top: calc(10px + env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(16, 18, 22, .96); border: 1px solid rgba(212, 255, 63, .32);
+    border-radius: 14px; padding: 9px 10px; box-shadow: 0 10px 26px rgba(0, 0, 0, .5);
+}
+.fz-clip-title { font-size: 13px; font-weight: 900; color: var(--fz-ink); }
+.fz-clip-count { font-size: 10.5px; color: #8b95a1; margin-inline-start: auto; }
+.fz-clip-x {
+    flex: none; width: 28px; height: 28px; border-radius: 9px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+    color: #e8eaed; font-size: 12px; line-height: 1;
+}
+.fz-clip-frame {
+    position: absolute; border: 2px dashed var(--fz-lime); border-radius: 8px;
+    box-shadow: 0 0 0 9999px rgba(8, 9, 11, .45); pointer-events: none;
+}
+.fz-clip-hit {
+    position: absolute; border: 2px solid var(--fz-lime); border-radius: 8px;
+    background: rgba(212, 255, 63, .10); pointer-events: none;
+}
+.fz-clip-hint {
+    position: absolute; inset-inline: 0; bottom: calc(74px + env(safe-area-inset-bottom));
+    margin: 0 auto; width: fit-content; max-width: 88%;
+    background: rgba(16, 18, 22, .96); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 999px; padding: 8px 14px; font-size: 11.5px; color: #d6dce3; text-align: center;
+}
+.fz-clip-sheet {
+    position: absolute; inset-inline: 8px; bottom: calc(10px + env(safe-area-inset-bottom));
+    background: #101216; border: 1px solid rgba(212, 255, 63, .28); border-radius: 18px;
+    padding: 12px 12px 10px; box-shadow: 0 -10px 30px rgba(0, 0, 0, .55);
+}
+.fz-clip-target { margin: 0 0 10px; font-size: 11px; line-height: 1.7; color: #9aa4b0; word-break: break-word; }
+.fz-clip-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fz-clip-act {
+    padding: 13px 6px; border-radius: 14px; cursor: pointer;
+    border: 1px solid #2a3038; background: #171b20; color: #e8eaed;
+    font: 800 12.5px/1.2 inherit;
+}
+.fz-clip-act.is-del { border-color: rgba(255, 106, 106, .45); color: #ffb3b3; }
+.fz-clip-act.is-mark { border-color: rgba(212, 255, 63, .55); color: var(--fz-lime); }
+.fz-clip-again {
+    width: 100%; margin-top: 8px; padding: 10px; border: 0; background: transparent;
+    color: #8b95a1; font: 700 11.5px/1.4 inherit; cursor: pointer;
+}
+.fz-clip-foot {
+    position: absolute; inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px;
+}
+.fz-clip-btn {
+    flex: 1; padding: 12px; border-radius: 14px; cursor: pointer;
+    border: 1px solid #2a3038; background: rgba(16, 18, 22, .96); color: #c7ced7;
+    font: 700 12px/1.3 inherit;
+}
+.fz-clip-msg {
+    position: absolute; inset-inline: 0; top: calc(62px + env(safe-area-inset-top));
+    margin: 0 auto; width: fit-content;
+    background: var(--fz-lime); color: #0a0b0d; border-radius: 999px;
+    padding: 7px 14px; font: 900 11.5px/1.3 inherit;
+}
+.fz-pa-tile.is-clips { border-color: rgba(212, 255, 63, .32); }

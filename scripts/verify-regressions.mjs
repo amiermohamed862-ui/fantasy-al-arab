@@ -85,6 +85,55 @@ check('R4', 'الشاشة مش بتقع: jsx automatic + باندل حقيقي +
     return `${mainFile} (${Math.round(statSync(path.join(dist, mainFile)).size / 1024)} كيلو) + liveData`;
 });
 
+// ── R19: «تحديد مساحة» (وضع التعديل على الشاشة) — نسخة المالك بس ──
+check('R19', 'تحديد مساحة: نسخة المالك بس، مش بيسحب-للتحديث، والتعديلات بتتطبق بالتحقق', () => {
+    const clip = srcFile('clipedit.tsx');
+    must(/fantasy-arab\.clips\.v1/.test(clip), 'clipedit.tsx: مفتاح التخزين مش موجود');
+    must(/fz-clip-css/.test(clip), 'clipedit.tsx: مفيش <style> واحد بيتحكم في التعديلات');
+    must(/function stillSame/.test(clip), 'clipedit.tsx: مفيش تحقق من نص العنصر قبل تطبيق القاعدة');
+    must(/startClipSync/.test(clip), 'clipedit.tsx: مفيش مزامنة وقت الفتح (التعديلات مش هترجع بعد reload)');
+    const owner = read(path.join(root, 'web/entry-owner.tsx'));
+    must(/startClipSync\(\)/.test(owner), 'entry-owner.tsx: startClipSync مش متنادى');
+    const app = srcFile('App.tsx');
+    must(/const ClipLayer = __OWNER__/.test(app), 'App.tsx: ClipLayer مش محروس بـ__OWNER__');
+    must(/onClips=\{/.test(app), 'App.tsx: مفيش مدخل لـ«تحديد مساحة» من اللوحة');
+    const adm = srcFile('Admin.tsx');
+    must(adm.includes('تحديد مساحة'), 'Admin.tsx: مفيش قسم «تحديد مساحة» في اللوحة');
+    must(adm.includes('fz-pa-tile is-clips'), 'Admin.tsx: مدخل «تحديد مساحة» مش متسجل');
+    const rf = srcFile('refresh.tsx');
+    must(rf.includes('.fz-clip-layer'), 'refresh.tsx: طبقة «تحديد مساحة» مش في قايمة الطبقات (السحب هيتلخبط)');
+    const st = read(path.join(src, 'style.css'));
+    must(st.includes('.fz-clip-layer'), 'style.css: مفيش ستايل لطبقة «تحديد مساحة»');
+    // نسخة الفانز: مفيش أي أثر للوضع ده
+    const banned = ['fantasy-arab.clips.v1', 'faa-clips-changed', 'fz-clip-sheet', 'تحديد مساحة'];
+    const fanFiles = distFiles().filter((f) => !/^control\.[A-Za-z0-9]+\.js$/.test(f));
+    for (const f of fanFiles) {
+        const t = read(path.join(dist, f));
+        for (const b of banned) must(!t.includes(b), `باندل الفانز ${f} فيه «${b}»`);
+    }
+    const ctl = distFiles().find((f) => /^control\.[A-Za-z0-9]+\.js$/.test(f));
+    must(ctl, 'مفيش control.*.js في البيلد');
+    const ct = read(path.join(dist, ctl));
+    must(ct.includes('fz-clip-sheet'), 'باندل المالك مفيهوش طبقة «تحديد مساحة»');
+    must(ct.includes('fz-clip-title'), 'باندل المالك مفيهوش شريط «تحديد مساحة»');
+    return 'المدخل في اللوحة + الطبقة في المالك بس + التحقق النصي + المزامنة وقت الفتح';
+});
+
+// ── R20: «الترتيب» = الدوري المصري بس (طلب أمير ٢/١) ──
+check('R20', 'تاب «الترتيب» فيه جدول مصر بس — مفيش تابات المغرب/السعودية', () => {
+    const lg = srcFile('Leagues.tsx');
+    const start = lg.indexOf('export function StandingsScreen');
+    must(start >= 0, 'Leagues.tsx: مفيش StandingsScreen');
+    const body = lg.slice(start, lg.indexOf('export function LeaguesScreen'));
+    must(!body.includes('<LeagueTabs'), 'StandingsScreen لسه بيرسم تابات الدوريات');
+    must(/l\.key === 'egypt'/.test(body), 'StandingsScreen مش مثبّت على الدوري المصري');
+    must(body.includes('TableCard'), 'StandingsScreen بلا جدول');
+    // تاب «الدوريات» لسه فيه تابات (التغيير على «الترتيب» بس)
+    const leaguesBody = lg.slice(lg.indexOf('export function LeaguesScreen'));
+    must(leaguesBody.includes('<LeagueTabs'), 'تاب «الدوريات» فقد التابات بتاعته');
+    return 'الترتيب: جدول مصر بس، والدوريات زي ما هو';
+});
+
 // ── R5: سلم الرجوع في أندرويد (زر الرجوع بيرجع خطوة واحدة) ──
 check('R5', 'سلم الرجوع موجود (history.pushState + popstate)', () => {
     const app = srcFile('App.tsx');

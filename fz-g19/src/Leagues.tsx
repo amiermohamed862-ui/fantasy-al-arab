@@ -57,11 +57,11 @@ function TableCard({ league }: { league: (typeof LIVE.leagues)[number] }) {
 
 // The standings tab that sits next to فريقي: same real table, nothing else in the way.
 export function StandingsScreen() {
-    const [key, setKey] = useState('egypt');
-    const league = LIVE.leagues.find((l) => l.key === key) || LIVE.leagues[0];
+    // «الترتيب» = الدوري المصري بس (طلب أمير ٢/١): تابات المغرب والسعودية اتشالت من الشاشة
+    // دي بس. تاب «الدوريات» زي ما هو.
+    const league = LIVE.leagues.find((l) => l.key === 'egypt') || LIVE.leagues[0];
     return <div className="fz-screen fz-lt">
         <div className="fz-screen-bar"><span className="fz-screen-title">جدول ترتيب الدوري</span></div>
-        <LeagueTabs current={key} onPick={setKey} />
         <TableCard league={league} />
 
         <AdSlot place="table" />
