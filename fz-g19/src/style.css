@@ -4597,3 +4597,11 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-clip-empty-s { font-size: 10.5px; line-height: 1.6; }
 .fz-clip-look-b .fz-clip-empty { bottom: calc(140px + env(safe-area-inset-bottom)); }
 .fz-clip-look-c .fz-clip-empty { inset-inline-start: 66px; }
+
+/* أزرار الشريط العائم (تراجع / رجّع الأصل) جوه الشريط نفسه — مفيش شريط تاني يغطي زراير الشاشة */
+.fz-clip-barbtn { padding: 7px 10px; border-radius: 999px; border: 1px solid #2a3038;
+  background: rgba(255,255,255,.05); color: #c7ced7; font: 800 10.5px/1 inherit; cursor: pointer; white-space: nowrap; }
+.fz-clip-look-b .fz-clip-count { display: none; }
+.fz-clip-look-b .fz-clip-bar { gap: 6px; max-width: 94%; }
+.fz-clip-empty-t { display: none; }
+.fz-clip-empty-s { font-size: 10.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

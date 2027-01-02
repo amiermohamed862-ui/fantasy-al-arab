@@ -337,6 +337,15 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const [scale, setScale] = useState<{ sx: number; sy: number }>({ sx: 1, sy: 1 });
     // إدخال عنصر جديد: إعلان أو مساحة فاضية (وبعدها بيختار المكان والمقاس)
     const [pending, setPending] = useState<'ad' | 'blank' | null>(null);
+    // ── سكرول وانت في الوضع: إصبعين بيسحبوا الصفحة، وإصبع واحد بيرسم الإطار،
+    //    والسحب ناحية الحافة بيسكرول لوحده. الإطار محفوظ بإحداثيات الصفحة مش الشاشة،
+    //    فبيفضل مظبوط أثناء وبعد السكرول.
+    const scrollerRef = useRef<HTMLElement | null>(null);
+    const ptrs = useRef<Set<number>>(new Set());
+    const scrollRef = useRef<{ y: number } | null>(null);
+    const edgeRef = useRef<{ x: number; y: number } | null>(null);
+    const edgeTimer = useRef<number | undefined>(undefined);
+    const [, forceTick] = useState(0);
     // شكل الشريط والمقابض: **ب معتمد** (قرار أمير ٢/١): شريط عائم تحت + أزرار Pill + مقابض مربعة.
     // (a وc سايبين للتجربة من ?cliplook=a|c، والافتراضي b.)
     const look = (() => {
@@ -349,6 +358,67 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         const t = window.setTimeout(() => setMsg(''), 1900);
         return () => window.clearTimeout(t);
     }, [msg]);
+
+    const findScroller = (): HTMLElement => {
+        const saved = scrollerRef.current;
+        if (saved && saved.isConnected) return saved;
+        let cur: HTMLElement | null = document.querySelector('.fz-shell') as HTMLElement | null;
+        while (cur) {
+            const st = window.getComputedStyle(cur);
+            if (/(auto|scroll)/.test(st.overflowY) && cur.scrollHeight > cur.clientHeight + 8) {
+                scrollerRef.current = cur; return cur;
+            }
+            cur = cur.parentElement;
+        }
+        const doc = (document.scrollingElement || document.documentElement) as HTMLElement;
+        scrollerRef.current = doc;
+        return doc;
+    };
+    const scTop = () => (scrollerRef.current ? scrollerRef.current.scrollTop : (window.scrollY || 0));
+    // السكرول: الصفحة نفسها بـwindow.scrollBy (أضمن من scrollTop على scrollingElement)،
+    // وأي حاوية جوه التطبيق بـscrollTop.
+    const scrollBy = (dy: number) => {
+        const sc = findScroller();
+        if (sc === document.scrollingElement || sc === document.documentElement || sc === document.body) {
+            window.scrollBy(0, dy);
+        } else {
+            sc.scrollTop += dy;
+        }
+    };
+
+    useEffect(() => {
+        const onScroll = () => forceTick((t) => t + 1);
+        window.addEventListener('scroll', onScroll, true);
+        return () => window.removeEventListener('scroll', onScroll, true);
+    }, []);
+
+    useEffect(() => () => { if (edgeTimer.current) window.clearInterval(edgeTimer.current); }, []);
+
+    const stopEdge = () => {
+        if (edgeTimer.current) { window.clearInterval(edgeTimer.current); edgeTimer.current = undefined; }
+        edgeRef.current = null;
+    };
+    const startEdge = () => {
+        if (edgeTimer.current) return;
+        findScroller();
+        edgeTimer.current = window.setInterval(() => {
+            const p = edgeRef.current;
+            const s = startRef.current;
+            if (!p || !s) return;
+            const sc = findScroller();
+            const H = window.innerHeight;
+            const zone = 96;
+            let dy = 0;
+            if (p.y < zone) dy = -Math.max(4, Math.round((zone - p.y) / 5));
+            else if (p.y > H - zone) dy = Math.max(4, Math.round((p.y - (H - zone)) / 5));
+            if (!dy) return;
+            scrollBy(dy);
+            const px = p.x + (window.scrollX || 0);
+            const py = p.y + scTop();
+            setRect({ x: Math.min(s.x, px), y: Math.min(s.y, py), w: Math.abs(px - s.x), h: Math.abs(py - s.y) });
+            forceTick((t) => t + 1);
+        }, 60);
+    };
 
     const clearPreview = () => {
         if (!target) return;
@@ -377,7 +447,17 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
 
     const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
         if ((e.target as Element).closest('.fz-clip-bar,.fz-clip-sheet,.fz-clip-foot')) return;
+        ptrs.current.add(e.pointerId);
         try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch (err) { /* */ }
+        // إصبعين = سكرول الصفحة (وبنلغي أي تحديد شغال)
+        if (ptrs.current.size >= 2) {
+            stopEdge();
+            startRef.current = null;
+            setRect(null);
+            findScroller();
+            scrollRef.current = { y: e.clientY };
+            return;
+        }
         if (phase === 'move' && target) {
             moveRef.current = { x: e.clientX, y: e.clientY };
             target.el.style.position = 'relative';
@@ -406,11 +486,25 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             return;
         }
         if (phase === 'actions') { reset(); return; }
-        startRef.current = { x: e.clientX, y: e.clientY };
-        setRect({ x: e.clientX, y: e.clientY, w: 0, h: 0 });
+        findScroller();
+        // إحداثيات الصفحة (مش الشاشة) عشان الإطار يفضل مظبوط بعد السكرول
+        const px = e.clientX + (window.scrollX || 0);
+        const py = e.clientY + scTop();
+        startRef.current = { x: px, y: py };
+        edgeRef.current = { x: e.clientX, y: e.clientY };
+        setRect({ x: px, y: py, w: 0, h: 0 });
+        startEdge();
     };
 
     const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (scrollRef.current) {
+            const dy = e.clientY - scrollRef.current.y;
+            scrollRef.current.y = e.clientY;
+            scrollBy(-dy);
+            forceTick((t) => t + 1);
+            return;
+        }
+        edgeRef.current = { x: e.clientX, y: e.clientY };
         if (phase === 'move' && target && moveRef.current) {
             const dx = e.clientX - moveRef.current.x;
             const dy = e.clientY - moveRef.current.y;
@@ -430,13 +524,27 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         if (phase === 'dest') return;
         const s = startRef.current;
         if (!s) return;
-        setRect({
-            x: Math.min(s.x, e.clientX), y: Math.min(s.y, e.clientY),
-            w: Math.abs(e.clientX - s.x), h: Math.abs(e.clientY - s.y),
-        });
+        // السحب ناحية فوق/تحت الحافة بيسكرول الصفحة فورًا (والمؤقت بيكمّل لو الإصبع واقف)
+        const H = window.innerHeight;
+        const zone = 96;
+        if (e.clientY < zone || e.clientY > H - zone) {
+            const step = e.clientY < zone
+                ? -Math.max(8, Math.round((zone - e.clientY) / 3))
+                : Math.max(8, Math.round((e.clientY - (H - zone)) / 3));
+            scrollBy(step);
+        }
+        const px = e.clientX + (window.scrollX || 0);
+        const py = e.clientY + scTop();
+        setRect({ x: Math.min(s.x, px), y: Math.min(s.y, py), w: Math.abs(px - s.x), h: Math.abs(py - s.y) });
     };
 
-    const onUp = () => {
+    const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+        ptrs.current.delete(e.pointerId);
+        if (scrollRef.current) {
+            if (ptrs.current.size < 2) scrollRef.current = null;
+            return;
+        }
+        stopEdge();
         if (phase === 'move') {
             moveRef.current = null;
             const d = deltaRef.current;
@@ -458,7 +566,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         startRef.current = null;
         if (!s || !rect) return;
         if (rect.w < 24 || rect.h < 24) { setRect(null); return; }
-        const t = pickTarget(rect);
+        const t = pickTarget({ x: rect.x - (window.scrollX || 0), y: rect.y - scTop(), w: rect.w, h: rect.h });
         if (!t) { setMsg('مفيش حاجة تحت الإطار — جرّب تحيط الجزء نفسه'); setRect(null); return; }
         setTarget(t); setPhase('actions');
     };
@@ -516,11 +624,17 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
         <div className="fz-clip-bar">
             <span className="fz-clip-title">تحديد مساحة</span>
             <span className="fz-clip-count">{n ? `${arNum(n)} تعديل` : 'مفيش تعديلات'}</span>
+            {look === 'b' && phase === 'pick'
+                ? <>
+                    <button type="button" className="fz-clip-barbtn" onClick={undo}>تراجع</button>
+                    <button type="button" className="fz-clip-barbtn" onClick={resetAll}>رجّع الأصل</button>
+                </>
+                : null}
             <button type="button" className="fz-clip-x" onClick={onClose} aria-label="اقفل">✕</button>
         </div>
 
         {rect && phase === 'pick'
-            ? <div className="fz-clip-frame" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
+            ? <div className="fz-clip-frame" style={{ left: rect.x - (window.scrollX || 0), top: rect.y - scTop(), width: rect.w, height: rect.h }} />
             : null}
 
         {phase !== 'pick' && tb
@@ -532,7 +646,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             : null}
 
         {rect && rect.w > 6 && rect.h > 6
-            ? <span className="fz-clip-size" style={{ left: rect.x, top: Math.max(56, rect.y - 22) }}>
+            ? <span className="fz-clip-size" style={{ left: Math.max(8, rect.x - (window.scrollX || 0)), top: Math.max(56, rect.y - scTop() - 22) }}>
                 {`${arNum(Math.round(rect.w))} × ${arNum(Math.round(rect.h))}`}
             </span>
             : null}
@@ -576,7 +690,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
             </div>
             : null}
 
-        {phase === 'pick'
+        {phase === 'pick' && look !== 'b'
             ? <div className="fz-clip-foot">
                 <button type="button" className="fz-clip-btn" onClick={undo}>تراجع</button>
                 <button type="button" className="fz-clip-btn" onClick={resetAll}>رجّع الأصل</button>
