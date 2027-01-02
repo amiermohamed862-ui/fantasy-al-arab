@@ -88,6 +88,43 @@ export function clearAdminPass(): void {
     try { window.localStorage.removeItem(ADMIN.pass); } catch (e) { /* التخزين مقفول */ }
 }
 
+// ---------- جلسة المالك (طلب أمير ٢/١) ----------
+// الجلسة = من فتح التطبيق لحد قفله. أول ضغطة مطولة في الجلسة بتطلب البصمة + الباسورد
+// مرة واحدة، وبعد كده اللوحة بتفتح على طول. عمدًا sessionStorage مش localStorage:
+// بيتفضّى لما التاب/التطبيق يتقفل، فالقفل بيرجع لوحده من غير أي كود إضافي.
+export const OWNER_SESSION = 'fantasy-arab.owner.session.v1';
+
+// رقم الصفحة الحالية: بيتغيّر مع كل تحميل للصفحة (مش مع كل تنقل جوه التطبيق).
+function loadId(): number {
+    try {
+        const t = window.performance && window.performance.timeOrigin;
+        return typeof t === 'number' && t > 0 ? Math.round(t) : 0;
+    } catch (e) { return 0; }
+}
+
+// القفل بيرجع مع أي تحميل جديد للصفحة أو فتح جديد للتطبيق.
+// ليه مش sessionStorage لوحده؟ لأن كروم بيرجّع sessionStorage لما يفتح التاب تاني
+// بعد قفل المتصفح، فالعلامة كانت هتعيش أكتر من الجلسة. عشان كده العلامة مربوطة
+// برقم الصفحة اللي فتحتها، وأي صفحة جديدة = قفل تاني.
+export function sessionUnlocked(): boolean {
+    try {
+        const raw = window.sessionStorage.getItem(OWNER_SESSION);
+        if (!raw) return false;
+        const d = JSON.parse(raw) as { at?: number; load?: number };
+        if (typeof d.at !== 'number' || d.at <= 0) return false;
+        const cur = loadId();
+        return cur === 0 ? true : d.load === cur;
+    } catch (e) { return false; }
+}
+
+export function markSessionUnlocked(): void {
+    try { window.sessionStorage.setItem(OWNER_SESSION, JSON.stringify({ at: Date.now(), load: loadId() })); } catch (e) { /* التخزين مقفول */ }
+}
+
+export function clearSessionUnlocked(): void {
+    try { window.sessionStorage.removeItem(OWNER_SESSION); } catch (e) { /* التخزين مقفول */ }
+}
+
 // ---------- النصوص الثابتة ----------
 // أي نص هنا بيتغيّر من اللوحة، والتطبيق بيقراه من tx(). اللي مفيش له تعديل بيرجع للأصل.
 export const TEXT_DEFS: { key: string; label: string; def: string }[] = [

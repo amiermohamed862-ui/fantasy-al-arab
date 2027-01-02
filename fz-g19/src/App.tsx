@@ -27,7 +27,7 @@ import { hasRoundFeed, roundFeed, roundPointsByPlayer } from './statsfeed';
 import { ABSENCE_REASON_AR, absenceIndex, buildAbsences } from './absences';
 import { AbsencesScreen } from './absencesview';
 import { ABSENCES_FILE_ROUND } from './absences';
-import { alertsEnabled, blockedPlayers, tabsOffList } from './adminstore';
+import { alertsEnabled, blockedPlayers, markSessionUnlocked, passSet, sessionUnlocked, tabsOffList } from './adminstore';
 import { Account, loadAccount, signOutLocal } from './account';
 import { DoorCard, SignInScreen } from './authgate';
 import { BioGate } from './biosheet';
@@ -1393,7 +1393,12 @@ export function App() {
             timer = window.setTimeout(() => {
                 holdAt.current = Date.now();
                 // نسخة ٢: الضغطة المطولة مبتعملش أي حاجة خالص (طلب أمير ١/١).
-                if (__OWNER__) setBioOpen(true);
+                // نسخة المالك: أول ضغطة في الجلسة بتطلب البصمة + الباسورد، وبعد كده
+                // اللوحة بتفتح على طول — والقفل بيرجع لما التطبيق يتقفل ويتفتح تاني (٢/١).
+                if (__OWNER__) {
+                    if (passSet() && sessionUnlocked()) setAdminOpen(true);
+                    else setBioOpen(true);
+                }
             }, 700);
         };
         // الصبع بيرتعش شوية وهو مثبّت على الزرار: قبل كده أي `touchmove` (حتى ١px)
@@ -2903,7 +2908,7 @@ export function App() {
                 setSheet(null); goTab(t);
             }} />
             {bioOpen ? <BioGate
-                onPass={() => { if (__OWNER__) { setBioOpen(false); setAdminOpen(true); } }}
+                onPass={() => { if (__OWNER__) { markSessionUnlocked(); setBioOpen(false); setAdminOpen(true); } }}
                 onClose={() => setBioOpen(false)} /> : null}
             {__OWNER__ && adminOpen ? <Suspense fallback={null}>
                 <AdminGate unlocked

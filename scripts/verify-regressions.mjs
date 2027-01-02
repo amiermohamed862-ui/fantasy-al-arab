@@ -280,7 +280,7 @@ check('R12', 'ملعب اسكاوتنج بنفس تخطيط انتقالات: ن
 // ── R13: الضغطة المطولة على «المزيد» لازم تفتح لوحة المالك ──
 check('R13', 'الضغطة المطولة على «المزيد» بتفتح بوابة المالك وباندل المالك فيه المدخل', () => {
     const app = srcFile('App.tsx');
-    must(/if \(__OWNER__\) setBioOpen\(true\)/.test(app), 'App.tsx: الضغطة المطولة مش بتفتح بوابة المالك');
+    must(/if \(__OWNER__\) \{[\s\S]{0,400}setBioOpen\(true\)/.test(app), 'App.tsx: الضغطة المطولة مش بتفتح بوابة المالك');
     must(app.includes("closest('[data-tab=\"more\"]')"), 'App.tsx: تاب «المزيد» مش من مداخل الضغطة');
     must(/addEventListener\('touchmove', move/.test(app), 'App.tsx: أي حركة إيد بتلغي الضغطة (touchmove مش متسامح)');
     must(/\? p\.clientX : 0/.test(app) || /clientX - sx/.test(app), 'App.tsx: مفيش قياس لحركة الصبع');
@@ -392,6 +392,21 @@ check('R22', 'تحديد مساحة: سكرول بإصبعين، سكرول تل
     must(/look !== 'b'[\s\S]{0,60}fz-clip-foot/.test(ce), 'clipedit: شريط تراجع/رجّع الأصل لسه بيرسم في الشكل ب وبيغطي الأزرار');
     must(ce.includes('fz-clip-barbtn'), 'clipedit: أزرار تراجع/رجّع الأصل مش جوه الشريط العائم');
     return 'سكرول بإصبعين + حافة + إحداثيات صفحة + شريط بلا تعارض';
+});
+
+// ── R23: قفل اللوحة مرة واحدة في الجلسة (نسخة المالك) ──
+check('R23', 'نسخة المالك: الضغطة المطولة بتطلب البصمة والباسورد مرة واحدة في الجلسة، وبعدها اللوحة بتفتح على طول', () => {
+    const st = read(path.join(root, 'fz-g19/src/adminstore.ts'));
+    const ap = read(path.join(root, 'fz-g19/src/App.tsx'));
+    const bio = read(path.join(root, 'fz-g19/src/biosheet.owner.tsx'));
+    must(st.includes("fantasy-arab.owner.session.v1"), 'adminstore: مفيش مفتاح جلسة المالك');
+    must(/sessionStorage\.setItem\(OWNER_SESSION/.test(st), 'adminstore: علامة الجلسة مش في sessionStorage');
+    must(st.includes('timeOrigin'), 'adminstore: علامة الجلسة مش مربوطة بتحميل الصفحة (هتعيش بعد قفل التطبيق)');
+    must(/passSet\(\) && sessionUnlocked\(\)[\s\S]{0,80}setAdminOpen\(true\)/.test(ap), 'App: الضغطة المطولة مش بتفتح اللوحة على طول في جلسة مفتوحة');
+    must(/else setBioOpen\(true\)/.test(ap), 'App: القفل مش بيتطلب لما الجلسة مقفولة');
+    must(/onPass=\{[\s\S]{0,120}markSessionUnlocked\(\)/.test(ap), 'App: الجلسة مش بتتعلّم كمفتوحة بعد البصمة والباسورد');
+    must(/\(!bioNeeded \|\| bioOk\)/.test(bio), 'biosheet: البوابة بقت بتفتح من غير بصمة');
+    return 'قفل مرة واحدة في الجلسة + رجوع القفل مع أي فتح جديد';
 });
 
 // ── التقرير ──
