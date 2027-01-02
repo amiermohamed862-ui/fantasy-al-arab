@@ -4725,3 +4725,25 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 /* الهينت لازم يبقى فوق الشريط العائم مش راكب عليه */
 .fz-clip-look-b .fz-clip-hint { bottom: calc(154px + env(safe-area-inset-bottom)); }
 .fz-clip-look-a .fz-clip-hint { bottom: auto; top: calc(60px + env(safe-area-inset-top)); }
+
+/* ===== توحيد شكل الملعب في التطبيق كله (طلب أمير ٢/١) =====
+   المرجع: ملعب اسكاوتنج على ٣٩٠ — ٣٩٠×٣٩٠ (نسبة ١:١)، حشو 12/2/8، صفوف بمسافة 16،
+   قميص 46، وتيرف بيتضيّق من 12% لـ88%. القيم دي بتتطبق على كل ملاعب التطبيق
+   (نقاطي، فريقي، انتقالات، اسكاوتنج) عشان المساحة والنسب يبقوا واحد.
+   الصفوف بتتوزّع على نفس الارتفاع (space-between) فملعب ١١ لاعب وملعب ١٥ واحد في المقاس. */
+.fz-pitch {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 2px 8px;
+    margin: 6px 0 0;
+}
+.fz-pitch .fz-lines {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0 4px;
+}
+.fz-pitch .fz-turf { clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); }
+/* كارت نقاطي/فريقي كان بيقعد جوه ١٠px جنب، فالملعب كان 368 مش 390 زي اسكاوتنج. */
+.fz-cv12-card { margin-inline: -11px; }

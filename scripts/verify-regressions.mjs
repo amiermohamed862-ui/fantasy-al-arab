@@ -509,6 +509,17 @@ check('R32', 'النسخ واللصق: نص التطبيق بيتحدد ويتن
     return 'نص قابل للنسخ + شرايط محمية';
 });
 
+// ── R33: توحيد شكل الملعب على مقاس ملعب اسكاوتنج ──
+check('R33', 'الملاعب: نقاطي وفريقي وانتقالات واسكاوتنج بنفس المساحة والنسب (١:١، ٣٩٠×٣٩٠)', () => {
+    const css = read(path.join(root, 'fz-g19/src/style.css'));
+    must(/\.fz-pitch \{[^}]*aspect-ratio: 1 \/ 1/.test(css), 'style: الملعب مش مربّع زي اسكاوتنج');
+    must(/\.fz-pitch \.fz-lines \{[^}]*flex: 1 1 auto/.test(css), 'style: الصفوف مش بتتوزّع على نفس الارتفاع');
+    must(/\.fz-pitch \.fz-lines \{[^}]*gap: 16px/.test(css), 'style: مسافة الصفوف مش ١٦ زي اسكاوتنج');
+    must(/\.fz-pitch \.fz-turf \{[^}]*polygon\(12% 0, 88% 0/.test(css), 'style: شكل التيرف مختلف بين الملاعب');
+    must(/\.fz-cv12-card \{ margin-inline: -11px/.test(css), 'style: كارت نقاطي/فريقي لسه بيضيّق الملعب');
+    return 'ملعب واحد في كل التابات';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
