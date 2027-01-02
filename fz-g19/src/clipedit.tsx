@@ -337,10 +337,10 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
     const [scale, setScale] = useState<{ sx: number; sy: number }>({ sx: 1, sy: 1 });
     // إدخال عنصر جديد: إعلان أو مساحة فاضية (وبعدها بيختار المكان والمقاس)
     const [pending, setPending] = useState<'ad' | 'blank' | null>(null);
-    // شكل الشريط والمقابض: a (شريط فوق) / b (شريط تحت عائم) / c (شريط جانبي).
-    // بيتحدد من ?cliplook= للمعاينة، والافتراضي a.
+    // شكل الشريط والمقابض: **ب معتمد** (قرار أمير ٢/١): شريط عائم تحت + أزرار Pill + مقابض مربعة.
+    // (a وc سايبين للتجربة من ?cliplook=a|c، والافتراضي b.)
     const look = (() => {
-        try { return new URLSearchParams(window.location.search).get('cliplook') || 'a'; } catch (e) { return 'a'; }
+        try { return new URLSearchParams(window.location.search).get('cliplook') || 'b'; } catch (e) { return 'b'; }
     })();
 
     useEffect(() => { applyClips(); }, []);
