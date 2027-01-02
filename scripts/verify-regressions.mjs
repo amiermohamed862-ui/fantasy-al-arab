@@ -479,6 +479,15 @@ check('R29', 'شاشة سودا: حارس chunk بيعمل تحديث تلقائ
     return 'حارس chunk + تحديث + شاشة خطأ عربية';
 });
 
+// ── R30: ملف المدرب — سطر الميتا مايكررش «غير متوفر» ──
+check('R30', 'ملف المدرب: سطر (الجنسية/السن/الموسم) بيعرض الموجود بس، ومفيش تكرار «غير متوفر»', () => {
+    const cp = read(path.join(root, 'fz-g19/src/coachprofile.tsx'));
+    must(cp.includes('metaBits'), 'coachprofile: مفيش تجميع لحقول الميتا المتاحة');
+    must(/\.filter\(Boolean\)/.test(cp), 'coachprofile: الحقول الفاضية لسه بتتعرض');
+    must(!/<span>\{p\.nationality \|\| NA\}<\/span>/.test(cp), 'coachprofile: لسه بيرسم «غير متوفر» للجنسية على طول');
+    return 'ميتا بلا تكرار';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');

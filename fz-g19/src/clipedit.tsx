@@ -849,7 +849,7 @@ export function ClipLayer({ onClose }: { onClose: () => void }) {
                 <span className="fz-clip-empty-s">اسحب بإصبعك حوالين أي جزء على الشاشة، وبعدين اختار تعمل فيه إيه.</span>
             </div>
             : null}
-        {hint && phase !== 'text' ? <p className="fz-clip-hint">{hint}</p> : null}
+        {hint && phase !== 'text' && phase !== 'size' && !spot ? <p className="fz-clip-hint">{hint}</p> : null}
         {phase === 'move' && (delta.dx || delta.dy) ? <p className="fz-clip-msg">{`${arNum(Math.round(delta.dx))}، ${arNum(Math.round(delta.dy))}`}</p> : null}
         {phase === 'scale' && (scale.sx !== 1 || scale.sy !== 1) ? <p className="fz-clip-msg">{`${arNum(Math.round(scale.sx * 100))}٪ × ${arNum(Math.round(scale.sy * 100))}٪`}</p> : null}
 

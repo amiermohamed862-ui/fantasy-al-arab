@@ -4693,5 +4693,5 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-clip-look-a .fz-clip-count { display: none; }
 
 /* الهينت لازم يبقى فوق الشريط العائم مش راكب عليه */
-.fz-clip-look-b .fz-clip-hint { bottom: calc(120px + env(safe-area-inset-bottom)); }
+.fz-clip-look-b .fz-clip-hint { bottom: calc(154px + env(safe-area-inset-bottom)); }
 .fz-clip-look-a .fz-clip-hint { bottom: auto; top: calc(60px + env(safe-area-inset-top)); }

@@ -58,6 +58,12 @@ export function CoachProfile({ coach, onClose, fallback }: { coach: string; onCl
     }, []);
     if (!p) return null;
     const stops = p.previous || [];
+    // سطر الميتا: بنعرض اللي موجود بس — تكرار «غير متوفر» ٣ مرات ورا بعض مش شكل
+    const metaBits = [
+        p.nationality || null,
+        p.age === null ? null : `${arNum(p.age)} سنة`,
+        p.season ? `موسم ${arSeason(p.season)}` : null,
+    ].filter(Boolean) as string[];
     return <div className="fz-cp" role="dialog" aria-modal="true" aria-label="ملف المدرب" dir="rtl" lang="ar">
         <div className="fz-cp-bar">
             <button type="button" className="fz-cp-back" onClick={onClose} aria-label="رجوع">‹</button>
@@ -70,11 +76,11 @@ export function CoachProfile({ coach, onClose, fallback }: { coach: string; onCl
                 <span className="fz-cp-ava" aria-hidden="true">{p.coach.trim().charAt(0)}</span>
                 <h1 className="fz-cp-name">{p.coach}</h1>
                 <span className="fz-cp-club">{p.club}</span>
-                <div className="fz-cp-meta">
-                    <span>{p.nationality || NA}</span>
-                    <span>{p.age === null ? NA : `${arNum(p.age)} سنة`}</span>
-                    <span>{p.season ? `موسم ${arSeason(p.season)}` : NA}</span>
-                </div>
+                {metaBits.length
+                    ? <div className="fz-cp-meta">
+                        {metaBits.map((b, i) => <span key={i}>{b}</span>)}
+                    </div>
+                    : null}
             </div>
 
             <div className="fz-cp-card">
