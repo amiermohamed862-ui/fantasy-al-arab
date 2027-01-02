@@ -26,6 +26,8 @@
     function mounted() {
         var r = document.getElementById('root');
         if (!r || r.childElementCount === 0) return false;
+        // شاشة التصليح أو شاشة الخطأ مش معناها إن التطبيق فتح — ممنوع نقول «تم الإصلاح»
+        if (document.querySelector('[data-faa-repair]')) return false;
         return !document.querySelector('[data-faa-crash]');
     }
     var SHAPES = {
@@ -86,8 +88,8 @@
             h.textContent = 'التطبيق محتاج تصليح';
             h.style.cssText = 'margin:0 0 8px;font-size:16px;font-weight:800';
             var p = document.createElement('p');
-            p.textContent = 'جرّبنا نصلّح التطبيق مرتين ومازالت المشكلة. تشكيلتك وترشيحاتك محفوظين زي ما هم — مش هنمسحهم.';
-            p.style.cssText = 'margin:0 0 12px;font-size:12.5px;line-height:1.85;color:#9aa4b0';
+            p.textContent = 'جرّبنا نصلّح التطبيق مرتين والمشكلة لسه. بياناتك كلها محفوظة ومش بنمسح حاجة.';
+            p.style.cssText = 'margin:0 0 12px;font-size:12.5px;line-height:1.85;color:#9aa4b0;word-break:normal;overflow-wrap:break-word';
             var why = document.createElement('p');
             why.textContent = 'آخر سبب: ' + reason;
             why.style.cssText = 'margin:12px 0 0;font-size:10.5px;line-height:1.7;color:#6b7480';
@@ -136,6 +138,28 @@
         var all = Promise.all(jobs);
         if (all && all.then) all.then(done, done);
     }
+    // حارس تحميل الملفات (chunks): لو نسخة قديمة من الصفحة بتطلب ملف مش موجود
+    // (أشهر سبب للشاشة السودا بعد أي نشر) بنصلّح فورًا بدل ما نستنى الـ10 ثواني،
+    // وبنجيب الصفحة من الشبكة برقم جديد + كاش نضيف — مرة واحدة لكل تحميل.
+    var CHUNK_RE = /dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|Loading CSS chunk/i;
+    var chunkTried = false;
+    function chunkGuard(reason) {
+        if (chunkTried) return;
+        chunkTried = true;
+        repair(reason);
+    }
+    try {
+        window.addEventListener('error', function (e) {
+            var t = e && e.target;
+            if (t && t.tagName === 'SCRIPT') chunkGuard('ملف من التطبيق مش بيوصل: ' + String(t.src || '').slice(-70));
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+            var r = e && e.reason;
+            var m = String((r && (r.message || r)) || '');
+            if (CHUNK_RE.test(m)) chunkGuard('استيراد فشل: ' + m.slice(0, 90));
+        });
+    } catch (e) { /* مفيش addEventListener */ }
+
     // رسالة «التطبيق جاهز» بعد إصلاح ناجح — مرة واحدة لكل إصلاح.
     var MSG_KEY = 'fantasy-arab.bootfix.msg.v1';
     function thanksToast(n) {

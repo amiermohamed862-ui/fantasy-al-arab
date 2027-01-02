@@ -466,6 +466,19 @@ check('R28', 'مساحة فاضية وإعلان: اختيار المقاس بم
     return 'مقاسات + معاينة + تأكيد';
 });
 
+// ── R29: حارس تحميل الملفات — مفيش شاشة سودا بعد أي نشر ──
+check('R29', 'شاشة سودا: حارس chunk بيعمل تحديث تلقائي بكاش نضيف + زرار «حدّث الصفحة» في شاشة الخطأ', () => {
+    const bf = read(path.join(root, 'web/bootfix.js'));
+    must(/dynamically imported module/.test(bf), 'bootfix: مفيش رصد لفشل الاستيراد الديناميكي');
+    must(bf.includes('ChunkLoadError'), 'bootfix: مفيش رصد لأخطاء الـchunk');
+    must(/tagName === 'SCRIPT'/.test(bf), 'bootfix: مفيش رصد لفشل تحميل سكربت');
+    must(bf.includes('chunkGuard') && bf.includes('repair('), 'bootfix: الحارس مش موصّل بالإصلاح');
+    const sf = read(path.join(root, 'fz-g19/src/safety.tsx'));
+    must(sf.includes('حدّث الصفحة'), 'safety: زرار «حدّث الصفحة» ناقص');
+    must(sf.includes('data-faa-crash'), 'safety: شاشة الخطأ مش معلّمة');
+    return 'حارس chunk + تحديث + شاشة خطأ عربية';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');

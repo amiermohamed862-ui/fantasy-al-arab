@@ -107,9 +107,16 @@ export class ErrorBoundary extends React.Component<{ children?: React.ReactNode 
                     style={{ width: '100%', padding: '12px', borderRadius: 12, border: 0, background: '#d4ff3f', color: '#0a0b0d', fontWeight: 900, fontSize: 13, fontFamily: 'inherit' }}>
                     حاول تاني
                 </button>
-                <button type="button" onClick={() => window.location.reload()}
+                <button type="button" onClick={() => {
+                    // تحديث حقيقي: بنجيب الصفحة من الشبكة برقم جديد (مش من الكاش)
+                    try {
+                        const u = window.location.href.split('#')[0].replace(/[?&](fix|v)=\d+/g, '');
+                        const sep = u.indexOf('?') >= 0 ? '&' : '?';
+                        window.location.replace(`${u}${sep}v=${String(Date.now()).slice(-6)}`);
+                    } catch (e) { window.location.reload(); }
+                }}
                     style={{ width: '100%', marginTop: 8, padding: '12px', borderRadius: 12, border: '1px solid #2a3038', background: 'transparent', color: '#c7ced7', fontWeight: 700, fontSize: 12.5, fontFamily: 'inherit' }}>
-                    افتح التطبيق من الأول
+                    حدّث الصفحة
                 </button>
                 <p style={{ margin: '12px 0 0', fontSize: 10.5, color: '#6b7480', wordBreak: 'break-word' }}>
                     {`التفاصيل: ${String(this.state.err && this.state.err.message).slice(0, 160)}`}
