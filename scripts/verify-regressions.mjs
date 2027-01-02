@@ -149,7 +149,10 @@ check('R21', 'ملف المدرب: ٢٠ مدرب، «غير متوفر» بدل 
     }
     const hub = srcFile('coacheshub.tsx');
     must(hub.includes("from './coachprofile'"), 'coacheshub.tsx: CoachProfile مش مستورد');
-    must(hub.includes('onOpen={setProf}'), 'coacheshub.tsx: اسم المدرب مش بيفتح الملف');
+    must(/onOpen=\{\(nm, lite\) => setProf\(\{ name: nm, lite \}\)\}/.test(hub), 'coacheshub.tsx: اسم المدرب مش بيفتح الملف');
+    must(hub.includes('liteProfile'), 'coacheshub.tsx: مفيش ملف مختصر للمدربين اللي مالهمش ملف كامل');
+    must(/const has = true/.test(hub), 'coacheshub.tsx: فيه أسماء مش بتفتح ملف');
+    must(/fallback=\{prof\.lite\}/.test(hub), 'coacheshub.tsx: الملف المختصر مش بيتبعت للشاشة');
     must(hub.includes('fz-ch-open'), 'coacheshub.tsx: زرار الاسم مش متسجل');
     must(hub.includes('fz-ch-hub') && hub.includes('TILES'), 'خريطة الفئات القديمة اتغيّرت');
     return '٢٠ ملف + كل الأقسام + الاسم بيفتح الملف + الفئات زي ما هي';

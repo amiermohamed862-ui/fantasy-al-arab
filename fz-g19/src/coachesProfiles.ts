@@ -460,3 +460,17 @@ export function profileFor(name: string): CoachProfile | null {
     if (!n) return null;
     return COACH_PROFILES.find((c) => c.coach === n) || COACH_PROFILES.find((c) => c.coach.indexOf(n) >= 0 || n.indexOf(c.coach) >= 0) || null;
 }
+
+// ملف مختصر لأي مدرب مالوش ملف كامل: بنكتب اللي عندنا بالحرف، وأي حقل ناقص
+// بيفضل null والشاشة بتكتب «غير متوفر». مفيش أي اختراع.
+export function liteProfile(o: { coach: string; club?: string | null; nationality?: string | null; note?: string | null }): CoachProfile {
+    return {
+        coach: o.coach, club: o.club || '', nationality: o.nationality || null, age: null,
+        appointed: null, contract_until: null, formation: null, season: null,
+        seasonTotal: null, seasonLeague: null, careerMatches: null,
+        careerWins: null, careerDraws: null, careerLosses: null,
+        recordNote: 'مفيش سجل مباريات منشور للمدرب ده في المصادر اللي عندنا.',
+        style: null, trophies: [], previous: [],
+        notes: o.note || null,
+    };
+}

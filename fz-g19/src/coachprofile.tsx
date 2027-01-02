@@ -49,8 +49,8 @@ function RecordBlock({ title, r }: { title: string; r: { matches: number | null;
     </div>;
 }
 
-export function CoachProfile({ coach, onClose }: { coach: string; onClose: () => void }) {
-    const p = profileFor(coach);
+export function CoachProfile({ coach, onClose, fallback }: { coach: string; onClose: () => void; fallback?: import('./coachesProfiles').CoachProfile | null }) {
+    const p = profileFor(coach) || fallback || null;
     useEffect(() => {
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';

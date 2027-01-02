@@ -11,7 +11,7 @@ import { TabIcon } from './tabicon';
 import { CLUBS } from './data';
 import { CLUB_CREST } from './crests';
 import { CoachProfile } from './coachprofile';
-import { profileFor } from './coachesProfiles';
+import { liteProfile, profileFor } from './coachesProfiles';
 
 const D = COACHES_DATA;
 const RISK_AR: Record<Risk, string> = { high: 'احتمال قوي', medium: 'احتمال متوسط', low: 'احتمال ضعيف', none: 'مستقر' };
@@ -45,15 +45,16 @@ function Crest({ club }: { club: string }) {
     return <span className="fz-ch-crest is-dot" aria-hidden="true" />;
 }
 
-function CoachRow({ c, onOpen }: { c: CoachEntry; onOpen?: (name: string) => void }) {
+function CoachRow({ c, onOpen }: { c: CoachEntry; onOpen?: (name: string, lite: import('./coachesProfiles').CoachProfile) => void }) {
     const risk = c.leaving_risk !== 'none';
     // الاسم نفسه بقى زرار بيفتح ملف المدرب — نفس الشكل بالحرف، من غير أي تغيير في الصف.
-    const has = Boolean(profileFor(c.coach));
+    const has = true; // كل اسم بيفتح ملف — الكامل لو موجود، والمختصر لو مش موجود
     return <article className="fz-ch-row">
         <div className="fz-ch-row-top">
             <Crest club={c.club} />
             {has && onOpen
-                ? <button type="button" className="fz-ch-row-name fz-ch-open" onClick={() => onOpen(c.coach)}>{c.coach}</button>
+                ? <button type="button" className="fz-ch-row-name fz-ch-open"
+                    onClick={() => onOpen(c.coach, liteProfile({ coach: c.coach, club: c.club, nationality: c.nationality, note: c.leaving_note || c.style }))}>{c.coach}</button>
                 : <span className="fz-ch-row-name">{c.coach}</span>}
             <span className={`fz-ch-tag${risk ? ' is-warn' : ''}`}>{RISK_AR[c.leaving_risk]}</span>
         </div>
@@ -65,18 +66,19 @@ function CoachRow({ c, onOpen }: { c: CoachEntry; onOpen?: (name: string) => voi
 export function CoachesHub() {
     const [open, setOpen] = useState<string | null>(null);
     // ملف المدرب: طبقة فوق الشاشة، بتتقفل وبترجع لنفس مكانها في الفئة.
-    const [prof, setProf] = useState<string | null>(null);
+    const [prof, setProf] = useState<{ name: string; lite?: import('./coachesProfiles').CoachProfile } | null>(null);
 
     const body = open === 'risk'
         ? (RISKY.length
-            ? RISKY.map((c) => <CoachRow key={c.club} c={c} onOpen={setProf} />)
+            ? RISKY.map((c) => <CoachRow key={c.club} c={c} onOpen={(nm, lite) => setProf({ name: nm, lite })} />)
             : <p className="fz-ch-empty">مفيش كلام رحيل على أي مدرب دلوقتي.</p>)
         : open === 'free'
             ? (D.available.length
                 ? D.available.map((a) => <article className="fz-ch-row" key={a.name}>
                     <div className="fz-ch-row-top">
                         <span className="fz-ch-ava" aria-hidden="true">{a.name.trim().charAt(0)}</span>
-                        <span className="fz-ch-row-name">{a.name}</span>
+                        <button type="button" className="fz-ch-row-name fz-ch-open"
+                            onClick={() => setProf({ name: a.name, lite: liteProfile({ coach: a.name, club: a.last_club, nationality: a.nationality, note: a.why_known }) })}>{a.name}</button>
                         <span className="fz-ch-tag">{a.nationality}</span>
                     </div>
                     <span className="fz-ch-row-club">{a.last_club || 'آخر نادي: —'}</span>
@@ -88,7 +90,8 @@ export function CoachesHub() {
                     ? D.linked.map((l) => <article className="fz-ch-row" key={l.coach + l.club}>
                         <div className="fz-ch-row-top">
                             <Crest club={l.club} />
-                            <span className="fz-ch-row-name">{l.coach}</span>
+                            <button type="button" className="fz-ch-row-name fz-ch-open"
+                                onClick={() => setProf({ name: l.coach, lite: liteProfile({ coach: l.coach, club: l.club, note: l.note }) })}>{l.coach}</button>
                             <span className="fz-ch-tag is-off">اتقفلت</span>
                         </div>
                         <span className="fz-ch-row-club">{l.club}</span>
@@ -96,7 +99,7 @@ export function CoachesHub() {
                     </article>)
                     : <p className="fz-ch-empty">مفيش أسماء مرتبطة بأندية دلوقتي.</p>)
                 : open === 'all'
-                    ? D.coaches.map((c) => <CoachRow key={c.club} c={c} onOpen={setProf} />)
+                    ? D.coaches.map((c) => <CoachRow key={c.club} c={c} onOpen={(nm, lite) => setProf({ name: nm, lite })} />)
                     : null;
 
     return <div className="fz-screen fz-ch">
@@ -124,6 +127,6 @@ export function CoachesHub() {
                 <p className="fz-ch-hint">دوس على أي فئة تشوف المدربين اللي جواها.</p>
             </>}
         <DataStamp />
-        {prof ? <CoachProfile coach={prof} onClose={() => setProf(null)} /> : null}
+        {prof ? <CoachProfile coach={prof.name} fallback={prof.lite} onClose={() => setProf(null)} /> : null}
     </div>;
 }
