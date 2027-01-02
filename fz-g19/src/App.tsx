@@ -1536,6 +1536,20 @@ export function App() {
         return notificationPermission() === 'denied' ? 'denied' : 'off';
     });
     const [pushMsg, setPushMsg] = useState('');
+    // أول فتحة: بنسأل عن الإشعارات مرة واحدة في التطبيق نفسه (طلب أمير ٢/١).
+    // مش بنكرر السؤال: أول ما يتعرض، بنسجل إننا سألنا — والباقي في سويتش «المزيد».
+    const [pushAsk, setPushAsk] = useState<boolean>(() => {
+        try {
+            if (!pushSupported()) return false;
+            if (window.localStorage.getItem('fantasy-arab.pushask.v1') === '1') return false;
+            if (pushActive()) return false;
+            return notificationPermission() !== 'denied';
+        } catch (e) { return false; }
+    });
+    const closePushAsk = () => {
+        try { window.localStorage.setItem('fantasy-arab.pushask.v1', '1'); } catch (e) {}
+        setPushAsk(false);
+    };
     // أول فتحة: لو الإشعارات شغالة من السيرفر، بنجدد الاشتراك ونرفع أي توقع محفوظ —
     // الإذن ممنوح أصلًا، فمفيش أي برومبت للمستخدم.
     const pushBoot = useRef(false);
@@ -2855,6 +2869,28 @@ export function App() {
             <FreeAdSlots tab={tab} />
             <PlaceBar tab={tab} onPlaced={(m) => { setAdPlacedMsg(m); window.setTimeout(() => setAdPlacedMsg(''), 2600); window.dispatchEvent(new Event('fz-place-changed')); }} />
             {adPlacedMsg ? <div className="fz-place-toast">{adPlacedMsg}</div> : null}
+            {pushAsk
+                ? <div className="fz-pushask-veil" role="dialog" aria-modal="true" aria-label="تفعيل الإشعارات">
+                    <div className="fz-pushask">
+                        <p className="fz-pushask-title">تفعّل إشعارات فانتزي العرب؟</p>
+                        <p className="fz-pushask-sub">
+                            بداية كل ماتش، كل جون، النتيجة النهائية، وملخص توقعاتك آخر اليوم — توصلك حتى لو التطبيق مقفول.
+                        </p>
+                        <button type="button" className="fz-pushask-yes" onClick={() => {
+                            // الطلب لازم من نفس الدوسة (iOS بيرفض أي طلب مش من دوسة).
+                            void enablePush(PUSH_CLUBS).then((st) => {
+                                setPushState(st);
+                                closePushAsk();
+                                setPushMsg(st === 'on' ? 'الإشعارات شغالة.' : st === 'denied' ? 'الإذن مرفوض — تقدر تشغّلها من إعدادات المتصفح.' : '');
+                            });
+                        }}>فعّل الإشعارات</button>
+                        <button type="button" className="fz-pushask-no" onClick={closePushAsk}>مش دلوقتي</button>
+                        <p className="fz-pushask-note">
+                            المتصفح هيطلب إذنك مرة واحدة — مفيش طريقة نفعّلها من غير موافقتك. وتقدر تقفلها في أي وقت من «المزيد».
+                        </p>
+                    </div>
+                </div>
+                : null}
             <TabBar tab={tab} off={tabsOff} onChange={(t) => {
                 // الضغطة المطولة فتحت اللوحة — مش معاها بنروح لتاب «المزيد».
                 if (Date.now() - holdAt.current < 900) return;
