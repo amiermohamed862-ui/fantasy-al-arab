@@ -4611,3 +4611,10 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 .fz-clip-navgroup { display: inline-flex; align-items: center; gap: 4px; }
 .fz-clip-nav { min-width: 26px; padding: 6px 6px; font-size: 11px; line-height: 1; text-align: center; }
 .fz-clip-look-b .fz-clip-nav { min-width: 24px; padding: 5px 4px; font-size: 10.5px; }
+
+/* الشريط العائم في شكل ب: لازم يبقى كله جوه الشاشة (التنقّل زوّد أزرار) */
+.fz-clip-look-b .fz-clip-bar { max-width: calc(100% - 12px); gap: 4px; padding: 5px 6px; }
+.fz-clip-look-b .fz-clip-title { font-size: 10.5px; }
+.fz-clip-look-b .fz-clip-barbtn { padding: 6px 7px; font-size: 10px; }
+.fz-clip-look-b .fz-clip-x { width: 24px; height: 24px; font-size: 12px; }
+.fz-clip-navgroup { gap: 3px; }
