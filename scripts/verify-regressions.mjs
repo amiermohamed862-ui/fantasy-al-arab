@@ -505,6 +505,7 @@ check('R32', 'النسخ واللصق: نص التطبيق بيتحدد ويتن
     must(/\.fz-tabs, \.fz-tabs \*[\s\S]{0,400}user-select: none/.test(css), 'style: التابات لسه قابلة للتحديد (هتبوّظ اللمس)');
     must(/\.fz-clip-layer[\s\S]{0,200}user-select: none/.test(css), 'style: طبقة التحديد لسه قابلة للتحديد');
     must(/input, textarea, select, \[contenteditable/.test(css), 'style: الحقول مش مضمونة للتحديد');
+    must(/\.fz-clip-layer input[\s\S]{0,300}user-select: text/.test(css), 'style: حقول طبقة التحديد لسه مقفولة');
     return 'نص قابل للنسخ + شرايط محمية';
 });
 
