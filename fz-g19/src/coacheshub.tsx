@@ -4,7 +4,7 @@
 // اللي مش معروف بيتكتب «—»: مفيش نسبة احتمال رحيل منشورة في أي مصدر، فمفيش نسبة هنا.
 // لو زادت بلاطة خامسة أو سادسة، بتتحط في TILES وخلاص: الشبكة بتاخد ٢ في الصف،
 // والبلاطة الأخيرة لو عددهم فردي بتاخد عرض الصف كله (مش بتكسر الشكل).
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DataStamp } from './stamp';
 import { COACHES_DATA, CoachEntry, Risk } from './coachesData';
 import { TabIcon } from './tabicon';
@@ -12,6 +12,7 @@ import { CLUBS } from './data';
 import { CLUB_CREST } from './crests';
 import { CoachProfile } from './coachprofile';
 import { liteProfile, profileFor } from './coachesProfiles';
+import { loadAbroad, abroadProfile, type AbroadCoach } from './coachesAbroad';
 
 const D = COACHES_DATA;
 const RISK_AR: Record<Risk, string> = { high: 'احتمال قوي', medium: 'احتمال متوسط', low: 'احتمال ضعيف', none: 'مستقر' };
@@ -37,7 +38,13 @@ const TILES: Tile[] = [
 
 const TITLES: Record<string, string> = {
     risk: 'قريب يسيّب؟', free: 'من غير نادي', linked: 'مرشحين لأندية', all: 'كل المدربين',
+    abroad: 'أسماء مدربين مصريين بالخارج',
 };
+
+// بلاطة «مصريين بالخارج»: الداتا من ملف بيحطه agent البحث، والعدد بيتحدّث أول ما يوصل.
+function abroadTile(n: number): Tile {
+    return { id: 'abroad', title: 'مصريين بالخارج', sub: n ? 'مدربين شغالين بره مصر' : 'لسه بيتم تجميع الأسماء', n, tone: 'cyan' };
+}
 
 function Crest({ club }: { club: string }) {
     const src = crestOf(club);
@@ -65,6 +72,18 @@ function CoachRow({ c, onOpen }: { c: CoachEntry; onOpen?: (name: string, lite: 
 
 export function CoachesHub() {
     const [open, setOpen] = useState<string | null>(null);
+    // مدربين مصريين بره مصر — بتتقري من data/coaches-egypt-abroad.json وقت الفتح
+    const [abroad, setAbroad] = useState<AbroadCoach[]>([]);
+    const [abroadAt, setAbroadAt] = useState<string | null>(null);
+    const [abroadSrc, setAbroadSrc] = useState<string | null>(null);
+    useEffect(() => {
+        let live = true;
+        loadAbroad().then((r) => {
+            if (!live) return;
+            setAbroad(r.list); setAbroadAt(r.at); setAbroadSrc(r.source);
+        });
+        return () => { live = false; };
+    }, []);
     // ملف المدرب: طبقة فوق الشاشة، بتتقفل وبترجع لنفس مكانها في الفئة.
     const [prof, setProf] = useState<{ name: string; lite?: import('./coachesProfiles').CoachProfile } | null>(null);
 
@@ -100,7 +119,24 @@ export function CoachesHub() {
                     : <p className="fz-ch-empty">مفيش أسماء مرتبطة بأندية دلوقتي.</p>)
                 : open === 'all'
                     ? D.coaches.map((c) => <CoachRow key={c.club} c={c} onOpen={(nm, lite) => setProf({ name: nm, lite })} />)
-                    : null;
+                    : open === 'abroad'
+                        ? (abroad.length
+                            ? abroad.map((a, i) => {
+                                const name = (a.name || '').trim();
+                                const where = [a.club, a.league].map((x) => (x || '').trim()).filter(Boolean).join(' · ');
+                                return <article className="fz-ch-row" key={`${name}-${i}`}>
+                                    <div className="fz-ch-row-top">
+                                        <span className="fz-ch-ava" aria-hidden="true">{name.charAt(0)}</span>
+                                        <button type="button" className="fz-ch-row-name fz-ch-open"
+                                            onClick={() => setProf({ name, lite: abroadProfile(a) })}>{name}</button>
+                                        <span className="fz-ch-tag">{(a.country || '').trim() || 'غير متوفر'}</span>
+                                    </div>
+                                    <span className="fz-ch-row-club">{where || 'غير متوفر'}</span>
+                                    <p className="fz-ch-row-note">{(a.style || '').trim() || 'طريقة اللعب: غير متوفر'}</p>
+                                </article>;
+                            })
+                            : <p className="fz-ch-empty">لسه بيتم تجميع الأسماء — الملف بيوصل من البحث، وأول ما ينزل هتلاقي القايمة هنا.</p>)
+                        : null;
 
     return <div className="fz-screen fz-ch">
         <div className="fz-screen-bar">
@@ -114,10 +150,13 @@ export function CoachesHub() {
                 {open === 'risk'
                     ? <p className="fz-ch-note">كل الحالات اللي عندنا احتمالها «ضعيف» في المصدر، ومفيش نسبة رقمية منشورة، فمفيش رقم بنكتبه.</p>
                     : null}
+                {open === 'abroad' && abroad.length
+                    ? <p className="fz-ch-note">{`المصدر: ${abroadSrc || 'غير متوفر'}${abroadAt ? ` · آخر تحديث ${abroadAt}` : ''}`}</p>
+                    : null}
             </>
             : <>
                 <div className="fz-ch-hub">
-                    {TILES.map((t) => <button type="button" key={t.id} className={`fz-ch-tile is-${t.tone}`}
+                    {[...TILES, abroadTile(abroad.length)].map((t) => <button type="button" key={t.id} className={`fz-ch-tile is-${t.tone}`}
                         onClick={() => setOpen(t.id)}>
                         <span className="fz-ch-tile-n">{t.n}</span>
                         <span className="fz-ch-tile-t">{t.title}</span>

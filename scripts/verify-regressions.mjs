@@ -533,6 +533,19 @@ check('R34', 'وضع التعديل: الدوس بيختار العنصر، ال
     return 'دوس + سياقي + ستاك';
 });
 
+// ── R35: بلاطة «مصريين بالخارج» + حالة فاضية + ملف من الملف الخارجي ──
+check('R35', 'المدربين: بلاطة «مصريين بالخارج» بتقرا data/coaches-egypt-abroad.json وبينها حالة فاضية', () => {
+    const ab = read(path.join(root, 'fz-g19/src/coachesAbroad.ts'));
+    const hub = read(path.join(root, 'fz-g19/src/coacheshub.tsx'));
+    must(ab.includes('coaches-egypt-abroad.json'), 'coachesAbroad: مسار الملف غلط');
+    must(ab.includes('abroadProfile'), 'coachesAbroad: مفيش تحويل لملف المدرب');
+    must(/if \(!res\.ok\) return \{ list: \[\]/.test(ab), 'coachesAbroad: الملف الناقص مش بيتعامل كقايمة فاضية');
+    must(hub.includes("open === 'abroad'"), 'coacheshub: شاشة «بالخارج» مش موجودة');
+    must(hub.includes('لسه بيتم تجميع الأسماء'), 'coacheshub: الحالة الفاضية مش موجودة');
+    must(hub.includes('abroadTile'), 'coacheshub: البلاطة مش مضافة');
+    return 'بلاطة + ملف + حالة فاضية';
+});
+
 // ── التقرير ──
 let failed = 0;
 console.log('── حارس الارتجاع ─────────────────────────────');
