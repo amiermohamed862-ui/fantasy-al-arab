@@ -37,6 +37,29 @@ def apply_kickoff_overrides(games):
     return games
 
 
+def apply_home_away_fixes(games):
+    """تصحيح جهة الأرض (home-away-fixes.json): بعض ماتشات المصدر الآلي بتيجي مقلوبة."""
+    path = 'home-away-fixes.json'
+    if not os.path.exists(path):
+        return games
+    try:
+        d = json.load(io.open(path, encoding='utf-8'))
+    except Exception:
+        return games
+    until = d.get('applyUntil')
+    if until:
+        try:
+            if datetime.datetime.now(datetime.timezone.utc) > datetime.datetime.fromisoformat(until):
+                return games
+        except ValueError:
+            pass
+    swaps = {str(k) for k in (d.get('swaps') or {})}
+    for g in games:
+        if str(g.get('id')) in swaps:
+            g['homeId'], g['awayId'] = g.get('awayId'), g.get('homeId')
+    return games
+
+
 def _norm(x):
     x = (x or '').strip().lower()
     for a, b in (('أ','ا'),('إ','ا'),('آ','ا'),('ى','ي'),('ة','ه')):
@@ -261,6 +284,7 @@ def build_league(key):
     } for r in d['table']]
     games = [g for g in d['games'] if str(g['homeId']) in ids and str(g['awayId']) in ids]
     games = apply_kickoff_overrides(games)
+    games = apply_home_away_fixes(games)
     fin = sorted([g for g in games if g['status'] == 'Ended'], key=lambda g: g['kickoff'], reverse=True)
     up = sorted([g for g in games if g['status'] != 'Ended'], key=lambda g: g['kickoff'])
     def g(g):

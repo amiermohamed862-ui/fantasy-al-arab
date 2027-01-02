@@ -30,7 +30,7 @@
    "fixture": {
     "opponentApp": "gouna",
     "opponent": "الجونة",
-    "home": true,
+    "home": false,
     "kickoff": "2027-01-05T15:00:00+00:00"
    }
   },
@@ -56,7 +56,7 @@
     "opponentApp": "masry",
     "opponent": "المصري البورسعيدي",
     "home": false,
-    "kickoff": "2027-01-06T15:00:00+00:00"
+    "kickoff": "2027-01-06T18:00:00+00:00"
    }
   },
   {
@@ -81,7 +81,7 @@
     "opponentApp": "masry",
     "opponent": "المصري البورسعيدي",
     "home": false,
-    "kickoff": "2027-01-06T15:00:00+00:00"
+    "kickoff": "2027-01-06T18:00:00+00:00"
    }
   },
   {
@@ -105,7 +105,7 @@
     "opponentApp": "smouha",
     "opponent": "سموحة",
     "home": false,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    },
    "sources": [
     {
@@ -136,7 +136,7 @@
     "opponentApp": "modern",
     "opponent": "مودرن سبورت",
     "home": true,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    }
   },
   {
@@ -160,7 +160,7 @@
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    }
   },
   {
@@ -172,7 +172,7 @@
    "club": "الزمالك",
    "reason": "إصابة",
    "cause": "إصابة",
-   "note": "التهابات في العضلة الضامة — غياب عن إنبي (كأس) ووادي دجلة",
+   "note": "سافر خارج مصر ومش رجع + إجهاد عضلي — خارج حسابات معتمد جمال أمام دجلة",
    "rounds": [
     14
    ],
@@ -184,7 +184,7 @@
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    }
   },
   {
@@ -195,10 +195,17 @@
    "clubApp": "ahly",
    "club": "الأهلي",
    "reason": "إصابة",
-   "cause": "إصابة",
-   "note": "قطع في الرباط الصليبي — غياب مستمر",
+   "cause": "إصابة طويلة",
+   "note": "قطع في الرباط الصليبي — غياب مستمر، مش متاح في الجولة 14 ولا اللي بعدها",
    "rounds": [
-    14
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
    ],
    "confidence": "confirmed",
    "source": "اليوم السابع",
@@ -207,7 +214,7 @@
    "fixture": {
     "opponentApp": "gouna",
     "opponent": "الجونة",
-    "home": true,
+    "home": false,
     "kickoff": "2027-01-05T15:00:00+00:00"
    }
   },
@@ -219,10 +226,17 @@
    "clubApp": "ahly",
    "club": "الأهلي",
    "reason": "إصابة",
-   "cause": "إصابة",
-   "note": "قطع في الرباط الصليبي — غياب مستمر",
+   "cause": "إصابة طويلة",
+   "note": "قطع في الرباط الصليبي — غياب مستمر، مش متاح في الجولة 14 ولا اللي بعدها",
    "rounds": [
-    14
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
    ],
    "confidence": "confirmed",
    "source": "اليوم السابع",
@@ -231,7 +245,7 @@
    "fixture": {
     "opponentApp": "gouna",
     "opponent": "الجونة",
-    "home": true,
+    "home": false,
     "kickoff": "2027-01-05T15:00:00+00:00"
    }
   },
@@ -256,7 +270,7 @@
     "opponentApp": "petrojet",
     "opponent": "بتروجت",
     "home": false,
-    "kickoff": "2027-01-05T15:00:00+00:00"
+    "kickoff": "2027-01-05T18:00:00+00:00"
    }
   },
   {
@@ -280,7 +294,7 @@
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    }
   },
   {
@@ -322,7 +336,7 @@
    "club": "الزمالك",
    "reason": "إيقاف",
    "cause": "قرار الرابطة",
-   "note": "الإنذار الثالث أمام بيراميدز — إيقاف مباراة",
+   "note": "إيقاف الإنذار الثالث أمام بيراميدز (مباراة) + إصابة في العضلة الضامة — غايب عن دجلة",
    "rounds": [
     14
    ],
@@ -334,7 +348,7 @@
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    },
    "sources": [
     {
@@ -364,7 +378,7 @@
     "opponentApp": "degla",
     "opponent": "وادي دجلة",
     "home": true,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    },
    "sources": [
     {
@@ -396,7 +410,7 @@
     "opponentApp": "petrojet",
     "opponent": "بتروجت",
     "home": false,
-    "kickoff": "2027-01-05T15:00:00+00:00"
+    "kickoff": "2027-01-05T18:00:00+00:00"
    },
    "sources": [
     {
@@ -456,7 +470,7 @@
     "opponentApp": "zamalek",
     "opponent": "الزمالك",
     "home": false,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    },
    "sources": [
     {
@@ -516,7 +530,7 @@
     "opponentApp": "smouha",
     "opponent": "سموحة",
     "home": false,
-    "kickoff": "2027-01-04T15:00:00+00:00"
+    "kickoff": "2027-01-04T18:00:00+00:00"
    },
    "sources": [
     {
@@ -591,9 +605,129 @@
      "url": "https://www.masrtimes.com/796591"
     }
    ]
+  },
+  {
+   "pid": "85854",
+   "name": "عمرو ناصر",
+   "pos": "FW",
+   "num": 90,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "مصاب — غايب عن قايمة الزمالك في الكأس (31/12) ومفيش تأكيد بعودته لمباراة دجلة",
+   "rounds": [
+    14
+   ],
+   "confidence": "likely",
+   "source": "فيتو",
+   "sourceUrl": "https://www.vetogate.com/5802621",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T18:00:00+00:00"
+   }
+  },
+  {
+   "pid": "tm1289096",
+   "name": "محمد إبراهيم",
+   "pos": "DF",
+   "num": 52,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "مصاب — غايب عن قايمة الزمالك في الكأس (31/12) ومفيش تأكيد بعودته لمباراة دجلة",
+   "rounds": [
+    14
+   ],
+   "confidence": "likely",
+   "source": "فيتو",
+   "sourceUrl": "https://www.vetogate.com/5802621",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T18:00:00+00:00"
+   }
+  },
+  {
+   "pid": "tm960831",
+   "name": "أحمد الجفالي",
+   "pos": "MF",
+   "num": 21,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "مصاب — غايب عن قايمة الزمالك في الكأس (31/12) ومفيش تأكيد بعودته لمباراة دجلة",
+   "rounds": [
+    14
+   ],
+   "confidence": "likely",
+   "source": "فيتو",
+   "sourceUrl": "https://www.vetogate.com/5802621",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T18:00:00+00:00"
+   }
+  },
+  {
+   "pid": "70989",
+   "name": "محمد إسماعيل",
+   "pos": "DF",
+   "num": 24,
+   "clubApp": "zamalek",
+   "club": "الزمالك",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "شد في العضلة الخلفية أمام إنبي في الكأس (31/12) — لسه بيعمل فحوصات، موقفه من دجلة مش محسوم",
+   "rounds": [
+    14
+   ],
+   "confidence": "doubtful",
+   "source": "اليوم السابع (نقلًا عن مصر نيوز)",
+   "sourceUrl": "https://misrnews.com/2027/01/02/sports/3b8ede242c252406eaf520f6aae68d70",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "degla",
+    "opponent": "وادي دجلة",
+    "home": true,
+    "kickoff": "2027-01-04T18:00:00+00:00"
+   }
+  },
+  {
+   "pid": "187887",
+   "name": "توفيق محمد",
+   "pos": "DF",
+   "num": 24,
+   "clubApp": "ahly",
+   "club": "الأهلي",
+   "reason": "إصابة",
+   "cause": "إصابة",
+   "note": "إصابة في الركبة خرج بيها في الدقيقة 70 أمام بتروجت في الكأس (1/1) — أشعة تحسم موقفه من الجونة",
+   "rounds": [
+    14
+   ],
+   "confidence": "doubtful",
+   "source": "وان ثري",
+   "sourceUrl": "https://www.one3.news/397710",
+   "asOf": "2026-12-31",
+   "fixture": {
+    "opponentApp": "gouna",
+    "opponent": "الجونة",
+    "home": false,
+    "kickoff": "2027-01-05T15:00:00+00:00"
+   }
   }
  ],
- "revision": "10 — 1/1: الغيابات مطابقة نص القرار الرسمي للجولة 13 (details/351)؛ بنشرقي 4 مباريات (14–17)",
+ "revision": "11 — 2/1: تصحيح مواعيد الجولة 14 من جدول الرابطة (استاد/توقيت/أرض)، إضافات الزمالك المصابة، وتحديث حالات الجزار وبلعمري وشيكو",
  "officialDecision": {
   "round": 13,
   "title": "عقوبات الجولة (13) من المرحلة الأولى لدوري ORA",
